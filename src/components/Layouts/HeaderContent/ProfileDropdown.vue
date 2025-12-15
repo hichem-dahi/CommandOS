@@ -7,22 +7,19 @@
       aria-expanded="false"
     >
       <img src="../../../assets/img/admin.webp" alt="admin" />
+
       <span class="md-none">
-        <span class="d-block fw-bold text-title">Andrew Smith</span>
+        <span class="d-block fw-bold text-title">{{ org?.name }}</span>
         <span class="text-paragraph fs-14">Admin</span>
       </span>
     </button>
     <div class="dropdown-menu top-1 shadow-none border-0">
       <ul class="list-style">
         <li class="fs-14 d-block transition">
-          <router-link to="/my-profile" class="d-block">
-            My Profile
-          </router-link>
+          <router-link to="/my-profile" class="d-block"> My Profile </router-link>
         </li>
         <li class="fs-14 d-block transition">
-          <router-link to="/system-settings" class="d-block">
-            Settings
-          </router-link>
+          <router-link to="/system-settings" class="d-block"> Settings </router-link>
         </li>
         <li class="fs-14 d-block transition">
           <router-link to="/login" class="d-block"> Logout </router-link>
@@ -32,10 +29,11 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: "ProfileDropdown",
-};
+<script setup lang="ts">
+import { computed } from 'vue'
+import self from '@/composables/localStore/useSelf'
+
+const org = computed(() => self.value.current_org)
 </script>
 
 <style lang="scss" scoped>

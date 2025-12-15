@@ -142,7 +142,7 @@ const organizations = computed(() => organizationsQuery.rows.value)
 function setCurrentOrg(payload: unknown) {
   self.value.current_org = organizations.value?.find((o) => o.id === (payload as string[])[0])
   router.push({
-    name: 'home'
+    name: 'DashboardPage'
   })
 }
 

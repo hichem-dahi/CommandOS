@@ -74,8 +74,20 @@ import TermsConditionsPage from '../pages/BestElectronicsShop/TermsConditionsPag
 import OfferPage from '../pages/BestElectronicsShop/OfferPage.vue'
 import FaqPage from '../pages/BestElectronicsShop/FaqPage.vue'
 import ContactPage from '../pages/BestElectronicsShop/ContactPage.vue'
+import OrganizationsView from '@/views/OrganizationsView.vue'
+import AuthView from '@/views/AuthView.vue'
 
 const routes: Array<RouteRecordRaw> = [
+  {
+    path: '/auth',
+    name: 'auth',
+    component: AuthView
+  },
+  {
+    path: '/organizations',
+    name: 'organizations',
+    component: OrganizationsView
+  },
   {
     path: '/',
     name: 'DashboardPage',
