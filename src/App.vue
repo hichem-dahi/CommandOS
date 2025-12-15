@@ -1,5 +1,7 @@
 <template>
-  <router-view></router-view>
+  <PreLoader />
+  <SettingSidebar />
+  <router-view />
 </template>
 <script setup lang="ts">
 import { onMounted, watch } from 'vue'
@@ -13,6 +15,8 @@ import { supabase } from './supabase/supabase'
 import { useGetProfileApi } from './composables/api/auth/useGetProfileApi'
 
 import self, { Subscription } from './composables/localStore/useSelf'
+import SettingSidebar from './components/Layouts/SettingSidebar.vue'
+import PreLoader from './components/Layouts/PreLoader.vue'
 
 type PGliteWithLive = PGliteWorker & { live: LiveNamespace }
 
