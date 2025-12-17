@@ -19,7 +19,8 @@ CREATE EXTENSION IF NOT EXISTS "pg_net" WITH SCHEMA "extensions";
 
 
 
-CREATE EXTENSION IF NOT EXISTS "pgsodium" WITH SCHEMA "pgsodium";
+CREATE SCHEMA IF NOT EXISTS pgsodium;
+CREATE EXTENSION IF NOT EXISTS pgsodium WITH SCHEMA pgsodium;
 
 
 
@@ -527,7 +528,9 @@ CREATE OR REPLACE TRIGGER "handle_updated_at" BEFORE UPDATE ON "public"."stock_m
 
 
 
-CREATE OR REPLACE TRIGGER "on-order-insert" AFTER INSERT ON "public"."notifications" FOR EACH ROW EXECUTE FUNCTION "supabase_functions"."http_request"('http://192.168.1.33:54321/functions/v1/push', 'POST', '{"Content-type":"application/json"}', '{}', '1000');
+-- COMMENTED OUT: This trigger uses supabase_functions.http_request() which doesn't exist
+-- See migration 20251217184556_remove_http_request_trigger.sql for the fix
+-- CREATE OR REPLACE TRIGGER "on-order-insert" AFTER INSERT ON "public"."notifications" FOR EACH ROW EXECUTE FUNCTION "supabase_functions"."http_request"('http://192.168.1.33:54321/functions/v1/push', 'POST', '{"Content-type":"application/json"}', '{}', '1000');
 
 
 
@@ -874,10 +877,11 @@ GRANT ALL ON FUNCTION "public"."handle_new_user"() TO "service_role";
 
 
 
-GRANT ALL ON FUNCTION "public"."http"("request" "public"."http_request") TO "postgres";
-GRANT ALL ON FUNCTION "public"."http"("request" "public"."http_request") TO "anon";
-GRANT ALL ON FUNCTION "public"."http"("request" "public"."http_request") TO "authenticated";
-GRANT ALL ON FUNCTION "public"."http"("request" "public"."http_request") TO "service_role";
+-- COMMENTED OUT: These GRANT statements reference a public.http function that may not exist
+-- GRANT ALL ON FUNCTION "public"."http"("request" "public"."http_request") TO "postgres";
+-- GRANT ALL ON FUNCTION "public"."http"("request" "public"."http_request") TO "anon";
+-- GRANT ALL ON FUNCTION "public"."http"("request" "public"."http_request") TO "authenticated";
+-- GRANT ALL ON FUNCTION "public"."http"("request" "public"."http_request") TO "service_role";
 
 
 
