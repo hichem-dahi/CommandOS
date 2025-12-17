@@ -97,6 +97,7 @@ import self, { Subscription } from '@/composables/localStore/useSelf'
 import DeleteItemModal from './OrderView/DeleteItemModal.vue'
 
 import type { Tables } from '@/types/database.types'
+import { useUpsertOrganizationsApi } from '@/composables/api/organizations/useUpsertOrganizationsApi'
 
 const db = injectPGlite()
 const router = useRouter()
@@ -162,6 +163,10 @@ async function setCurrentOrg(payload: unknown) {
     await db.waitReady
     const user_id = self.value.user?.id
     await upsertOrganizationDB(db, { ...selectedOrg, user_id })
+    if (selectedOrg._synced === false) {
+      insertOrganizationApi.form.value = { ...selectedOrg, user_id }
+      await insertOrganizationApi.execute()
+    }
   }
 
   router.push({
