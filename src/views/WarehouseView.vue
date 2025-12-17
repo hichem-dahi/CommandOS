@@ -7,7 +7,7 @@
       <v-dialog max-width="400px" v-model="dialog">
         <ProductForm v-model:product="form" v-model:category="categoryForm">
           <template v-slot:actions>
-            <v-btn block :loading="upsertProductsDb.isLoading.value" @click="submitForm">
+            <v-btn block :loading="productService.isLoading.value" @click="submitForm">
               {{ $t('add') }}
             </v-btn>
           </template>
@@ -53,13 +53,13 @@ import { mdiPlus } from '@mdi/js'
 import self from '@/composables/localStore/useSelf'
 
 import { useProductsQuery, type ProductData } from '@/composables/db/products/useGetProductsDb'
-import { useUpsertDataDb } from '@/composables/db/useUpsertDataDb'
+import { useProductService } from '@/composables/services/useProductService'
 
 import ProductForm from '@/views/WarehouseView/ProductForm.vue'
 import ProductCard from '@/views/WarehouseView/ProductCard.vue'
 import FilterBar from './WarehouseView/FilterBar.vue'
 
-import type { Tables, TablesInsert } from '@/types/database.types'
+import type { TablesInsert } from '@/types/database.types'
 
 const $v = useVuelidate()
 
@@ -67,9 +67,7 @@ const { q: productsQuery } = useProductsQuery()
 
 const products = computed(() => (productsQuery.rows.value || []) as unknown as ProductData[])
 
-const upsertProductsCategoriesDb =
-  useUpsertDataDb<Tables<'products_categories'>>('products_categories')
-const upsertProductsDb = useUpsertDataDb<Tables<'products'>>('products')
+const productService = useProductService()
 
 const dialog = ref(false)
 
@@ -127,23 +125,13 @@ function toggleDialog() {
 async function submitForm() {
   $v.value.$touch()
   if (!$v.value.$invalid) {
-    await upsertProductsCategories({
-      ...categoryForm.value,
-      _synced: false
-    })
-
-    const category_id = upsertProductsCategoriesDb.data.value?.[0].id || categoryForm.value.id
-    await upsertProducts({ ...form.value, category_id })
+    await productService.upsertProduct(form.value, categoryForm.value)
     form.value = defaultProductForm()
+    categoryForm.value = {
+      name: '',
+      org_id: ''
+    }
     dialog.value = false
   }
-}
-
-async function upsertProductsCategories(categoryData: TablesInsert<'products_categories'>) {
-  await upsertProductsCategoriesDb.execute([{ ...categoryData, _synced: false }])
-}
-
-async function upsertProducts(productData: TablesInsert<'products'>) {
-  await upsertProductsDb.execute([{ ...productData, _synced: false }])
 }
 </script>

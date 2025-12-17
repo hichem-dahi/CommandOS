@@ -5,91 +5,57 @@
         <table class="table text-nowrap align-middle mb-0">
           <thead>
             <tr>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0 ps-0">
-                <div class="form-check checkbox">
-                  <input class="form-check-input" type="checkbox" id="test_1" />
-                  <label class="form-check-label" for="test_1"> IMAGE </label>
-                </div>
+              <th
+                v-for="column in columns"
+                :key="column.key"
+                scope="col"
+                :class="[
+                  'text-title fw-normal fs-14 pt-0',
+                  column.align === 'end' && 'pe-0 text-end'
+                ]"
+              >
+                {{ column.label }}
+                <img v-if="column.sortable" class="ms-2" :src="icons.sort" alt="Sort" />
               </th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                NAME
-                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
-              </th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                CODE
-                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
-              </th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                CATEGORY
-                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
-              </th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                BRAND
-                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
-              </th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                PRICE
-                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
-              </th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                UNIT
-                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
-              </th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                QUANTITY
-                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
-              </th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0 pe-0">ACTION</th>
             </tr>
           </thead>
+
           <tbody>
             <tr v-for="product in products" :key="product.id">
-              <td class="shadow-none fw-normal text-black title ps-0">
-                <div class="d-flex align-items-center product-item">
-                  <div class="form-check checkbox style-three me-25">
-                    <input class="form-check-input" type="checkbox" id="test_2" />
-                    <label class="form-check-label" for="test_2"> </label>
-                  </div>
-                  <img :src="product.image" alt="Image" />
-                </div>
+              <td
+                v-for="column in dataColumns"
+                :key="column.key"
+                class="shadow-none lh-1 fs-14 fw-normal text-paragraph"
+              >
+                {{ product[column.key] }}
               </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                {{ product.name }}
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                {{ product.code }}
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                {{ product.category }}
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                {{ product.brand }}
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                {{ product.price }}
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                {{ product.unit }}
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                {{ product.quantity }}
-              </td>
+
+              <!-- Actions -->
               <td class="shadow-none lh-1 text-end pe-0">
                 <div class="button-group d-flex flex-wrap align-items-center">
-                  <router-link to="/product-details" class="" title="View">
-                    <img src="../../../assets/img/icons/eye.svg" alt="Image" />
+                  <router-link
+                    :to="{ name: 'ProductDetailsPage', params: { id: product.id } }"
+                    title="View"
+                  >
+                    <img :src="icons.view" alt="View" />
                   </router-link>
-                  <router-link to="/edit-product" class="" title="Edit">
-                    <img src="../../../assets/img/icons/edit.svg" alt="Image" />
+
+                  <router-link
+                    :to="{ name: 'EditProductsPage', params: { id: product.id } }"
+                    title="Edit"
+                  >
+                    <img :src="icons.edit" alt="Edit" />
                   </router-link>
+
                   <a
                     class="delete-btn"
                     data-bs-toggle="offcanvas"
                     href="#deletePopup"
                     role="button"
                     aria-controls="deletePopup"
+                    @click="deleteProduct(product.id)"
                   >
-                    <img src="../../../assets/img/icons/close.svg" alt="Image" />
+                    <img :src="icons.delete" alt="Delete" />
                   </a>
                 </div>
               </td>
@@ -140,67 +106,48 @@
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent } from 'vue'
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useProductsQuery, type ProductData } from '@/composables/db/products/useGetProductsDb'
+import { useProductService } from '@/composables/services/useProductService'
 
-// auto-import all product images
-const productImages = import.meta.glob('@/assets/img/products/*.webp', {
-  eager: true,
-  import: 'default'
-}) as Record<string, string>
+type ColumnKey = keyof ProductData | 'actions'
 
-export default defineComponent({
-  name: 'ProductsList',
-  data() {
-    return {
-      products: [
-        {
-          id: 1,
-          image: productImages['/src/assets/img/products/product-thumb-1.webp'],
-          name: 'Earphones',
-          code: '5389607',
-          category: 'Electronics',
-          brand: 'JCL',
-          price: '101.00',
-          unit: 'pc',
-          quantity: '105'
-        },
-        {
-          id: 2,
-          image: productImages['/src/assets/img/products/product-thumb-2.webp'],
-          name: 'Joy Stick',
-          code: '5389608',
-          category: 'Electronics',
-          brand: 'JCL',
-          price: '167.00',
-          unit: 'pc',
-          quantity: '126'
-        },
-        {
-          id: 3,
-          image: productImages['/src/assets/img/products/product-thumb-3.webp'],
-          name: 'Smart Watch',
-          code: '5389601',
-          category: 'Electronics',
-          brand: 'JCL',
-          price: '212.00',
-          unit: 'pc',
-          quantity: '111'
-        },
-        {
-          id: 4,
-          image: productImages['/src/assets/img/products/product-thumb-4.webp'],
-          name: 'Mobile',
-          code: '5389603',
-          category: 'Electronics',
-          brand: 'JCL',
-          price: '311.00',
-          unit: 'pc',
-          quantity: '231'
-        }
-        // ...same pattern for the rest
-      ]
-    }
-  }
-})
+interface Column {
+  key: ColumnKey
+  label: string
+  sortable?: boolean
+  align?: 'start' | 'end'
+}
+
+const icons = {
+  sort: new URL('../../../assets/img/icons/up-down-aroow.svg', import.meta.url).href,
+  view: new URL('../../../assets/img/icons/eye.svg', import.meta.url).href,
+  edit: new URL('../../../assets/img/icons/edit.svg', import.meta.url).href,
+  delete: new URL('../../../assets/img/icons/close.svg', import.meta.url).href
+}
+
+const columns: Column[] = [
+  { key: 'name', label: 'NAME', sortable: true },
+  { key: 'code', label: 'CODE', sortable: true },
+  { key: 'category', label: 'CATEGORY', sortable: true },
+  { key: 'price', label: 'PRICE', sortable: true },
+  { key: 'cost_price', label: 'UNIT PRICE', sortable: true },
+  { key: 'qty', label: 'QUANTITY', sortable: true },
+  { key: 'actions', label: 'ACTION', align: 'start' }
+]
+
+// Columns that map directly to product fields
+const dataColumns = computed(() =>
+  columns.filter((c): c is Column & { key: keyof ProductData } => c.key !== 'actions')
+)
+
+const { q: productsQuery } = useProductsQuery()
+const productService = useProductService()
+
+const products = computed(() => (productsQuery.rows.value || []) as unknown as ProductData[])
+
+async function deleteProduct(id: string) {
+  await productService.deleteProduct(id)
+}
 </script>

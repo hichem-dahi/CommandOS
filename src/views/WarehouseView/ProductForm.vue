@@ -68,17 +68,17 @@
         :append-icon="mdiEye"
         @click:append-inner="model.bar_code = generateRandomNumber(10)"
         @click:prepend="showScanner = true"
-        @click:append="showBarcode = true"
+        @click:append="showBarcode = !showBarcode"
         density="compact"
       />
     </div>
     <BarcodeScannerModal v-model:dialog="showScanner" v-model:barcode="model.bar_code" />
-    <BarcodeViewModal
-      v-model:dialog="showBarcode"
-      v-model:barcode="model.bar_code"
-      :product="model"
-      density="compact"
-    />
+    <div v-if="showBarcode" class="mt-4">
+      <BarcodeViewModal
+        v-model:barcode="model.bar_code"
+        :product="model"
+      />
+    </div>
     <v-card-actions class="pa-4">
       <slot name="actions" :form="model"></slot>
     </v-card-actions>
@@ -94,7 +94,7 @@ import { mdiBarcodeScan, mdiEye, mdiRefresh } from '@mdi/js'
 
 import { useGetProductsCategoriesDb } from '@/composables/db/products/useGetProductsCategoriesDb'
 
-import BarcodeViewModal from './modals/BarcodeViewModal.vue'
+import BarcodeViewModal from './modals/BarcodeView.vue'
 import BarcodeScannerModal from './modals/BarcodeScannerModal.vue'
 
 import type { TablesInsert } from '@/types/database.types'
@@ -160,6 +160,7 @@ const generateRandomNumber = (length: number) => {
   }
   return result
 }
+
 </script>
 <style scoped>
 .barcode-svg {

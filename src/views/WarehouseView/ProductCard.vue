@@ -54,7 +54,7 @@
     <v-dialog max-width="500px" v-model="editDialog">
       <ProductForm v-model:product="proxyForm" v-model:category="categoryForm">
         <template v-slot:actions>
-          <v-btn block :loading="upsertProductsDb.isLoading.value" @click="submitForm()">
+          <v-btn block :loading="productService.isLoading.value" @click="submitForm()">
             {{ $t('confirm') }}
           </v-btn>
         </template>
@@ -68,8 +68,8 @@ import { mdiDotsVertical } from '@mdi/js'
 import { clone } from 'lodash'
 import useVuelidate from '@vuelidate/core'
 
-import { useUpsertDataDb } from '@/composables/db/useUpsertDataDb'
-import { useSoftDeleteProductsDB } from '@/composables/db/products/useSoftDeleteProductsDb'
+import { useProductService } from '@/composables/services/useProductService'
+import { useCategoryService } from '@/composables/services/useCategoryService'
 
 import self from '@/composables/localStore/useSelf'
 
@@ -77,7 +77,7 @@ import DeleteItemModal from '@/views/OrderView/DeleteItemModal.vue'
 import ProductForm from './ProductForm.vue'
 
 import type { ProductData } from '@/composables/db/products/useGetProductsDb'
-import type { Tables, TablesInsert } from '@/types/database.types'
+import type { TablesInsert } from '@/types/database.types'
 
 const $v = useVuelidate()
 
@@ -89,11 +89,8 @@ const categoryForm = ref<TablesInsert<'products_categories'> | undefined>({
   org_id: self.value.current_org?.id || ''
 })
 
-const upsertProductsCategoriesDb =
-  useUpsertDataDb<Tables<'products_categories'>>('products_categories')
-const upsertProductsDb = useUpsertDataDb<Tables<'products'>>('products')
-
-const softDeleteProductDB = useSoftDeleteProductsDB()
+const productService = useProductService()
+const categoryService = useCategoryService()
 
 const deleteDialog = ref(false)
 const editDialog = ref(false)
@@ -103,32 +100,17 @@ const title = computed(() => `${props.product.name}`)
 const category = computed(() => props.product.category || '')
 
 async function deleteProduct() {
-  softDeleteProductDB.ids.value = [props.product.id || '']
-  softDeleteProductDB.execute()
+  if (props.product.id) {
+    await productService.deleteProduct(props.product.id)
+  }
 }
 
 async function submitForm() {
   $v.value.$touch()
   if (!$v.value.$invalid) {
-    if (categoryForm.value?.name && !categoryForm.value?.id)
-      await upsertProductsCategories({
-        ...categoryForm.value
-      })
-
-    //TODO: using upsertDataDb for multiple tables is problematic
-    const category_id = upsertProductsCategoriesDb.data.value?.[0].id || categoryForm.value?.id
     const { qty, category, ...form } = proxyForm.value
-
-    await upsertProducts({ ...form, category_id })
+    await productService.upsertProduct(form, categoryForm.value)
     editDialog.value = false
   }
-}
-
-async function upsertProductsCategories(categoryData: TablesInsert<'products_categories'>) {
-  await upsertProductsCategoriesDb.execute([{ ...categoryData, _synced: false }])
-}
-
-async function upsertProducts(productData: TablesInsert<'products'>) {
-  await upsertProductsDb.execute([{ ...productData, _synced: false }])
 }
 </script>

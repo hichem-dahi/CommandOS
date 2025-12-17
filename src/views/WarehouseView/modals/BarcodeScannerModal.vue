@@ -1,8 +1,12 @@
 <template>
-  <v-dialog v-model="dialog" max-width="600">
+  <v-dialog v-model="dialog" max-width="600" @update:model-value="handleDialogChange">
     <v-card>
-      <BarcodeScanner @detected="handleDetected" />
+      <v-card-title>{{ $t('barcode-scanner') }}</v-card-title>
+      <v-card-text>
+        <BarcodeScanner @detected="handleDetected" />
+      </v-card-text>
       <v-card-actions>
+        <v-spacer></v-spacer>
         <v-btn variant="text" @click="dialog = false">{{ $t('Close') }}</v-btn>
       </v-card-actions>
     </v-card>
@@ -18,6 +22,13 @@ const model = defineModel<string | null>('barcode')
 const handleDetected = (barcode: string) => {
   model.value = barcode
   dialog.value = false
+}
+
+const handleDialogChange = (value: boolean) => {
+  if (!value) {
+    // Dialog is closing, ensure scanner is stopped
+    // The BarcodeScanner component will handle cleanup via onBeforeUnmount
+  }
 }
 </script>
 

@@ -104,12 +104,12 @@ const routes: Array<RouteRecordRaw> = [
     component: ProductsListPage
   },
   {
-    path: '/edit-product',
+    path: '/edit-product/:id',
     name: 'EditProductsPage',
     component: EditProductsPage
   },
   {
-    path: '/product-details',
+    path: '/product-details/:id',
     name: 'ProductDetailsPage',
     component: ProductDetailsPage
   },

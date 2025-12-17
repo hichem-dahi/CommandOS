@@ -23,7 +23,7 @@ import { ref, onBeforeUnmount, onMounted } from 'vue'
 import { BarcodeDetector } from 'barcode-detector/pure'
 
 let videoStream: MediaStream | null = null
-let intervalId: NodeJS.Timeout | null = null
+let intervalId: ReturnType<typeof setInterval> | null = null
 
 const emits = defineEmits<{
   (event: 'detected', value: string): void
@@ -36,10 +36,18 @@ const isScanning = ref(false)
 const activateScanner = async () => {
   try {
     if (!videoRef.value) return
-    intervalId = setInterval(async () => await detectBarcodes(videoRef.value!), 200)
-    onBeforeUnmount(() => (intervalId ? clearInterval(intervalId) : null))
+    if (intervalId) {
+      clearInterval(intervalId)
+    }
+    isScanning.value = true
+    intervalId = setInterval(async () => {
+      if (videoRef.value && isScanning.value) {
+        await detectBarcodes(videoRef.value)
+      }
+    }, 200)
   } catch (err) {
-    console.error('Error detecting barcodes:', err)
+    console.error('Error activating scanner:', err)
+    isScanning.value = false
   }
 }
 
@@ -47,8 +55,8 @@ const stopScanner = () => {
   if (intervalId) {
     clearInterval(intervalId)
     intervalId = null
-    isScanning.value = false
   }
+  isScanning.value = false
 }
 
 onMounted(async () => {
@@ -57,6 +65,11 @@ onMounted(async () => {
 
 async function setUpVideoRef() {
   try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      console.error('Camera API not available')
+      return
+    }
+
     // Request access to the back camera on Android devices
     videoStream = await navigator.mediaDevices.getUserMedia({
       video: {
@@ -64,27 +77,41 @@ async function setUpVideoRef() {
       }
     })
 
-    //Launch video camera and set focus continuous
+    // Launch video camera and set focus continuous
     if (videoRef.value) {
       videoRef.value.srcObject = videoStream
       videoRef.value.setAttribute('playsinline', 'true')
       await videoRef.value.play()
 
       const track = videoStream.getVideoTracks()[0] as any
-      const capabilities = track.getCapabilities() as any
-      if (capabilities.focusMode) {
-        const focusMode = capabilities.focusMode.includes('continuous')
-          ? 'continuous'
-          : capabilities.focusMode.includes('auto')
-            ? 'auto'
-            : null
-        if (focusMode) {
-          await track.applyConstraints({ advanced: [{ focusMode }] })
+      if (track && track.getCapabilities) {
+        const capabilities = track.getCapabilities() as any
+        if (capabilities?.focusMode) {
+          const focusMode = capabilities.focusMode.includes('continuous')
+            ? 'continuous'
+            : capabilities.focusMode.includes('auto')
+              ? 'auto'
+              : null
+          if (focusMode) {
+            try {
+              await track.applyConstraints({ advanced: [{ focusMode }] })
+            } catch (constraintErr) {
+              console.warn('Could not set focus mode:', constraintErr)
+            }
+          }
         }
       }
     }
-  } catch (err) {
-    console.error('Error detecting barcodes:', err)
+  } catch (err: any) {
+    console.error('Error setting up camera:', err)
+    if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+      alert('Camera permission denied. Please allow camera access to scan barcodes.')
+    } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+      alert('No camera found. Please connect a camera device.')
+    } else {
+      alert('Error accessing camera: ' + (err.message || 'Unknown error'))
+    }
+    isScanning.value = false
   }
 }
 
@@ -92,24 +119,31 @@ const barcodeDetector = new BarcodeDetector()
 
 const detectBarcodes = async (videoElement: HTMLVideoElement) => {
   try {
-    isScanning.value = true
+    if (!isScanning.value || videoElement.readyState !== videoElement.HAVE_ENOUGH_DATA) {
+      return
+    }
     const barcodes = await barcodeDetector.detect(videoElement)
-    barcodes.forEach((barcode: { rawValue: string | null | undefined }) => {
-      console.log('Detected barcode:', barcode.rawValue)
+    if (barcodes.length > 0) {
+      const barcode = barcodes[0]
       if (barcode.rawValue) {
+        console.log('Detected barcode:', barcode.rawValue)
         emits('detected', barcode.rawValue)
         stopScanner()
       }
-    })
+    }
   } catch (err) {
     console.error('Error detecting barcodes:', err)
   }
 }
 
 const closeScanner = () => {
+  stopScanner()
   if (videoStream) {
     videoStream.getTracks().forEach((track) => track.stop())
     videoStream = null
+  }
+  if (videoRef.value) {
+    videoRef.value.srcObject = null
   }
 }
 

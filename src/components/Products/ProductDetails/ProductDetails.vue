@@ -4,78 +4,44 @@
       <div class="row gx-xxl-6">
         <div class="col-xl-4 col-lg-5 pe-xxl-1">
           <div class="single-product-img">
-            <img
-              src="../../../assets/img/products/single-product.webp"
-              alt="Product"
+            <BarcodeView
+              v-if="product"
+              v-model:barcode="barcode"
+              :product="product"
+              density="compact"
             />
           </div>
         </div>
         <div class="col-xl-8 col-lg-7 ps-xxl-6">
           <table class="table single-product-table mb-60">
-            <thead>
-              <tr>
-                <th scope="col">Type</th>
-                <th scope="col">Single</th>
-              </tr>
-            </thead>
             <tbody>
               <tr>
                 <th scope="row">Product Code</th>
-                <td>3214578</td>
+                <td>{{ product?.code }}</td>
               </tr>
               <tr>
                 <th scope="row">Product name</th>
-                <td>Camera</td>
+                <td>{{ product?.name }}</td>
               </tr>
               <tr>
                 <th scope="row">Category</th>
-                <td>Electronics</td>
+                <td>{{ product?.category }}</td>
               </tr>
-              <tr>
-                <th scope="row">Brand</th>
-                <td>Nikon</td>
-              </tr>
+
               <tr>
                 <th scope="row">Price</th>
-                <td>$120.00</td>
+                <td>{{ product?.price }}</td>
               </tr>
               <tr>
                 <th scope="row">Cost</th>
-                <td>$150.00</td>
+                <td>{{ product?.cost_price }}</td>
               </tr>
-              <tr>
-                <th scope="row">Unit</th>
-                <td>pc</td>
-              </tr>
-              <tr>
-                <th scope="row">Tax</th>
-                <td>2.5%</td>
-              </tr>
+
               <tr>
                 <th scope="row">Stock Alert</th>
                 <td>
-                  <span class="badge badge-outline-green fs-14 fw-semibold"
-                    >20</span
-                  >
+                  <span class="badge badge-outline-green fs-14 fw-semibold">{{}}</span>
                 </td>
-              </tr>
-            </tbody>
-          </table>
-          <table class="table single-product-table style-two mb-0">
-            <thead>
-              <tr>
-                <th scope="col">STOCK</th>
-                <th scope="col">QUANTITY</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Warehouse 01</th>
-                <td>123px</td>
-              </tr>
-              <tr>
-                <th scope="row">Warehouse 02</th>
-                <td>72pc</td>
               </tr>
             </tbody>
           </table>
@@ -85,8 +51,25 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: "ProductDetails",
-};
+<script setup lang="ts">
+import { ref, watch } from 'vue'
+
+import BarcodeView from '@/views/WarehouseView/modals/BarcodeView.vue'
+
+import type { ProductData } from '@/composables/db/products/useGetProductsDb'
+
+const props = defineProps<{
+  product: ProductData | undefined
+}>()
+
+const barcode = ref<string | null>(props.product?.bar_code || null)
+
+// Update barcode when product changes
+watch(
+  () => props.product?.bar_code,
+  (newBarcode) => {
+    barcode.value = newBarcode || null
+  },
+  { immediate: true }
+)
 </script>
