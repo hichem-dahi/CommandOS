@@ -193,7 +193,7 @@ async function submitOrganization() {
       insertOrganizationApi.form.value = { ...form }
       insertOrganizationApi.execute()
     } else if (db) {
-      await upsertOrganizationDB(db, { ...form })
+      await upsertOrganizationDB(db, { ...form, _synced: false })
       fillOrganizationForm.value = false
     }
   }
