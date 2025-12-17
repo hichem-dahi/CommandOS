@@ -49,7 +49,7 @@ async function pullTableData<T extends TablesName>(tableName: T, params: QueryPa
     let query = supabase
       .from(tableName)
       .select()
-      .eq('org_id', orgId)
+      .eq('org_id' as any, orgId)
       .order('updated_at', { ascending: params.orderBy === 'asc' })
 
     if (params.date) {

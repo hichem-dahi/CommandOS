@@ -40,7 +40,7 @@
               $ {{ product.price }}
             </td>
             <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-              <QuantityCounter />
+              <QuantityCounter v-model="product.quantity" />
             </td>
             <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
               ${{ product.subTotal }}
@@ -84,6 +84,7 @@ export default defineComponent({
           product: "Smartphone",
           code: "87305928",
           price: "200.00",
+          quantity: 1,
           subTotal: "200.00",
         },
         {
@@ -91,6 +92,7 @@ export default defineComponent({
           product: "Smart Watch",
           code: "56305954",
           price: "100.00",
+          quantity: 1,
           subTotal: "100.00",
         },
         {
@@ -98,6 +100,7 @@ export default defineComponent({
           product: "Laptop",
           code: "32305954",
           price: "600.00",
+          quantity: 1,
           subTotal: "600.00",
         },
         {
@@ -105,6 +108,7 @@ export default defineComponent({
           product: "Headphone",
           code: "56305945",
           price: "900.00",
+          quantity: 1,
           subTotal: "900.00",
         },
       ],

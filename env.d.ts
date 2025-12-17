@@ -5,3 +5,9 @@ declare module '*.vue' {
   const component: DefineComponent<{}, {}, any>
   export default component
 }
+
+declare module 'bootstrap-vue-next' {
+  import { Plugin } from 'vue'
+  const BootstrapVueNext: Plugin
+  export default BootstrapVueNext
+}

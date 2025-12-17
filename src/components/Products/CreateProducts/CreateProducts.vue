@@ -50,7 +50,7 @@
               <input
                 list="categories"
                 :value="categoryForm.name"
-                @input="(e) => handleExistingCategory(e.target?.value)"
+                @input="(e) => handleExistingCategory((e.target as HTMLInputElement)?.value)"
                 class="bg-white border-0 rounded-1 fs-14 text-optional"
               />
               <datalist id="categories">

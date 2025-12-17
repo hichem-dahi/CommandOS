@@ -20,7 +20,7 @@ export const urlBase64ToUint8Array = (base64String: string) => {
   const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/')
 
   // Decode the base64 string into raw binary data using Buffer (if you're in Node.js) or atob (in the browser)
-  const rawData = Buffer.from(base64, 'base64') // If you're in a Node.js environment
+  const rawData = atob(base64)
 
   // If you're in the browser, use atob to decode the base64 string:
   // const rawData = atob(base64)
@@ -29,7 +29,7 @@ export const urlBase64ToUint8Array = (base64String: string) => {
 
   // Populate the Uint8Array with the decoded raw data
   for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData[i]
+    outputArray[i] = rawData.charCodeAt(i)
   }
 
   return outputArray
