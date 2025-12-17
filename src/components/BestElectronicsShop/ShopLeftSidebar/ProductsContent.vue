@@ -47,14 +47,14 @@
 import { defineComponent } from 'vue'
 import ShopSidebar from '../../BestElectronicsShop/Common/ShopSidebar.vue'
 
-interface Product {
+export interface Product {
   id: number
   image: string
   title: string
   price: string
 }
 
-interface ProductsContent {
+export interface ProductsContent {
   products: Product[]
   length: number
   showAlert: boolean

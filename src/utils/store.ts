@@ -1,15 +1,15 @@
-import { reactive } from "vue";
+import { reactive } from 'vue'
 
-interface StateStore {
-  open: boolean;
-  onChange: () => void;
+export interface StateStore {
+  open: boolean
+  onChange: () => void
 }
 
 const stateStore: StateStore = reactive({
   open: false,
-  onChange ()  {
+  onChange() {
     stateStore.open = !stateStore.open
-  },
+  }
 })
 
 export default stateStore
