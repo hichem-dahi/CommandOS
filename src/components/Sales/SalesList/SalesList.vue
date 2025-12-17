@@ -19,182 +19,70 @@
                 </div>
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                REFERENCE
-                <img
-                  class="ms-2"
-                  src="../../../assets/img/icons/up-down-aroow.svg"
-                  alt="Image"
-                />
-              </th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0">
                 CUSTOMER
-                <img
-                  class="ms-2"
-                  src="../../../assets/img/icons/up-down-aroow.svg"
-                  alt="Image"
-                />
+                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
               </th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                WAREHOUSE
-                <img
-                  class="ms-2"
-                  src="../../../assets/img/icons/up-down-aroow.svg"
-                  alt="Image"
-                />
-              </th>
+              <th scope="col" class="text-title fw-normal fs-14 pt-0">ORDER DETAILS</th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
                 STATUS
-                <img
-                  class="ms-2"
-                  src="../../../assets/img/icons/up-down-aroow.svg"
-                  alt="Image"
-                />
+                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
                 GRAND TOTAL
-                <img
-                  class="ms-2"
-                  src="../../../assets/img/icons/up-down-aroow.svg"
-                  alt="Image"
-                />
+                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
                 PAID
-                <img
-                  class="ms-2"
-                  src="../../../assets/img/icons/up-down-aroow.svg"
-                  alt="Image"
-                />
+                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
                 DUE
-                <img
-                  class="ms-2"
-                  src="../../../assets/img/icons/up-down-aroow.svg"
-                  alt="Image"
-                />
+                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
               </th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                PAYMENT STATUS
-                <img
-                  class="ms-2"
-                  src="../../../assets/img/icons/up-down-aroow.svg"
-                  alt="Image"
-                />
-              </th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0 pe-0">
-                ACTION
-              </th>
+              <th scope="col" class="text-title fw-normal fs-14 pt-0 pe-0">ACTION</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td class="shadow-none fw-normal text-black title ps-0">
-                <div class="d-flex align-items-center">
-                  <div class="form-check checkbox style-three">
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      id="test_2"
-                    />
-                    <label class="form-check-label text-optional" for="test_2">
-                    </label>
-                  </div>
-                  <span class="text-optional fs-14 ms-2">26/09/2023</span>
-                </div>
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                5389607
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Jane Ronan
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Warehouse 01
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                <span class="badge badge-success fs-14 fw-normal"
-                  >Received</span
-                >
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $120.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $120.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $00.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                <span class="badge badge-success fs-14 fw-normal">Paid</span>
-              </td>
-              <td class="shadow-none lh-1 text-end pe-0">
-                <div class="button-group d-flex flex-wrap align-items-center">
-                  <a
-                    href="javascript:void(0)"
-                    title="View"
-                    data-bs-toggle="modal"
-                    data-bs-target="#detailsModal"
-                  >
-                    <img src="../../../assets/img/icons/eye.svg" alt="Image" />
-                  </a>
-                  <router-link to="/edit-sales" title="Edit">
-                    <img src="../../../assets/img/icons/edit.svg" alt="Image" />
-                  </router-link>
-                  <a
-                    class="delete-btn"
-                    data-bs-toggle="offcanvas"
-                    href="#deletePopup"
-                    role="button"
-                    aria-controls="deletePopup"
-                  >
-                    <img
-                      src="../../../assets/img/icons/close.svg"
-                      alt="Image"
-                    />
-                  </a>
-                </div>
+            <tr v-if="sales.length === 0">
+              <td colspan="8" class="text-center py-4">
+                <span class="text-optional fs-14">No sales found</span>
               </td>
             </tr>
-            <tr>
+            <tr v-for="sale in sales" :key="sale.id">
               <td class="shadow-none fw-normal text-black title ps-0">
                 <div class="d-flex align-items-center">
                   <div class="form-check checkbox style-three">
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      id="test_3"
-                    />
-                    <label class="form-check-label text-optional" for="test_3">
-                    </label>
+                    <input class="form-check-input" type="checkbox" :id="`sale_${sale.id}`" />
+                    <label class="form-check-label text-optional" :for="`sale_${sale.id}`"> </label>
                   </div>
-                  <span class="text-optional fs-14 ms-2">25/09/2023</span>
+                  <span class="text-optional fs-14 ms-2">{{ formatDate(sale.date) }}</span>
                 </div>
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                5389607
+                {{ getCustomerName(sale) }}
+              </td>
+              <td class="shadow-none fs-14 fw-normal text-paragraph">
+                <div v-if="sale.order_lines && sale.order_lines.length > 0" class="order-details">
+                  <div v-for="(line, index) in sale.order_lines" :key="line.id" class="mb-1">
+                    <span class="text-muted">{{ line.qte }}x</span>
+                    <span class="ms-1">{{ line.product?.name || 'Unknown' }}</span>
+                  </div>
+                </div>
+                <span v-else class="text-muted">No items</span>
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Victor James
+                <span :class="`badge ${getStatusBadge(sale.status).class} fs-14 fw-normal`">
+                  {{ getStatusBadge(sale.status).label }}
+                </span>
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Warehouse 01
+                {{ formatMoney(sale.total_price) }}
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                <span class="badge badge-alert fs-14 fw-normal">Ordered</span>
+                {{ formatMoney(sale.paid_price) }}
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $2100.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $ 00.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $2100.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                <span class="badge badge-danger fs-14 fw-normal">Due</span>
+                {{ formatMoney((sale.total_price || 0) - (sale.paid_price || 0)) }}
               </td>
               <td class="shadow-none lh-1 text-end pe-0">
                 <div class="button-group d-flex flex-wrap align-items-center">
@@ -206,296 +94,16 @@
                   >
                     <img src="../../../assets/img/icons/eye.svg" alt="Image" />
                   </a>
-                  <router-link to="/edit-sales" title="Edit">
+                  <router-link :to="`/edit-sales/${sale.id}`" title="Edit">
                     <img src="../../../assets/img/icons/edit.svg" alt="Image" />
                   </router-link>
                   <a
                     class="delete-btn"
-                    data-bs-toggle="offcanvas"
-                    href="#deletePopup"
-                    role="button"
-                    aria-controls="deletePopup"
-                  >
-                    <img
-                      src="../../../assets/img/icons/close.svg"
-                      alt="Image"
-                    />
-                  </a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="shadow-none fw-normal text-black title ps-0">
-                <div class="d-flex align-items-center">
-                  <div class="form-check checkbox style-three">
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      id="test_4"
-                    />
-                    <label class="form-check-label text-optional" for="test_4">
-                    </label>
-                  </div>
-                  <span class="text-optional fs-14 ms-2">24/09/2023</span>
-                </div>
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                5389607
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Anda Smith
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Warehouse 01
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                <span class="badge badge-success fs-14 fw-normal"
-                  >Received</span
-                >
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $1210.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $1210.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $00.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                <span class="badge badge-success fs-14 fw-normal">Paid</span>
-              </td>
-              <td class="shadow-none lh-1 text-end pe-0">
-                <div class="button-group d-flex flex-wrap align-items-center">
-                  <a
                     href="javascript:void(0)"
-                    title="View"
-                    data-bs-toggle="modal"
-                    data-bs-target="#detailsModal"
+                    title="Delete"
+                    @click="deleteSale(sale.id)"
                   >
-                    <img src="../../../assets/img/icons/eye.svg" alt="Image" />
-                  </a>
-                  <router-link to="/edit-sales" title="Edit">
-                    <img src="../../../assets/img/icons/edit.svg" alt="Image" />
-                  </router-link>
-                  <a
-                    class="delete-btn"
-                    data-bs-toggle="offcanvas"
-                    href="#deletePopup"
-                    role="button"
-                    aria-controls="deletePopup"
-                  >
-                    <img
-                      src="../../../assets/img/icons/close.svg"
-                      alt="Image"
-                    />
-                  </a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="shadow-none fw-normal text-black title ps-0">
-                <div class="d-flex align-items-center">
-                  <div class="form-check checkbox style-three">
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      id="test_5"
-                    />
-                    <label class="form-check-label text-optional" for="test_5">
-                    </label>
-                  </div>
-                  <span class="text-optional fs-14 ms-2">23/09/2023</span>
-                </div>
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                5389607
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Jennifer Lora
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Warehouse 02
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                <span class="badge badge-success fs-14 fw-normal"
-                  >Received</span
-                >
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $1500.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $1500.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $00.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                <span class="badge badge-success fs-14 fw-normal">Paid</span>
-              </td>
-              <td class="shadow-none lh-1 text-end pe-0">
-                <div class="button-group d-flex flex-wrap align-items-center">
-                  <a
-                    href="javascript:void(0)"
-                    title="View"
-                    data-bs-toggle="modal"
-                    data-bs-target="#detailsModal"
-                  >
-                    <img src="../../../assets/img/icons/eye.svg" alt="Image" />
-                  </a>
-                  <router-link to="/edit-sales" title="Edit">
-                    <img src="../../../assets/img/icons/edit.svg" alt="Image" />
-                  </router-link>
-                  <a
-                    class="delete-btn"
-                    data-bs-toggle="offcanvas"
-                    href="#deletePopup"
-                    role="button"
-                    aria-controls="deletePopup"
-                  >
-                    <img
-                      src="../../../assets/img/icons/close.svg"
-                      alt="Image"
-                    />
-                  </a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="shadow-none fw-normal text-black title ps-0">
-                <div class="d-flex align-items-center">
-                  <div class="form-check checkbox style-three">
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      id="test_6"
-                    />
-                    <label class="form-check-label text-optional" for="test_6">
-                    </label>
-                  </div>
-                  <span class="text-optional fs-14 ms-2">21/09/2023</span>
-                </div>
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                5389607
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Angela Carter
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Warehouse 01
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                <span class="badge badge-danger fs-14 fw-normal">Pending</span>
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $1100.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $1000.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $100.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                <span class="badge badge-alert fs-14 fw-normal">Partial</span>
-              </td>
-              <td class="shadow-none lh-1 text-end pe-0">
-                <div class="button-group d-flex flex-wrap align-items-center">
-                  <a
-                    href="javascript:void(0)"
-                    title="View"
-                    data-bs-toggle="modal"
-                    data-bs-target="#detailsModal"
-                  >
-                    <img src="../../../assets/img/icons/eye.svg" alt="Image" />
-                  </a>
-                  <router-link to="/edit-sales" title="Edit">
-                    <img src="../../../assets/img/icons/edit.svg" alt="Image" />
-                  </router-link>
-                  <a
-                    class="delete-btn"
-                    data-bs-toggle="offcanvas"
-                    href="#deletePopup"
-                    role="button"
-                    aria-controls="deletePopup"
-                  >
-                    <img
-                      src="../../../assets/img/icons/close.svg"
-                      alt="Image"
-                    />
-                  </a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="shadow-none fw-normal text-black title ps-0">
-                <div class="d-flex align-items-center">
-                  <div class="form-check checkbox style-three">
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      id="test_7"
-                    />
-                    <label class="form-check-label text-optional" for="test_7">
-                    </label>
-                  </div>
-                  <span class="text-optional fs-14 ms-2">19/09/2023</span>
-                </div>
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                5389607
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Jonathon Ronan
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Warehouse 02
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                <span class="badge badge-success fs-14 fw-normal"
-                  >Received</span
-                >
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $15300.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $15300.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $00.00
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                <span class="badge badge-success fs-14 fw-normal"
-                  >Received</span
-                >
-              </td>
-              <td class="shadow-none lh-1 text-end pe-0">
-                <div class="button-group d-flex flex-wrap align-items-center">
-                  <a
-                    href="javascript:void(0)"
-                    title="View"
-                    data-bs-toggle="modal"
-                    data-bs-target="#detailsModal"
-                  >
-                    <img src="../../../assets/img/icons/eye.svg" alt="Image" />
-                  </a>
-                  <router-link to="/edit-sales" title="Edit">
-                    <img src="../../../assets/img/icons/edit.svg" alt="Image" />
-                  </router-link>
-                  <a
-                    class="delete-btn"
-                    data-bs-toggle="offcanvas"
-                    href="#deletePopup"
-                    role="button"
-                    aria-controls="deletePopup"
-                  >
-                    <img
-                      src="../../../assets/img/icons/close.svg"
-                      alt="Image"
-                    />
+                    <img src="../../../assets/img/icons/close.svg" alt="Image" />
                   </a>
                 </div>
               </td>
@@ -523,10 +131,7 @@
       <ul class="page-nav list-style">
         <li>
           <a href="#">
-            <img
-              src="../../../assets/img/icons/left-arrow-purple.svg"
-              alt="Image"
-            />
+            <img src="../../../assets/img/icons/left-arrow-purple.svg" alt="Image" />
           </a>
         </li>
         <li><a href="#" class="active">1</a></li>
@@ -534,10 +139,7 @@
         <li><a href="#">3</a></li>
         <li>
           <a href="#">
-            <img
-              src="../../../assets/img/icons/right-arrow-purple.svg"
-              alt="Image"
-            />
+            <img src="../../../assets/img/icons/right-arrow-purple.svg" alt="Image" />
           </a>
         </li>
       </ul>
@@ -545,8 +147,77 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: "SalesList",
-};
+<script setup lang="ts">
+import { computed, onMounted } from 'vue'
+import { format } from 'date-fns'
+import { useOrdersQuery } from '@/composables/db/orders/useGetOrdersDb'
+import { OrderStatus } from '@/models/models'
+import { useSoftDeleteOrdersDb } from '@/composables/db/orders/useSoftDeleteOrdersDb'
+
+const { q: ordersQuery, isReady, params } = useOrdersQuery()
+const softDeleteOrdersDb = useSoftDeleteOrdersDb()
+
+// Set filters for sales only
+onMounted(() => {
+  isReady.value = true
+  params.type = 'sale'
+})
+
+const sales = computed(() => ordersQuery.rows.value || [])
+
+const formatDate = (date: string) => {
+  try {
+    return format(new Date(date), 'dd/MM/yyyy HH:mm')
+  } catch {
+    return date
+  }
+}
+
+const formatMoney = (amount: number | null | undefined) => {
+  return `${Number(amount || 0).toFixed(2)} DA`
+}
+
+const getStatusBadge = (status: OrderStatus) => {
+  switch (status) {
+    case OrderStatus.Confirmed:
+      return { label: 'Confirmed', class: 'badge-success' }
+    case OrderStatus.Pending:
+      return { label: 'Pending', class: 'badge-danger' }
+    case OrderStatus.Cancelled:
+      return { label: 'Cancelled', class: 'badge-alert' }
+    default:
+      return { label: status, class: 'badge-success' }
+  }
+}
+
+const getCustomerName = (order: any) => {
+  return order.individual?.name || order.client?.name || 'Walk-in'
+}
+
+async function deleteSale(id: string) {
+  if (!confirm('Are you sure you want to delete this sale?')) return
+  softDeleteOrdersDb.ids.value = [id]
+  await softDeleteOrdersDb.execute()
+}
 </script>
+
+<style scoped>
+.order-details {
+  max-height: 100px;
+  overflow-y: auto;
+  line-height: 1.5;
+}
+
+.order-details::-webkit-scrollbar {
+  width: 4px;
+}
+
+.order-details::-webkit-scrollbar-thumb {
+  background: #cbd5e0;
+  border-radius: 2px;
+}
+
+.order-details::-webkit-scrollbar-thumb:hover {
+  background: #a0aec0;
+}
+</style>
