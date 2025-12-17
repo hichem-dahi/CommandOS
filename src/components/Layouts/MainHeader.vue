@@ -5,16 +5,8 @@
         <div class="col-xl-6 col-lg-5 col-md-5 col-sm-4">
           <div class="header-left d-flex align-items-center">
             <router-link to="/" class="logo">
-              <img
-                class="logo-light"
-                src="../../assets/img/logo.webp"
-                alt="Image"
-              />
-              <img
-                class="logo-dark"
-                src="../../assets/img/logo-white.webp"
-                alt="Image"
-              />
+              <img class="logo-light" src="../../assets/img/logo.webp" alt="Image" />
+              <img class="logo-dark" src="../../assets/img/logo-white.webp" alt="Image" />
             </router-link>
             <button
               class="header-burger-menu transition position-relative lh-1 bg-transparent p-0 border-0"
@@ -49,6 +41,9 @@
               </router-link>
             </div>
             <div class="option-item">
+              <SyncBtn />
+            </div>
+            <div class="option-item">
               <ToggleFullscreenBtn />
             </div>
             <div class="option-item">
@@ -71,49 +66,51 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import ToggleFullscreenBtn from "./HeaderContent/ToggleFullscreenBtn.vue";
-import LanguageDropdown from "./HeaderContent/LanguageDropdown.vue";
-import NotificationDropdown from "./HeaderContent/NotificationDropdown.vue";
-import ProfileDropdown from "./HeaderContent/ProfileDropdown.vue";
-import SettingsBarBtn from "./HeaderContent/SettingsBarBtn.vue";
+import { defineComponent } from 'vue'
+import SyncBtn from './HeaderContent/SyncBtn.vue'
+import ToggleFullscreenBtn from './HeaderContent/ToggleFullscreenBtn.vue'
+import LanguageDropdown from './HeaderContent/LanguageDropdown.vue'
+import NotificationDropdown from './HeaderContent/NotificationDropdown.vue'
+import ProfileDropdown from './HeaderContent/ProfileDropdown.vue'
+import SettingsBarBtn from './HeaderContent/SettingsBarBtn.vue'
 
 export default defineComponent({
-  name: "MainHeader",
+  name: 'MainHeader',
   components: {
+    SyncBtn,
     ToggleFullscreenBtn,
     LanguageDropdown,
     NotificationDropdown,
     ProfileDropdown,
-    SettingsBarBtn,
+    SettingsBarBtn
   },
 
   data() {
     return {
       isBurgerMenu: false,
       showOpenBtn: true,
-      showCloseBtn: false,
-    };
+      showCloseBtn: false
+    }
   },
   methods: {
     toggleBurgerMenu() {
-      this.isBurgerMenu = !this.isBurgerMenu;
-      document.body.classList.toggle("minimized", this.isBurgerMenu);
-      localStorage.setItem("minimized", this.isBurgerMenu.toString());
+      this.isBurgerMenu = !this.isBurgerMenu
+      document.body.classList.toggle('minimized', this.isBurgerMenu)
+      localStorage.setItem('minimized', this.isBurgerMenu.toString())
     },
     toggleButtonVisibility(buttonId: string) {
-      if (buttonId === "openBtn") {
-        this.showOpenBtn = false;
-        this.showCloseBtn = true;
+      if (buttonId === 'openBtn') {
+        this.showOpenBtn = false
+        this.showCloseBtn = true
         // Perform any other actions you want after clicking "open"
-      } else if (buttonId === "closeBtn") {
-        this.showOpenBtn = true;
-        this.showCloseBtn = false;
+      } else if (buttonId === 'closeBtn') {
+        this.showOpenBtn = true
+        this.showCloseBtn = false
         // Perform any other actions you want after clicking "close"
       }
-    },
-  },
-});
+    }
+  }
+})
 </script>
 
 <style lang="scss">
@@ -183,7 +180,7 @@ export default defineComponent({
           &.dropdown-toggle {
             &:before {
               position: absolute;
-              content: "";
+              content: '';
               right: -1px;
               top: 20px;
               background-image: url(../../assets/img/icons/down-arrow-black.svg);
@@ -275,10 +272,7 @@ export default defineComponent({
     width: 17px;
     height: 17px;
     font-size: 11px;
-    background: var(
-      --Purple-Gradient,
-      linear-gradient(132deg, #4f46e5 4.27%, #6366f1 100%)
-    );
+    background: var(--Purple-Gradient, linear-gradient(132deg, #4f46e5 4.27%, #6366f1 100%));
     line-height: 17px;
   }
 }
