@@ -158,6 +158,7 @@ function submitCode() {
 }
 
 function submitProfile() {
+  self.value.subscription = Subscription.PAID
   updateProfileApi.form.value = {
     id: self.value.session?.user.id,
     full_name: form.full_name,
