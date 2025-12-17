@@ -79,7 +79,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { mdiEmailOutline } from '@mdi/js'
 
@@ -115,7 +115,7 @@ const form = reactive({
 })
 
 const codeTimer = ref(30)
-let interval: NodeJS.Timeout | null = null
+let interval: ReturnType<typeof setInterval> | null = null
 
 onMounted(() => {
   const session = self.value.session
@@ -123,6 +123,13 @@ onMounted(() => {
     step.value = Steps.FillUserForm
     getProfileApi.userId.value = session.user.id
     getProfileApi.execute()
+  }
+})
+
+onUnmounted(() => {
+  if (interval) {
+    clearInterval(interval)
+    interval = null
   }
 })
 
