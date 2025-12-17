@@ -22,7 +22,7 @@
           <router-link to="/system-settings" class="d-block"> Settings </router-link>
         </li>
         <li class="fs-14 d-block transition">
-          <router-link to="/login" class="d-block"> Logout </router-link>
+          <a @click.prevent="logout" href="#" class="d-block" style="cursor: pointer"> Logout </a>
         </li>
       </ul>
     </div>
@@ -31,9 +31,25 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import self from '@/composables/localStore/useSelf'
+import { useRouter } from 'vue-router'
+import { supabase } from '@/supabase/supabase'
+import self, { resetLocalAuth } from '@/composables/localStore/useSelf'
 
+const router = useRouter()
 const org = computed(() => self.value.current_org)
+
+async function logout() {
+  try {
+    await supabase.auth.signOut()
+    resetLocalAuth()
+    router.push('/auth')
+  } catch (error) {
+    console.error('Logout error:', error)
+    // Even if there's an error, clear local auth and redirect
+    resetLocalAuth()
+    router.push('/auth')
+  }
+}
 </script>
 
 <style lang="scss" scoped>
