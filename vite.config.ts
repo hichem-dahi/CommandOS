@@ -8,6 +8,16 @@ import { nodePolyfills } from 'vite-plugin-node-polyfills'
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  server: {
+    host: '0.0.0.0', // allow LAN access
+    port: 5173, // your dev server port
+    strictPort: false,
+    allowedHosts: [
+      'commandos.local', // <--- add your local domain here
+      'localhost',
+      '127.0.0.1'
+    ]
+  },
   plugins: [
     nodePolyfills({
       exclude: ['fs', 'stream']

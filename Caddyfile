@@ -1,0 +1,19 @@
+# Caddyfile for CommandOS local development
+# Access via: https://commandos.local or https://192.168.1.16
+
+# Option 1: Using .local domain (mDNS)
+commandos.local {
+    reverse_proxy localhost:5173
+    tls internal
+}
+
+# Option 2: Using IP address (more reliable for mobile)
+192.168.1.16 {
+    reverse_proxy localhost:5173
+    tls internal
+}
+
+# Option 3: HTTP only (if HTTPS causes issues)
+# :8080 {
+#     reverse_proxy localhost:5173
+# }
