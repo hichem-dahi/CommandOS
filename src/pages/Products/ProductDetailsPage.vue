@@ -7,10 +7,15 @@
       <div class="col-md-6 col-7"></div>
       <div class="col-md-6 col-5">
         <div class="filter-right d-flex align-items-center justify-content-end flex-wrap">
-          <a class="btn style-five upload-btn px-xxl-6" onclick="window.print()">
-            Print
-            <img src="../../assets/img/icons/download.svg" alt="Image" />
-          </a>
+          <button
+            type="button"
+            class="btn style-five upload-btn px-xxl-6"
+            data-bs-toggle="modal"
+            data-bs-target="#barcodeModal"
+          >
+            <i class="ri-barcode-line me-2"></i>
+            View Barcode
+          </button>
         </div>
       </div>
     </div>
@@ -26,7 +31,7 @@ import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { isString } from 'lodash'
 
-import { useProductsQuery } from '@/composables/db/products/useGetProductsDb'
+import { useProductsQuery, type ProductData } from '@/composables/db/products/useGetProductsDb'
 
 import MainHeader from '../../components/Layouts/MainHeader.vue'
 import MainSidebar from '../../components/Layouts/MainSidebar.vue'
