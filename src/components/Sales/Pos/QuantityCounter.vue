@@ -1,34 +1,36 @@
 <template>
   <div class="v-counter style-two">
     <button type="button" class="plusBtn" @click="decrement"></button>
-    <input type="text" size="25" :value="quantity" class="count" />
+    <input type="number" size="25" class="count" :min="min" :value="modelValue" @input="onInput" />
     <button type="button" class="minusBtn" @click="increment"></button>
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent, ref } from "vue";
+<script setup lang="ts">
+const modelValue = defineModel<number>({ required: true })
 
-export default defineComponent({
-  name: "QuantityCounter",
-  setup() {
-    const quantity = ref(1);
+const props = withDefaults(
+  defineProps<{
+    min?: number
+  }>(),
+  {
+    min: 1
+  }
+)
 
-    const increment = () => {
-      quantity.value++;
-    };
+function increment() {
+  modelValue.value = Math.max(props.min, Number(modelValue.value || 0) + 1)
+}
 
-    const decrement = () => {
-      if (quantity.value > 1) {
-        quantity.value--;
-      }
-    };
+function decrement() {
+  modelValue.value = Math.max(props.min, Number(modelValue.value || 0) - 1)
+}
 
-    return {
-      quantity,
-      increment,
-      decrement,
-    };
-  },
-});
+function onInput(e: Event) {
+  const raw = (e.target as HTMLInputElement).value
+  const next = Number(raw)
+  modelValue.value = Number.isFinite(next) ? Math.max(props.min, next) : props.min
+}
+
+const min = props.min
 </script>
