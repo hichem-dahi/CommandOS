@@ -50,7 +50,6 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { injectPGlite } from '@electric-sql/pglite-vue'
 import { useTitle } from '@vueuse/core'
 
 // Components
@@ -70,7 +69,6 @@ import BannerBar from '@/views/HomeView/BannerBar.vue'
 
 // Composables
 import { useInsertPushSubscriptionsApi } from '@/composables/api/pushSubscriptions/useInsertPushSubscriptionsApi'
-import { upsertOrganizationDB } from '@/pglite/queries/organizations/upsertOrganizationDB'
 import self from '@/composables/localStore/useSelf'
 import { fetchVapidPublicKey } from '@/supabase/api/fetchVapidPublicKey'
 import { urlBase64ToUint8Array } from '@/helpers/helpers'
@@ -79,7 +77,6 @@ import { urlBase64ToUint8Array } from '@/helpers/helpers'
 // Reactive & Computed
 // -------------------
 const drawer = ref(true)
-const db = injectPGlite()
 const insertPushSubscriptionsApi = useInsertPushSubscriptionsApi()
 const title = computed(() => `CommandOS: ${self.value.current_org?.name}`)
 useTitle(title)
@@ -88,14 +85,6 @@ useTitle(title)
 // Lifecycle
 // -------------------
 onMounted(async () => {
-  await db?.waitReady
-  const org = self.value.current_org
-  const user_id = self.value.user?.id
-
-  if (org && db) {
-    await upsertOrganizationDB(db, { ...org, user_id })
-  }
-
   await registerPushSubscription()
 })
 

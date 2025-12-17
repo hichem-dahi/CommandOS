@@ -137,10 +137,33 @@ const organizationsQuery = useLiveQuery<Tables<'organizations'>>(
   []
 )
 
-const organizations = computed(() => organizationsQuery.rows.value)
+const organizations = computed(() => {
+  const pgliteOrgs = organizationsQuery.rows.value || []
+  const apiOrgs = self.value.user?.organizations || []
 
-function setCurrentOrg(payload: unknown) {
-  self.value.current_org = organizations.value?.find((o) => o.id === (payload as string[])[0])
+  // Merge and deduplicate by ID, prioritizing PGlite data
+  const orgMap = new Map<string, Tables<'organizations'>>()
+
+  // Add API orgs first
+  apiOrgs.forEach((org) => orgMap.set(org.id, org))
+
+  // Override with PGlite orgs (they may have local changes)
+  pgliteOrgs.forEach((org) => orgMap.set(org.id, org))
+
+  return Array.from(orgMap.values())
+})
+
+async function setCurrentOrg(payload: unknown) {
+  const selectedOrg = organizations.value?.find((o) => o.id === (payload as string[])[0])
+  self.value.current_org = selectedOrg
+
+  // Sync the selected organization to PGlite
+  if (selectedOrg && db) {
+    await db.waitReady
+    const user_id = self.value.user?.id
+    await upsertOrganizationDB(db, { ...selectedOrg, user_id })
+  }
+
   router.push({
     name: 'DashboardPage'
   })
