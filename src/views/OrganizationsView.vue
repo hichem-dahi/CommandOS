@@ -42,19 +42,23 @@
       </div>
       <div v-else>
         <v-card class="pa-4" :title="$t('pick-organization')">
+          <v-progress-linear v-if="isLoadingOrgSelection" indeterminate color="primary" />
+
           <v-list
             :items="organizations"
             item-title="name"
             item-value="id"
+            :disabled="isLoadingOrgSelection"
             @update:selected="setCurrentOrg"
           >
             <template #item="{ props }">
-              <v-list-item v-bind="props">
+              <v-list-item v-bind="props" :disabled="isLoadingOrgSelection">
                 <template #append>
                   <v-btn
                     variant="text"
                     :icon="mdiDelete"
                     color="error"
+                    :disabled="isLoadingOrgSelection"
                     @click.stop="selectedOrgToDelete(props.value)"
                   />
                   <DeleteItemModal
@@ -70,6 +74,7 @@
           <v-list-item
             @click="fillOrganizationForm = true"
             :append-icon="mdiPlus"
+            :disabled="isLoadingOrgSelection"
             subtitle="Creé une organization"
           ></v-list-item>
         </v-card>
@@ -103,6 +108,7 @@ const db = injectPGlite()
 const router = useRouter()
 
 const insertOrganizationApi = useInsertOrganizationApi()
+const upsertOrganizationsApi = useUpsertOrganizationsApi()
 const softDeleteOrganizationsDb = useSoftDeleteOrganizationsDB()
 
 const getProfileApi = useGetProfileApi()
@@ -110,6 +116,7 @@ const getProfileApi = useGetProfileApi()
 const deleteDialog = ref(false)
 const selectedOrg = ref<string>()
 const fillOrganizationForm = ref(false)
+const isLoadingOrgSelection = ref(false)
 
 const rules = {
   name: { required, minLength: minLength(3) },
@@ -155,23 +162,41 @@ const organizations = computed(() => {
 })
 
 async function setCurrentOrg(payload: unknown) {
-  const selectedOrg = organizations.value?.find((o) => o.id === (payload as string[])[0])
-  self.value.current_org = selectedOrg
+  try {
+    isLoadingOrgSelection.value = true
 
-  // Sync the selected organization to PGlite
-  if (selectedOrg && db) {
-    await db.waitReady
-    const user_id = self.value.user?.id
-    await upsertOrganizationDB(db, { ...selectedOrg, user_id })
-    if (selectedOrg._synced === false) {
-      insertOrganizationApi.form.value = { ...selectedOrg, user_id }
-      await insertOrganizationApi.execute()
+    const selectedOrg = organizations.value?.find((o) => o.id === (payload as string[])[0])
+    self.value.current_org = selectedOrg
+
+    // Send to remote first if not synced, then sync to local PGlite
+    if (selectedOrg && db) {
+      await db.waitReady
+      const user_id = self.value.user?.id
+
+      // If not synced, send to remote first
+      if (selectedOrg._synced === false) {
+        const { _synced, updated_at, ...orgToSync } = selectedOrg
+        upsertOrganizationsApi.form.value = [{ ...orgToSync, user_id }]
+        await upsertOrganizationsApi.execute()
+
+        // Update local org to mark as synced after successful remote sync
+        if (upsertOrganizationsApi.isSuccess.value) {
+          selectedOrg._synced = true
+        }
+      }
+
+      // Then sync to local PGlite
+      await upsertOrganizationDB(db, { ...selectedOrg, user_id })
     }
-  }
 
-  router.push({
-    name: 'DashboardPage'
-  })
+    router.push({
+      name: 'DashboardPage'
+    })
+  } catch (error) {
+    console.error('Error selecting organization:', error)
+  } finally {
+    isLoadingOrgSelection.value = false
+  }
 }
 
 function selectedOrgToDelete(id: string) {
