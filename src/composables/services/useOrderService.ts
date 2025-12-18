@@ -3,6 +3,7 @@ import type { Tables, TablesInsert } from '@/types/database.types'
 import { useUpsertDataDb } from '@/composables/db/useUpsertDataDb'
 import { useSoftDeleteOrdersDb } from '@/composables/db/orders/useSoftDeleteOrdersDb'
 import { useUpdateProductsQtyDb } from '@/composables/db/products/useUpdateProductsQtyDb'
+import { useProductsQuery } from '@/composables/db/products/useGetProductsDb'
 import { OrderStatus, DocumentType } from '@/models/models'
 import self from '@/composables/localStore/useSelf'
 import { processStockMovementsForOrder } from '@/composables/useStockManage'
@@ -33,8 +34,10 @@ export function useOrderService() {
   const upsertOrdersDb = useUpsertDataDb<Tables<'orders'>>('orders')
   const upsertOrderlinesDb = useUpsertDataDb<Tables<'order_lines'>>('order_lines')
   const upsertStockMovementsDb = useUpsertDataDb<Tables<'stock_movements'>>('stock_movements')
+  const upsertNotificationsDb = useUpsertDataDb<Tables<'notifications'>>('notifications')
   const updateProductsQtyDb = useUpdateProductsQtyDb()
   const softDeleteOrdersDb = useSoftDeleteOrdersDb()
+  const { q: productsQuery } = useProductsQuery()
 
   const isCreatingSale = ref(false)
   const currentSaleData = ref<CreateSaleData | null>(null)
@@ -142,6 +145,26 @@ export function useOrderService() {
           _synced: false
         }))
       )
+
+      // Create notification
+      const products = productsQuery.rows.value || []
+      const body =
+        orderlines
+          .map((line) => {
+            const product = products.find((p: any) => p.id === line.product_id)
+            return product ? `${line.qte} ${product.name}` : `${line.qte} Unknown Product`
+          })
+          .join(', ') + ` — ${order.total_price} DA`
+
+      upsertNotificationsDb.execute([
+        {
+          title: 'Vente réalisée',
+          body,
+          org_id: self.value.current_org?.id || '',
+          url: `/order/${order.id}`,
+          _synced: false
+        }
+      ])
     }
 
     isCreatingSale.value = false
@@ -193,7 +216,8 @@ export function useOrderService() {
         upsertOrderlinesDb.isLoading.value ||
         upsertStockMovementsDb.isLoading.value ||
         updateProductsQtyDb.isLoading.value ||
-        softDeleteOrdersDb.isLoading.value
+        softDeleteOrdersDb.isLoading.value ||
+        upsertNotificationsDb.isLoading.value
     ),
     isCreatingSale,
     isSuccess: computed(
@@ -202,7 +226,8 @@ export function useOrderService() {
         upsertOrderlinesDb.isSuccess.value ||
         upsertStockMovementsDb.isSuccess.value ||
         updateProductsQtyDb.isSuccess.value ||
-        softDeleteOrdersDb.isSuccess.value
+        softDeleteOrdersDb.isSuccess.value ||
+        upsertNotificationsDb.isSuccess.value
     ),
     error: computed(
       () =>
@@ -210,7 +235,8 @@ export function useOrderService() {
         upsertOrderlinesDb.error.value ||
         upsertStockMovementsDb.error.value ||
         updateProductsQtyDb.error.value ||
-        softDeleteOrdersDb.error.value
+        softDeleteOrdersDb.error.value ||
+        upsertNotificationsDb.error.value
     ),
 
     // Methods
@@ -223,7 +249,7 @@ export function useOrderService() {
     upsertOrderlinesDb,
     upsertStockMovementsDb,
     updateProductsQtyDb,
-    softDeleteOrdersDb
+    softDeleteOrdersDb,
+    upsertNotificationsDb
   }
 }
-
