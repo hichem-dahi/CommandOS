@@ -19,7 +19,7 @@
 <script setup lang="ts">
 const icons = import.meta.glob('@/assets/img/icons/*.svg', { eager: true, import: 'default' })
 
-const icon = (name) => icons[`/src/assets/img/icons/${name}.svg`]
+const icon = (name: string) => icons[`/src/assets/img/icons/${name}.svg`] as string
 const menu = [
   {
     label: 'Dashboard',
