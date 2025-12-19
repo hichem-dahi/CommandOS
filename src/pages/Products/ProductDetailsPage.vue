@@ -21,7 +21,34 @@
     </div>
     <ProductDetails :product="product" />
 
-    <div class="flex-grow-1"></div>
+    <!-- Barcode Modal -->
+    <div
+      class="modal fade"
+      id="barcodeModal"
+      tabindex="-1"
+      aria-labelledby="barcodeModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="barcodeModalLabel">Product Barcode</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="d-flex justify-content-center p-4">
+              <BarcodeView v-if="product" :product="product" density="compact" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <MainFooter />
   </div>
 </template>
@@ -38,6 +65,7 @@ import MainSidebar from '../../components/Layouts/MainSidebar.vue'
 import BreadcrumbMenu from '../../components/Common/BreadcrumbMenu.vue'
 import ProductDetails from '../../components/Products/ProductDetails/ProductDetails.vue'
 import MainFooter from '../../components/Layouts/MainFooter.vue'
+import BarcodeView from '@/views/WarehouseView/modals/BarcodeView.vue'
 
 const route = useRoute()
 const productQuery = useProductsQuery()
@@ -45,6 +73,11 @@ const productQuery = useProductsQuery()
 if (isString(route.params.id)) productQuery.product_id.value = route.params.id
 
 const product = computed<ProductData | undefined>(() => productQuery.q.rows.value?.[0])
+
+// Print barcode
+const printBarcode = () => {
+  window.print()
+}
 </script>
 
 <style lang="scss" scoped>

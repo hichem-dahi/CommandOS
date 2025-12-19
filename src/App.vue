@@ -13,8 +13,8 @@ import { live, type LiveNamespace } from '@electric-sql/pglite/live'
 import { supabase } from './supabase/supabase'
 
 import { useGetProfileApi } from './composables/api/auth/useGetProfileApi'
-
 import self, { Subscription } from './composables/localStore/useSelf'
+
 import SettingSidebar from './components/Layouts/SettingSidebar.vue'
 import PreLoader from './components/Layouts/PreLoader.vue'
 
