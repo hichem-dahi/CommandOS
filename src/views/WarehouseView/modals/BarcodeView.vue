@@ -1,6 +1,9 @@
 <template>
   <div class="barcode-wrapper">
-    <div v-if="!model || !model.trim()" class="text-center text-medium-emphasis pa-8">
+    <div
+      v-if="!product?.bar_code || !product?.bar_code.trim()"
+      class="text-center text-medium-emphasis pa-8"
+    >
       {{
         $t('no-barcode-available') ||
         'No barcode available. Please generate or scan a barcode first.'
@@ -9,7 +12,7 @@
     <div v-else id="barcode-container" class="barcode-container">
       <svg ref="barcodeRef"></svg>
       <div class="barcode-actions mt-4 no-print">
-        <v-btn variant="text" size="small" @click="printBarcode">{{ $t('print') }}</v-btn>
+        <v-btn @click="printBarcode">{{ $t('print') }}</v-btn>
       </div>
     </div>
   </div>
@@ -22,7 +25,6 @@ import { constructBarcodeRefSvg } from '@/helpers/constructBarcodeSvg'
 
 import type { TablesInsert } from '@/types/database.types'
 
-const model = defineModel<string | null>('barcode')
 const props = defineProps<{
   product: TablesInsert<'products'>
   density?: string // Legacy prop, kept for compatibility
@@ -30,31 +32,12 @@ const props = defineProps<{
 
 const barcodeRef = ref<SVGSVGElement | null>(null)
 
-// Regenerate barcode when barcode/product changes
-watch(
-  [() => model.value, () => props.product],
-  async ([barcode, product]) => {
-    if (barcodeRef.value && barcode && product) {
-      // Wait for next tick to ensure SVG element is rendered
-      await nextTick()
-      try {
-        constructBarcodeRefSvg(barcodeRef.value, barcode, product)
-      } catch (error) {
-        console.error('Error generating barcode:', error)
-      }
-    } else if (barcodeRef.value && !barcode) {
-      barcodeRef.value.innerHTML = ''
-    }
-  },
-  { immediate: true }
-)
-
 // Generate barcode on mount if data is available
 onMounted(async () => {
-  if (barcodeRef.value && model.value && props.product) {
+  if (barcodeRef.value && props.product?.bar_code) {
     await nextTick()
     try {
-      constructBarcodeRefSvg(barcodeRef.value, model.value, props.product)
+      constructBarcodeRefSvg(barcodeRef.value, props.product.bar_code, props.product)
     } catch (error) {
       console.error('Error generating barcode on mount:', error)
     }

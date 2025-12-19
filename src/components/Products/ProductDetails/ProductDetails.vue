@@ -167,59 +167,17 @@
       </div>
     </div>
   </div>
-
-  <!-- Barcode Modal -->
-  <div
-    class="modal fade"
-    id="barcodeModal"
-    tabindex="-1"
-    aria-labelledby="barcodeModalLabel"
-    aria-hidden="true"
-  >
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="barcodeModalLabel">Product Barcode</h5>
-          <button
-            type="button"
-            class="btn-close"
-            data-bs-dismiss="modal"
-            aria-label="Close"
-          ></button>
-        </div>
-        <div class="modal-body">
-          <div class="d-flex justify-content-center p-4">
-            <BarcodeView
-              v-if="product"
-              v-model:barcode="barcode"
-              :product="product"
-              density="compact"
-            />
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-          <button type="button" class="btn btn-primary" @click="printBarcode">
-            <i class="ri-printer-line me-2"></i>
-            Print
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
 </template>
 
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue'
 import { format } from 'date-fns'
 
-import BarcodeView from '@/views/WarehouseView/modals/BarcodeView.vue'
-
-import type { ProductData } from '@/composables/db/products/useGetProductsDb'
 import { useStockMovementsQuery } from '@/composables/db/stockMovements/useGetStockMovementsDb'
 import { useUpsertDataDb } from '@/composables/db/useUpsertDataDb'
 import { useUpdateProductsQtyDb } from '@/composables/db/products/useUpdateProductsQtyDb'
 import { createStockMovement } from '@/composables/useStockManage'
+import type { ProductData } from '@/composables/db/products/useGetProductsDb'
 import type { Tables } from '@/types/database.types'
 
 const props = defineProps<{
@@ -266,11 +224,6 @@ watch(
 // Format date helper
 const formatDate = (date: string) => {
   return format(new Date(date), 'dd/MM/yyyy HH:mm')
-}
-
-// Print barcode
-const printBarcode = () => {
-  window.print()
 }
 
 // Set up stock movement success handler
