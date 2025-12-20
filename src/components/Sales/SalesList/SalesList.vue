@@ -28,7 +28,7 @@
                 <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                GRAND TOTAL
+                TOTAL
                 <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
@@ -36,7 +36,7 @@
                 <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                DUE
+                RESTANT
                 <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0 pe-0">ACTION</th>
@@ -55,7 +55,14 @@
                     <input class="form-check-input" type="checkbox" :id="`sale_${sale.id}`" />
                     <label class="form-check-label text-optional" :for="`sale_${sale.id}`"> </label>
                   </div>
-                  <span class="text-optional fs-14 ms-2">{{ formatDate(sale.date) }}</span>
+                  <div>
+                    <div class="text-optional fs-14 ms-2">
+                      {{ format(new Date(sale.date), 'dd/MM/yyyy') }}
+                    </div>
+                    <div class="text-optional fs-14 ms-2">
+                      {{ format(new Date(sale.date), 'HH:mm') }}
+                    </div>
+                  </div>
                 </div>
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
@@ -63,7 +70,7 @@
               </td>
               <td class="shadow-none fs-14 fw-normal text-paragraph">
                 <div v-if="sale.order_lines && sale.order_lines.length > 0" class="order-details">
-                  <div v-for="(line, index) in sale.order_lines" :key="line.id" class="mb-1">
+                  <div v-for="line in sale.order_lines" :key="line.id" class="mb-1">
                     <span class="text-muted">{{ line.qte }}x</span>
                     <span class="ms-1">{{ line.product?.name || 'Unknown' }}</span>
                   </div>
@@ -79,10 +86,13 @@
                 {{ formatMoney(sale.total_price) }}
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                {{ formatMoney(sale.paid_price) }}
+                {{ formatMoney(sale.reduction) }}
               </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                {{ formatMoney((sale.total_price || 0) - (sale.paid_price || 0)) }}
+              <td
+                class="shadow-none lh-1 fs-14 fw-normal text-paragraph text-warning"
+                :class="{ 'text-warning': getRemainingAmount(sale) > 0 }"
+              >
+                {{ formatMoney(getRemainingAmount(sale)) }}
               </td>
               <td class="shadow-none lh-1 text-end pe-0">
                 <div class="button-group d-flex flex-wrap align-items-center">
@@ -150,7 +160,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { format } from 'date-fns'
-import { useOrdersQuery } from '@/composables/db/orders/useGetOrdersDb'
+import { useOrdersQuery, type OrderData } from '@/composables/db/orders/useGetOrdersDb'
 import { OrderStatus } from '@/models/models'
 import { useSoftDeleteOrdersDb } from '@/composables/db/orders/useSoftDeleteOrdersDb'
 
@@ -165,16 +175,16 @@ onMounted(() => {
 
 const sales = computed(() => ordersQuery.rows.value || [])
 
-const formatDate = (date: string) => {
-  try {
-    return format(new Date(date), 'dd/MM/yyyy HH:mm')
-  } catch {
-    return date
-  }
-}
-
 const formatMoney = (amount: number | null | undefined) => {
   return `${Number(amount || 0).toFixed(2)} DA`
+}
+
+const getRemainingAmount = (sale: any) => {
+  const total = sale.total_price ?? 0
+  const paid = sale.paid_price ?? 0
+  const reduction = sale.reduction ?? 0
+
+  return total - paid - reduction
 }
 
 const getStatusBadge = (status: OrderStatus) => {

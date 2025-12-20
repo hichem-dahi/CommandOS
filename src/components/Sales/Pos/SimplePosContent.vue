@@ -96,31 +96,82 @@
         </div>
       </div>
     </div>
-    <!-- Total Section -->
-    <div class="mt-3 d-flex justify-content-between align-items-end">
-      <div class="d-flex flex-column gap-3 w-1/8">
-        <UInput label="Reduction" v-model="reductionAmount" type="number" placeholder="0" />
-        <UInput label="Paid Amount" v-model="paidAmount" type="number" placeholder="0" />
-
-        <div>
-          <h5 class="mb-0">
-            <span class="text-muted">Total: </span>
-            <span class="text-success fw-bold"
-              >{{ formatMoney(grandTotal - reductionAmount) }} DA</span
-            >
-          </h5>
+    <div class="row mb-40 mt-12">
+      <div class="col-xxl-10 col-lg-8 pe-xxl-8">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group mb-25">
+              <UInput
+                label="Paye"
+                v-model.number="paidAmount"
+                type="number"
+                placeholder="Reduction Amount"
+                :max="grandTotal"
+              />
+              <span
+                class="percent-sign position-absolute rounded-1 text-center d-flex flex-column justify-content-center fw-semibold fs-16"
+              >
+                $
+              </span>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group mb-25">
+              <UInput
+                label="Reduction"
+                v-model.number="reductionAmount"
+                type="number"
+                placeholder="Reduction Amount"
+                :max="paidAmount"
+              />
+              <span
+                class="percent-sign position-absolute rounded-1 text-center d-flex flex-column justify-content-center fw-semibold fs-16"
+              >
+                -$
+              </span>
+            </div>
+          </div>
         </div>
       </div>
-      <div>
-        <button
-          type="button"
-          class="btn btn-success btn-lg px-5"
-          @click="handleSubmit"
-          :disabled="orderService.isCreatingSale.value"
-        >
-          <span v-if="orderService.isCreatingSale.value">Processing...</span>
-          <span v-else>Complete Sale</span>
-        </button>
+      <div class="col-xxl-2 col-lg-4">
+        <div class="card border-0 rounded-1 w-xxl-5 pt-4">
+          <table class="table style-two">
+            <tbody>
+              <tr>
+                <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-normal">REDUCTION:</th>
+                <td class="fs-14 fw-semibold lh-1 text-optional text-end">
+                  {{ formatMoney(reductionAmount) }} DA
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-normal">PAYE:</th>
+                <td class="fs-14 fw-semibold lh-1 text-green text-end">
+                  {{ formatMoney(paidAmount) }} DA
+                </td>
+              </tr>
+
+              <tr v-if="grandTotal - paidAmount - reductionAmount > 0">
+                <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-normal">RESTANT:</th>
+                <td class="fs-14 fw-semibold lh-1 text-red text-end">
+                  {{ formatMoney(grandTotal - paidAmount - reductionAmount) }} DA
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-semibold">TOTAL:</th>
+                <td class="fs-14 fw-bold lh-1 text-purple text-end">
+                  {{ formatMoney(grandTotal) }} DA
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <button
+            class="btn style-one d-inline-block transition border-0 fw-medium text-white rounded-1 fs-lg-16"
+            type="submit"
+            @click="handleSubmit"
+          >
+            Submit Sale
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -284,7 +335,15 @@ watch(grandTotal, (newVal) => {
 })
 
 watch(reductionAmount, (newVal) => {
-  paidAmount.value = grandTotal.value - newVal
+  if (newVal > grandTotal.value) {
+    reductionAmount.value = grandTotal.value
+  }
+})
+
+watch(paidAmount, (newVal) => {
+  if (newVal > grandTotal.value) {
+    paidAmount.value = grandTotal.value
+  }
 })
 // Watch for successful sale creation
 watch(
