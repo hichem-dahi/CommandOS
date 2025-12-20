@@ -1,15 +1,13 @@
 <template>
-  <div class="simple-pos-container bg-white rounded p-4">
+  <div class="simple-pos-container rounded p-4">
     <!-- Search Bar -->
     <div class="mb-4">
       <label class="d-block fs-16 fw-semibold mb-3">Scan / Search Product</label>
       <div class="position-relative">
-        <input
-          ref="searchInput"
+        <UInput
+          v-model="searchQuery"
           type="text"
           placeholder="Scan barcode or search product by name/code..."
-          class="form-control form-control-lg"
-          v-model="searchQuery"
           @input="onSearchInput"
           @keydown.enter.prevent="handleEnterKey"
         />
@@ -38,8 +36,8 @@
     </div>
 
     <!-- Products Table -->
-    <div class="mt-5">
-      <h4 class="mb-3">Products List</h4>
+    <div class="mt-5 bg-white pa-4 rounded shadow-sm">
+      <h4 class="my-6">Selected Products</h4>
 
       <div v-if="cartLines.length === 0" class="alert alert-info">
         No products added yet. Search or scan to add products.
@@ -96,37 +94,46 @@
             </tbody>
           </table>
         </div>
+      </div>
+    </div>
+    <!-- Total Section -->
+    <div class="mt-3 d-flex justify-content-between align-items-end">
+      <div class="d-flex flex-column gap-3 w-1/8">
+        <UInput label="Reduction" v-model="reductionAmount" type="number" placeholder="0" />
+        <UInput label="Paid Amount" v-model="paidAmount" type="number" placeholder="0" />
 
-        <!-- Total Section -->
-        <div class="mt-3 d-flex justify-content-between align-items-center">
-          <div>
-            <h5 class="mb-0">
-              <span class="text-muted">Total: </span>
-              <span class="text-success fw-bold">{{ formatMoney(grandTotal) }} DA</span>
-            </h5>
-          </div>
-          <div>
-            <button
-              type="button"
-              class="btn btn-success btn-lg px-5"
-              @click="handleSubmit"
-              :disabled="orderService.isCreatingSale.value"
+        <div>
+          <h5 class="mb-0">
+            <span class="text-muted">Total: </span>
+            <span class="text-success fw-bold"
+              >{{ formatMoney(grandTotal - reductionAmount) }} DA</span
             >
-              <span v-if="orderService.isCreatingSale.value">Processing...</span>
-              <span v-else>Complete Sale</span>
-            </button>
-          </div>
+          </h5>
         </div>
+      </div>
+      <div>
+        <button
+          type="button"
+          class="btn btn-success btn-lg px-5"
+          @click="handleSubmit"
+          :disabled="orderService.isCreatingSale.value"
+        >
+          <span v-if="orderService.isCreatingSale.value">Processing...</span>
+          <span v-else>Complete Sale</span>
+        </button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
+
 import { useProductsQuery } from '../../../composables/db/products/useGetProductsDb'
 import { useOrderService } from '../../../composables/services/useOrderService'
+
 import QuantityCounter from './QuantityCounter.vue'
+import UInput from '@/components/UI/UInput.vue'
 
 type Product = {
   id: string
@@ -152,11 +159,11 @@ const { q: productsQuery } = useProductsQuery()
 const orderService = useOrderService()
 
 // Refs
-const searchInput = ref<HTMLInputElement>()
 const searchQuery = ref('')
 const cartLines = ref<CartLine[]>([])
 const showSuggestions = ref(false)
-
+const reductionAmount = ref<number>(0)
+const paidAmount = ref<number>(0)
 // Computed - Get products from database
 const products = computed<Product[]>(() => {
   if (!productsQuery.rows.value) return []
@@ -197,10 +204,6 @@ const formatMoney = (amount: number) => {
   return Number(amount || 0).toFixed(2)
 }
 
-const focusSearch = () => {
-  searchInput.value?.focus()
-}
-
 const onSearchInput = () => {
   showSuggestions.value = searchQuery.value.trim().length > 0
 }
@@ -232,7 +235,6 @@ const addProduct = (product: Product) => {
 
   searchQuery.value = ''
   showSuggestions.value = false
-  focusSearch()
 }
 
 const updateQuantity = (productId: string, newQty: number) => {
@@ -270,11 +272,20 @@ const handleSubmit = () => {
       unit_cost_price: line.unit_cost_price
     })),
     total: grandTotal.value,
-    paid: grandTotal.value,
+    paid: paidAmount.value,
+    reduction: reductionAmount.value,
     payment_method: 'cash'
   })
 }
 
+watch(grandTotal, (newVal) => {
+  paidAmount.value = newVal
+  reductionAmount.value = 0
+})
+
+watch(reductionAmount, (newVal) => {
+  paidAmount.value = grandTotal.value - newVal
+})
 // Watch for successful sale creation
 watch(
   () => orderService.upsertOrderlinesDb.isSuccess.value,
@@ -285,15 +296,9 @@ watch(
       searchQuery.value = ''
 
       alert('Sale completed successfully!')
-      focusSearch()
     }
   }
 )
-
-// Focus search on mount
-onMounted(() => {
-  focusSearch()
-})
 </script>
 
 <style scoped>
@@ -340,4 +345,3 @@ onMounted(() => {
   table-layout: auto;
 }
 </style>
-
