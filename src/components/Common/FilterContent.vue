@@ -10,25 +10,18 @@
         >
           Filter <img src="../../assets/img/icons/filter.svg" alt="Image" />
         </button>
+
         <form action="#" class="search-area position-relative w-sm-100">
-          <input
-            type="text"
-            placeholder="Search On This Table"
-            class="w-100 h-55 bg_ash border-0 rounded-1 fs-14 text-black bg-white"
-          />
-          <button
-            type="submit"
-            class="bg-transparent border-0 position-absolute top-0 end-0 h-100 pt-0 py-0 px-2"
-          >
+          <UInput type="text" placeholder="Search On This Table" class="h-55" />
+
+          <button type="submit" class="position-absolute top-0 end-0 h-100 px-2">
             <img src="../../assets/img/icons/search.svg" alt="Image" />
           </button>
         </form>
       </div>
     </div>
     <div class="col-md-6">
-      <div
-        class="filter-right d-flex align-items-center justify-content-md-end flex-wrap"
-      >
+      <div class="filter-right d-flex align-items-center justify-content-md-end flex-wrap">
         <a href="#" class="btn style-three"> Excel </a>
         <a href="#" class="btn style-four"> Pdf </a>
         <div class="btn style-five upload-btn">
@@ -47,17 +40,14 @@
   <FilterModal />
 </template>
 
-<script lang="ts">
-import { defineComponent } from "vue";
-import FilterModal from "./FilterModal.vue";
+<script setup lang="ts">
+import FilterModal from './FilterModal.vue'
+import UInput from '@/components/UI/UInput.vue'
 
-export default defineComponent({
-  name: "FilterContent",
-  props: ["btnText", "btnLink"],
-  components: {
-    FilterModal,
-  },
-});
+defineProps({
+  btnText: String,
+  btnLink: String
+})
 </script>
 
 <style lang="scss" scoped>
