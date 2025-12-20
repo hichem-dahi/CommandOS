@@ -29,7 +29,7 @@
           <img src="../../assets/img/icons/download.svg" alt="Image" />
           <input type="file" name="myfile" />
         </div>
-        <router-link :to="btnLink" class="btn style-one">
+        <router-link v-if="btnLink" :to="btnLink" class="btn style-one">
           Create {{ btnText }}
           <img src="../../assets/img/icons/add-circle.svg" alt="Image" />
         </router-link>
