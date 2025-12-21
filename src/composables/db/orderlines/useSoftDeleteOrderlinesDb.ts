@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useAsyncState } from '@vueuse/core'
 import { injectPGlite } from '@electric-sql/pglite-vue'
 
@@ -21,5 +21,14 @@ export function useSoftDeleteOrderlinesDb() {
   const error = computed(() => q.error.value)
   const isSuccess = computed(() => q.isReady.value && !error.value)
 
-  return { ...q, data, error, isSuccess, ids, execute }
+  function onSuccess(callback: () => void) {
+    watch(
+      isSuccess,
+      (val) => {
+        if (val) callback()
+      },
+      { immediate: false }
+    )
+  }
+  return { ...q, data, error, isSuccess, ids, execute, onSuccess }
 }

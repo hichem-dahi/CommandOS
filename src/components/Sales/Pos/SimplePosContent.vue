@@ -24,8 +24,8 @@
               <div>
                 <div class="fw-semibold">{{ product.name }}</div>
                 <div class="text-muted small">
-                  <span v-if="product.bar_code">{{ product.bar_code }}</span>
-                  <span v-else-if="product.code">{{ product.code }}</span>
+                  <span v-if="product.code">{{ product.code }}</span>
+                  <span v-else-if="product.bar_code">{{ product.bar_code }}</span>
                 </div>
               </div>
               <div class="fw-bold text-success">{{ formatMoney(product.price) }} DA</div>
@@ -39,7 +39,7 @@
     <div class="mt-5 bg-white pa-4 rounded shadow-sm">
       <h4 class="my-6">Selected Products</h4>
 
-      <div v-if="cartLines.length === 0" class="alert alert-info">
+      <div v-if="orderlinesItems.length === 0" class="alert alert-info">
         No products added yet. Search or scan to add products.
       </div>
 
@@ -59,7 +59,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="line in cartLines" :key="line.product_id">
+              <tr v-for="line in orderlinesItems" :key="line.product_id">
                 <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph ps-0">
                   {{ line.name }}
                 </td>
@@ -103,10 +103,9 @@
             <div class="form-group mb-25">
               <UInput
                 label="Paye"
-                v-model.number="paidAmount"
+                v-model.number="order.paid_price"
                 type="number"
-                placeholder="Reduction Amount"
-                :max="grandTotal"
+                placeholder="Paid Amount"
               />
               <span
                 class="percent-sign position-absolute rounded-1 text-center d-flex flex-column justify-content-center fw-semibold fs-16"
@@ -114,15 +113,17 @@
                 $
               </span>
             </div>
+            <span v-if="$v.order.paid_price.$invalid" class="text-danger fs-12">
+              Paid price must be between 0 and total price
+            </span>
           </div>
           <div class="col-md-6">
             <div class="form-group mb-25">
               <UInput
                 label="Reduction"
-                v-model.number="reductionAmount"
+                v-model.number="order.reduction"
                 type="number"
                 placeholder="Reduction Amount"
-                :max="paidAmount"
               />
               <span
                 class="percent-sign position-absolute rounded-1 text-center d-flex flex-column justify-content-center fw-semibold fs-16"
@@ -130,6 +131,9 @@
                 -$
               </span>
             </div>
+            <span v-if="$v.order.reduction.$invalid" class="text-danger fs-12">
+              Reduction must be between 0 and total price
+            </span>
           </div>
         </div>
       </div>
@@ -140,37 +144,33 @@
               <tr>
                 <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-normal">REDUCTION:</th>
                 <td class="fs-14 fw-semibold lh-1 text-optional text-end">
-                  {{ formatMoney(reductionAmount) }} DA
+                  {{ formatMoney(order.reduction || 0) }} DA
                 </td>
               </tr>
               <tr>
                 <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-normal">PAYE:</th>
                 <td class="fs-14 fw-semibold lh-1 text-green text-end">
-                  {{ formatMoney(paidAmount) }} DA
+                  {{ formatMoney(order.paid_price || 0) }} DA
                 </td>
               </tr>
 
-              <tr v-if="grandTotal - paidAmount - reductionAmount > 0">
+              <tr v-if="order.total_price - order.paid_price - (order.reduction || 0) > 0">
                 <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-normal">RESTANT:</th>
                 <td class="fs-14 fw-semibold lh-1 text-red text-end">
-                  {{ formatMoney(grandTotal - paidAmount - reductionAmount) }} DA
+                  {{ formatMoney(order.total_price - order.paid_price - (order.reduction || 0)) }}
+                  DA
                 </td>
               </tr>
               <tr>
                 <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-semibold">TOTAL:</th>
                 <td class="fs-14 fw-bold lh-1 text-purple text-end">
-                  {{ formatMoney(grandTotal) }} DA
+                  {{ formatMoney(order.total_price) }} DA
                 </td>
               </tr>
             </tbody>
           </table>
-          <button
-            class="btn style-one d-inline-block transition border-0 fw-medium text-white rounded-1 fs-lg-16"
-            type="submit"
-            @click="handleSubmit"
-          >
-            Submit Sale
-          </button>
+
+          <slot name="action"> </slot>
         </div>
       </div>
     </div>
@@ -179,55 +179,45 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
+import useVuelidate from '@vuelidate/core'
+import { minValue, maxValue } from '@vuelidate/validators'
 
-import { useProductsQuery } from '../../../composables/db/products/useGetProductsDb'
-import { useOrderService } from '../../../composables/services/useOrderService'
+import { useProductsQuery } from '@/composables/db/products/useGetProductsDb'
 
 import QuantityCounter from './QuantityCounter.vue'
 import UInput from '@/components/UI/UInput.vue'
 
-type Product = {
-  id: string
-  name: string
-  code: string
-  bar_code: string | null
-  price: number
-  cost_price: number | null
-}
+import { defaultOrderForm } from '@/views/OrdersView/CreateOrderStepper/state'
 
-type CartLine = {
-  product_id: string
-  name: string
-  code: string
-  unit_price: number
-  unit_cost_price: number | null
-  qte: number
-  total_price: number
-}
+import type { Tables, TablesInsert } from '@/types/database.types'
 
+const order = defineModel<TablesInsert<'orders'>>('order', { default: defaultOrderForm })
+const orderlines = defineModel<TablesInsert<'order_lines'>[]>('orderlines', { default: () => [] })
 // Initialize services
 const { q: productsQuery } = useProductsQuery()
-const orderService = useOrderService()
+// Computed - Calculate grand total
+
+const rules = computed(() => ({
+  order: {
+    reduction: {
+      minValue: minValue(0),
+      maxValue: maxValue(order.value.total_price - (order.value?.paid_price ?? 0))
+    },
+    paid_price: {
+      minValue: minValue(0),
+      maxValue: maxValue(order.value.total_price - (order.value?.reduction ?? 0))
+    }
+  }
+}))
+
+const $v = useVuelidate(rules, { order })
 
 // Refs
 const searchQuery = ref('')
-const cartLines = ref<CartLine[]>([])
 const showSuggestions = ref(false)
-const reductionAmount = ref<number>(0)
-const paidAmount = ref<number>(0)
-// Computed - Get products from database
-const products = computed<Product[]>(() => {
-  if (!productsQuery.rows.value) return []
 
-  return productsQuery.rows.value.map((p: any) => ({
-    id: p.id,
-    name: p.name || '',
-    code: p.code || '',
-    bar_code: p.bar_code || null,
-    price: Number(p.price || 0),
-    cost_price: p.cost_price ? Number(p.cost_price) : null
-  }))
-})
+// Computed - Get products from database
+const products = computed(() => productsQuery.rows.value || [])
 
 // Computed - Filter products based on search query
 const filteredProducts = computed(() => {
@@ -245,9 +235,18 @@ const filteredProducts = computed(() => {
     .slice(0, 10)
 })
 
-// Computed - Calculate grand total
-const grandTotal = computed(() => {
-  return cartLines.value.reduce((sum, line) => sum + line.total_price, 0)
+const orderlinesItems = computed(() => {
+  return (
+    orderlines.value?.map((line) => {
+      const product = products.value.find((p) => p.id === line.product_id)
+
+      return {
+        ...line,
+        name: product?.name || '',
+        code: product?.code || ''
+      }
+    }) || []
+  )
 })
 
 // Methods
@@ -267,21 +266,24 @@ const handleEnterKey = () => {
   }
 }
 
-const addProduct = (product: Product) => {
-  const existingLine = cartLines.value.find((l) => l.product_id === product.id)
+const addProduct = (product: Tables<'products'>) => {
+  const existingLine = orderlines.value.find((l) => l.product_id === product.id)
 
   if (existingLine) {
     updateQuantity(product.id, existingLine.qte + 1)
   } else {
-    cartLines.value.push({
-      product_id: product.id,
-      name: product.name,
-      code: product.code,
-      unit_price: product.price,
-      unit_cost_price: product.cost_price,
-      qte: 1,
-      total_price: product.price
-    })
+    orderlines.value = [
+      ...orderlines.value,
+      {
+        product_id: product.id,
+        unit_price: product.price,
+        org_id: order.value.org_id,
+        order_id: order.value.id || '',
+        unit_cost_price: product.cost_price,
+        qte: 1,
+        total_price: product.price
+      }
+    ]
   }
 
   searchQuery.value = ''
@@ -290,7 +292,7 @@ const addProduct = (product: Product) => {
 
 const updateQuantity = (productId: string, newQty: number) => {
   const qty = Math.max(1, Number(newQty || 1))
-  cartLines.value = cartLines.value.map((line) => {
+  orderlines.value = orderlines.value.map((line) => {
     if (line.product_id === productId) {
       return {
         ...line,
@@ -303,59 +305,23 @@ const updateQuantity = (productId: string, newQty: number) => {
 }
 
 const removeProduct = (productId: string) => {
-  cartLines.value = cartLines.value.filter((l) => l.product_id !== productId)
+  orderlines.value = orderlines.value.filter((l) => l.product_id !== productId)
 }
 
-const handleSubmit = () => {
-  if (cartLines.value.length === 0) {
-    alert('Please add products before completing the sale')
-    return
-  }
-
-  if (orderService.isCreatingSale.value) return
-
-  orderService.createSale({
-    lines: cartLines.value.map((line) => ({
-      product_id: line.product_id,
-      qte: line.qte,
-      unit_price: line.unit_price,
-      total_price: line.total_price,
-      unit_cost_price: line.unit_cost_price
-    })),
-    total: grandTotal.value,
-    paid: paidAmount.value,
-    reduction: reductionAmount.value,
-    payment_method: 'cash'
-  })
-}
-
-watch(grandTotal, (newVal) => {
-  paidAmount.value = newVal
-  reductionAmount.value = 0
-})
-
-watch(reductionAmount, (newVal) => {
-  if (newVal > grandTotal.value) {
-    reductionAmount.value = grandTotal.value
-  }
-})
-
-watch(paidAmount, (newVal) => {
-  if (newVal > grandTotal.value) {
-    paidAmount.value = grandTotal.value
-  }
-})
-// Watch for successful sale creation
 watch(
-  () => orderService.upsertOrderlinesDb.isSuccess.value,
-  (isSuccess: boolean) => {
-    if (isSuccess) {
-      // Clear cart and reset
-      cartLines.value = []
-      searchQuery.value = ''
+  orderlines,
+  (orderlines) => {
+    order.value.total_price = Number(
+      orderlines.reduce((sum, line) => sum + line.total_price, 0) || 0
+    )
+  },
+  { deep: true }
+)
 
-      alert('Sale completed successfully!')
-    }
+watch(
+  () => order.value.total_price,
+  (newVal, oldVal) => {
+    order.value.paid_price = Number(order.value.paid_price) + Number(newVal) - Number(oldVal)
   }
 )
 </script>

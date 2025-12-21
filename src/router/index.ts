@@ -64,7 +64,7 @@ const routes: Array<RouteRecordRaw> = [
     component: SalesListPage
   },
   {
-    path: '/edit-sales',
+    path: '/edit-sales/:id',
     name: 'EditSalesPage',
     component: EditSalesPage
   },
