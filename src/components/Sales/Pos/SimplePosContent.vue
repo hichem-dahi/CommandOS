@@ -40,7 +40,6 @@
           type="text"
           placeholder="Scan barcode or search product by name/code..."
           @input="onSearchInput"
-          @keydown.enter.prevent="handleEnterKey"
         />
 
         <!-- Suggestions Dropdown -->
@@ -209,7 +208,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import useVuelidate from '@vuelidate/core'
 import { minValue, maxValue, required } from '@vuelidate/validators'
 import { useLiveQuery } from '@electric-sql/pglite-vue'
@@ -220,7 +219,11 @@ import QuantityCounter from './QuantityCounter.vue'
 import UInput from '@/components/UI/UInput.vue'
 import AddClientModal from './AddClientModal.vue'
 
-import { defaultOrderForm, clientForm } from '@/views/OrdersView/CreateOrderStepper/state'
+import {
+  defaultOrderForm,
+  clientForm,
+  orderlinesForm
+} from '@/views/OrdersView/CreateOrderStepper/state'
 
 import self from '@/composables/localStore/useSelf'
 
@@ -260,6 +263,8 @@ const $v = useVuelidate(rules, { order })
 // Refs
 const searchQuery = ref('')
 const showSuggestions = ref(false)
+const lastBarcode = ref('')
+const buffer = ref('')
 
 // Computed - Get products from database
 const products = computed(() => productsQuery.rows.value || [])
@@ -303,13 +308,31 @@ const onSearchInput = () => {
   showSuggestions.value = searchQuery.value.trim().length > 0
 }
 
-const handleEnterKey = () => {
-  if (filteredProducts.value.length === 1) {
-    addProduct(filteredProducts.value[0])
-  } else if (filteredProducts.value.length > 0) {
-    addProduct(filteredProducts.value[0])
+function scanProduct(event: KeyboardEvent) {
+  if (event.key === 'Enter') {
+    if (buffer.value) {
+      lastBarcode.value = buffer.value
+      const product = products.value.find((p) => p.bar_code === lastBarcode.value)
+      debugger
+
+      if (product) addProduct(product)
+    }
+    buffer.value = ''
+    return
+  }
+
+  if (event.key.length === 1) {
+    buffer.value += event.key
   }
 }
+
+onMounted(() => {
+  document.addEventListener('keydown', scanProduct)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('keydown', scanProduct)
+})
 
 const addProduct = (product: Tables<'products'>) => {
   const existingLine = orderlines.value.find((l) => l.product_id === product.id)
