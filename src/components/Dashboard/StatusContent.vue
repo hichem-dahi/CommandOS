@@ -11,7 +11,7 @@
             <span class="d-block fs-14 fw-medium">
               {{ state.title }}
             </span>
-            <h4 class="fw-black mb-0 lh-1">${{ state.value }}</h4>
+            <h4 class="fw-black mb-0 lh-1">{{ state.value }} DA</h4>
           </div>
         </div>
       </div>
@@ -19,8 +19,8 @@
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent } from 'vue'
+<script setup lang="ts">
+import { computed } from 'vue'
 
 // icons
 import walletMoneyBlur from '@/assets/img/icons/wallet-money-2.svg'
@@ -32,46 +32,31 @@ import walletAdd from '@/assets/img/icons/wallet-add.svg'
 import moneySendBlur from '@/assets/img/icons/money-send-2.svg'
 import moneySend from '@/assets/img/icons/money-send.svg'
 
-import moneyChangeBlur from '@/assets/img/icons/money-change-2.svg'
-import moneyChange from '@/assets/img/icons/money-change.svg'
+const props = defineProps<{ total: number; benefits: number; totalCost: number }>()
 
-export default defineComponent({
-  name: 'StatusContent',
-  data() {
-    return {
-      status: [
-        {
-          id: 1,
-          imgBlurIcon: walletMoneyBlur,
-          imgIcon: walletMoney,
-          title: 'SALES',
-          value: '5312.00'
-        },
-        {
-          id: 2,
-          imgBlurIcon: walletAddBlur,
-          imgIcon: walletAdd,
-          title: 'PURCHASES',
-          value: '1304.00'
-        },
-        {
-          id: 3,
-          imgBlurIcon: moneySendBlur,
-          imgIcon: moneySend,
-          title: 'SALES RETURN',
-          value: '314.00'
-        },
-        {
-          id: 4,
-          imgBlurIcon: moneyChangeBlur,
-          imgIcon: moneyChange,
-          title: 'PURCHASES RETURN',
-          value: '50.00'
-        }
-      ]
-    }
+const status = computed(() => [
+  {
+    id: 1,
+    imgBlurIcon: walletMoneyBlur,
+    imgIcon: walletMoney,
+    title: 'SALES',
+    value: props.total
+  },
+  {
+    id: 2,
+    imgBlurIcon: walletAddBlur,
+    imgIcon: walletAdd,
+    title: 'BENEFTIS',
+    value: props.benefits
+  },
+  {
+    id: 3,
+    imgBlurIcon: moneySendBlur,
+    imgIcon: moneySend,
+    title: 'TOTAL COST',
+    value: props.totalCost
   }
-})
+])
 </script>
 
 <style lang="scss" scoped>
