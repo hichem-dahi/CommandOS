@@ -29,23 +29,6 @@
       <div class="card border-0 rounded-1 mb-20">
         <StockAlert />
       </div>
-      <div class="card border-0 rounded-1 mb-20">
-        <TopCustomerChart />
-      </div>
-    </div>
-    <div class="chart-wrapper style-three d-flex flex-wrap">
-      <div class="card border-0 rounded-1 mb-20">
-        <SalesTargetChart />
-      </div>
-      <div class="card border-0 rounded-1 mb-20">
-        <PaymentSentReceivedChart />
-      </div>
-      <div class="card border-0 shadow-none rounded-1 mb-20">
-        <RecentInvoices />
-      </div>
-    </div>
-    <div class="card border-0 shadow-none rounded-1 mb-40">
-      <RecentSales />
     </div>
 
     <div class="flex-grow-1"></div>
@@ -66,11 +49,7 @@ import StatusContent from '../../components/Dashboard/StatusContent.vue'
 import ProductsChart from '../../components/Dashboard/ProductsChart.vue'
 import SalesChart from '../../components/Dashboard/SalesChart.vue'
 import StockAlert from '../../components/Dashboard/StockAlert.vue'
-import TopCustomerChart from '../../components/Dashboard/TopCustomerChart.vue'
-import SalesTargetChart from '../../components/Dashboard/SalesTargetChart.vue'
-import PaymentSentReceivedChart from '../../components/Dashboard/PaymentSentReceivedChart.vue'
-import RecentInvoices from '../../components/Dashboard/RecentInvoices.vue'
-import RecentSales from '../../components/Dashboard/RecentSales.vue'
+
 import MainFooter from '../../components/Layouts/MainFooter.vue'
 import BannerBar from '@/views/HomeView/BannerBar.vue'
 
