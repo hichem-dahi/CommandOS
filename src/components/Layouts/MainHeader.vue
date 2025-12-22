@@ -65,8 +65,8 @@
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent } from 'vue'
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
 import SyncBtn from './HeaderContent/SyncBtn.vue'
 import ToggleFullscreenBtn from './HeaderContent/ToggleFullscreenBtn.vue'
 import LanguageDropdown from './HeaderContent/LanguageDropdown.vue'
@@ -74,43 +74,101 @@ import NotificationDropdown from './HeaderContent/NotificationDropdown.vue'
 import ProfileDropdown from './HeaderContent/ProfileDropdown.vue'
 import SettingsBarBtn from './HeaderContent/SettingsBarBtn.vue'
 
-export default defineComponent({
-  name: 'MainHeader',
-  components: {
-    SyncBtn,
-    ToggleFullscreenBtn,
-    LanguageDropdown,
-    NotificationDropdown,
-    ProfileDropdown,
-    SettingsBarBtn
-  },
+import { useTitle } from '@vueuse/core'
 
-  data() {
-    return {
-      isBurgerMenu: false,
-      showOpenBtn: true,
-      showCloseBtn: false
-    }
-  },
-  methods: {
-    toggleBurgerMenu() {
-      this.isBurgerMenu = !this.isBurgerMenu
-      document.body.classList.toggle('minimized', this.isBurgerMenu)
-      localStorage.setItem('minimized', this.isBurgerMenu.toString())
-    },
-    toggleButtonVisibility(buttonId: string) {
-      if (buttonId === 'openBtn') {
-        this.showOpenBtn = false
-        this.showCloseBtn = true
-        // Perform any other actions you want after clicking "open"
-      } else if (buttonId === 'closeBtn') {
-        this.showOpenBtn = true
-        this.showCloseBtn = false
-        // Perform any other actions you want after clicking "close"
-      }
-    }
+// Composables
+import self from '@/composables/localStore/useSelf'
+import { useInsertPushSubscriptionsApi } from '@/composables/api/pushSubscriptions/useInsertPushSubscriptionsApi'
+
+import { fetchVapidPublicKey } from '@/supabase/api/fetchVapidPublicKey'
+import { urlBase64ToUint8Array } from '@/helpers/helpers'
+
+const isBurgerMenu = ref(false)
+const showOpenBtn = ref(true)
+const showCloseBtn = ref(false)
+
+const insertPushSubscriptionsApi = useInsertPushSubscriptionsApi()
+
+useTitle(`CommandOS: ${self.value.current_org?.name}`)
+
+function toggleBurgerMenu() {
+  isBurgerMenu.value = !isBurgerMenu.value
+  document.body.classList.toggle('minimized', isBurgerMenu.value)
+  localStorage.setItem('minimized', isBurgerMenu.value.toString())
+}
+
+function toggleButtonVisibility(buttonId: string) {
+  if (buttonId === 'openBtn') {
+    showOpenBtn.value = false
+    showCloseBtn.value = true
+    // Perform any other actions you want after clicking "open"
+  } else if (buttonId === 'closeBtn') {
+    showOpenBtn.value = true
+    showCloseBtn.value = false
+    // Perform any other actions you want after clicking "close"
   }
+}
+
+// -------------------
+// Lifecycle
+// -------------------
+onMounted(async () => {
+  await registerPushSubscription()
 })
+
+// -------------------
+// Functions
+// -------------------
+async function registerPushSubscription() {
+  try {
+    if (!('serviceWorker' in navigator && 'PushManager' in window)) {
+      console.error('Push notifications are not supported in this browser.')
+      return
+    }
+
+    const registration = await navigator.serviceWorker.ready
+    const vapidKey = await fetchVapidPublicKey()
+    if (!vapidKey) throw new Error('Failed to fetch VAPID public key.')
+
+    const subscription = await registerPushManager(registration, vapidKey)
+    const { endpoint, keys } = subscription.toJSON()
+    const orgId = self.value.current_org?.id
+
+    if (orgId && keys && endpoint) {
+      saveSubscriptionToSupabase(orgId, endpoint, keys)
+    } else {
+      throw new Error('Invalid subscription data.')
+    }
+  } catch (error: unknown) {
+    if (error instanceof Error) console.error('Push registration error:', error.message)
+    else console.error('Unknown push registration error:', error)
+  }
+}
+
+async function registerPushManager(
+  registration: ServiceWorkerRegistration,
+  vapidKey: string
+): Promise<PushSubscription> {
+  const applicationServerKey = urlBase64ToUint8Array(vapidKey)
+  return registration.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey
+  })
+}
+
+function saveSubscriptionToSupabase(
+  org_id: string,
+  endpoint: string,
+  keys: Record<string, string>
+) {
+  insertPushSubscriptionsApi.form.value = {
+    org_id,
+    endpoint,
+    p256dh: keys.p256dh,
+    auth: keys.auth
+  }
+  insertPushSubscriptionsApi.execute()
+}
 </script>
 
 <style lang="scss">
