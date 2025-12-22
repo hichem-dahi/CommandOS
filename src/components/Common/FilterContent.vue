@@ -14,7 +14,10 @@
         <form action="#" class="search-area position-relative w-sm-100">
           <UInput type="text" placeholder="Search On This Table" class="h-55" />
 
-          <button type="submit" class="position-absolute top-0 end-0 h-100 px-2">
+          <button
+            type="submit"
+            class="bg-transparent border-0 position-absolute top-0 end-0 h-100 pt-0 py-0 px-2"
+          >
             <img src="../../assets/img/icons/search.svg" alt="Image" />
           </button>
         </form>
