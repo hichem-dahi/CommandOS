@@ -9,7 +9,7 @@
                 <div class="form-check checkbox">
                   <input class="form-check-input" type="checkbox" id="test_1" />
                   <label class="form-check-label" for="test_1">
-                    CODE
+                    NAME
                     <img
                       class="ms-2"
                       src="../../../assets/img/icons/up-down-aroow.svg"
@@ -19,434 +19,91 @@
                 </div>
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                NAME
-                <img
-                  class="ms-2"
-                  src="../../../assets/img/icons/up-down-aroow.svg"
-                  alt="Image"
-                />
-              </th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0">
                 PHONE
-                <img
-                  class="ms-2"
-                  src="../../../assets/img/icons/up-down-aroow.svg"
-                  alt="Image"
-                />
+                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                EMAIL
-                <img
-                  class="ms-2"
-                  src="../../../assets/img/icons/up-down-aroow.svg"
-                  alt="Image"
-                />
+                ADDRESS
+                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                COUNTRY
-                <img
-                  class="ms-2"
-                  src="../../../assets/img/icons/up-down-aroow.svg"
-                  alt="Image"
-                />
+                NIF
+                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                CITY
-                <img
-                  class="ms-2"
-                  src="../../../assets/img/icons/up-down-aroow.svg"
-                  alt="Image"
-                />
+                NIS
+                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
               </th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0 pe-0">
-                ACTION
+              <th scope="col" class="text-title fw-normal fs-14 pt-0">
+                ART
+                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
               </th>
+              <th scope="col" class="text-title fw-normal fs-14 pt-0 pe-0">ACTION</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
+            <tr v-for="client in clients" :key="client.id">
               <td class="shadow-none fw-normal text-black title ps-0">
                 <div class="d-flex align-items-center product-item">
                   <div class="form-check checkbox style-three me-25">
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      id="test_2"
-                    />
+                    <input class="form-check-input" type="checkbox" id="test_2" />
                     <label class="form-check-label" for="test_2"> </label>
                   </div>
-                  <span class="fs-14 fw-semibold text-optional">A - 001</span>
+                  <span class="fs-14 fw-semibold text-optional"> {{ client.name }} </span>
                 </div>
               </td>
+
+              <!-- PHONE -->
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Solit IT Sol
+                {{ client.phone ?? '—' }}
               </td>
+
+              <!-- ADDRESS -->
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                990 32 64 970
+                {{ client.address ?? '—' }}
               </td>
+
+              <!-- NIF -->
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                any1994@gmail.com
+                {{ client.nif ?? '—' }}
               </td>
+
+              <!-- NIS -->
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                United States
+                {{ client.nis ?? '—' }}
               </td>
+
+              <!-- ART -->
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Los Angeles
+                {{ client.art ?? '—' }}
               </td>
+
+              <!-- ACTIONS -->
               <td class="shadow-none lh-1 text-end pe-0">
                 <div class="button-group d-flex flex-wrap align-items-center">
+                  <a href="javascript:void(0)" title="View" @click="$emit('view', client)">
+                    <img src="../../../assets/img/icons/eye.svg" alt="View" />
+                  </a>
+
+                  <a href="javascript:void(0)" title="Edit" @click="$emit('edit', client)">
+                    <img src="../../../assets/img/icons/edit.svg" alt="Edit" />
+                  </a>
+
                   <a
                     href="javascript:void(0)"
-                    class=""
-                    title="Edit"
-                    data-bs-target="#detailsModal"
-                    data-bs-toggle="modal"
-                  >
-                    <img src="../../../assets/img/icons/eye.svg" alt="Image" />
-                  </a>
-                  <a
-                    href="javascript:void(0)"
-                    class=""
-                    title="Edit"
-                    data-bs-target="#createModal"
-                    data-bs-toggle="modal"
-                  >
-                    <img src="../../../assets/img/icons/edit.svg" alt="Image" />
-                  </a>
-                  <a
                     class="delete-btn"
-                    data-bs-toggle="offcanvas"
-                    href="#deletePopup"
-                    role="button"
-                    aria-controls="deletePopup"
+                    title="Delete"
+                    @click="$emit('delete', client)"
                   >
-                    <img
-                      src="../../../assets/img/icons/close.svg"
-                      alt="Image"
-                    />
+                    <img src="../../../assets/img/icons/close.svg" alt="Delete" />
                   </a>
                 </div>
               </td>
             </tr>
-            <tr>
-              <td class="shadow-none fw-normal text-black title ps-0">
-                <div class="d-flex align-items-center product-item">
-                  <div class="form-check checkbox style-three me-25">
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      id="test_3"
-                    />
-                    <label class="form-check-label" for="test_3"> </label>
-                  </div>
-                  <span class="fs-14 fw-semibold text-optional">A - 001</span>
-                </div>
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Angela Carter
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                990 32 64 970
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                any1994@gmail.com
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                United States
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Los Angeles
-              </td>
-              <td class="shadow-none lh-1 text-end pe-0">
-                <div class="button-group d-flex flex-wrap align-items-center">
-                  <a
-                    href="javascript:void(0)"
-                    class=""
-                    title="Edit"
-                    data-bs-target="#detailsModal"
-                    data-bs-toggle="modal"
-                  >
-                    <img src="../../../assets/img/icons/eye.svg" alt="Image" />
-                  </a>
-                  <a
-                    href="javascript:void(0)"
-                    class=""
-                    title="Edit"
-                    data-bs-target="#createModal"
-                    data-bs-toggle="modal"
-                  >
-                    <img src="../../../assets/img/icons/edit.svg" alt="Image" />
-                  </a>
-                  <a
-                    class="delete-btn"
-                    data-bs-toggle="offcanvas"
-                    href="#deletePopup"
-                    role="button"
-                    aria-controls="deletePopup"
-                  >
-                    <img
-                      src="../../../assets/img/icons/close.svg"
-                      alt="Image"
-                    />
-                  </a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="shadow-none fw-normal text-black title ps-0">
-                <div class="d-flex align-items-center product-item">
-                  <div class="form-check checkbox style-three me-25">
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      id="test_4"
-                    />
-                    <label class="form-check-label" for="test_4"> </label>
-                  </div>
-                  <span class="fs-14 fw-semibold text-optional">A - 001</span>
-                </div>
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Victor james
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                990 12 64 333
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                viki478@gmail.com
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                United States
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                New York
-              </td>
-              <td class="shadow-none lh-1 text-end pe-0">
-                <div class="button-group d-flex flex-wrap align-items-center">
-                  <a
-                    href="javascript:void(0)"
-                    class=""
-                    title="Edit"
-                    data-bs-target="#detailsModal"
-                    data-bs-toggle="modal"
-                  >
-                    <img src="../../../assets/img/icons/eye.svg" alt="Image" />
-                  </a>
-                  <a
-                    href="javascript:void(0)"
-                    class=""
-                    title="Edit"
-                    data-bs-target="#createModal"
-                    data-bs-toggle="modal"
-                  >
-                    <img src="../../../assets/img/icons/edit.svg" alt="Image" />
-                  </a>
-                  <a
-                    class="delete-btn"
-                    data-bs-toggle="offcanvas"
-                    href="#deletePopup"
-                    role="button"
-                    aria-controls="deletePopup"
-                  >
-                    <img
-                      src="../../../assets/img/icons/close.svg"
-                      alt="Image"
-                    />
-                  </a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="shadow-none fw-normal text-black title ps-0">
-                <div class="d-flex align-items-center product-item">
-                  <div class="form-check checkbox style-three me-25">
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      id="test_5"
-                    />
-                    <label class="form-check-label" for="test_5"> </label>
-                  </div>
-                  <span class="fs-14 fw-semibold text-optional">A - 001</span>
-                </div>
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Jhon Ronan
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                990 32 54 970
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                jeny19@gmail.com
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Canada
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Ottawa
-              </td>
-              <td class="shadow-none lh-1 text-end pe-0">
-                <div class="button-group d-flex flex-wrap align-items-center">
-                  <a
-                    href="javascript:void(0)"
-                    class=""
-                    title="Edit"
-                    data-bs-target="#detailsModal"
-                    data-bs-toggle="modal"
-                  >
-                    <img src="../../../assets/img/icons/eye.svg" alt="Image" />
-                  </a>
-                  <a
-                    href="javascript:void(0)"
-                    class=""
-                    title="Edit"
-                    data-bs-target="#createModal"
-                    data-bs-toggle="modal"
-                  >
-                    <img src="../../../assets/img/icons/edit.svg" alt="Image" />
-                  </a>
-                  <a
-                    class="delete-btn"
-                    data-bs-toggle="offcanvas"
-                    href="#deletePopup"
-                    role="button"
-                    aria-controls="deletePopup"
-                  >
-                    <img
-                      src="../../../assets/img/icons/close.svg"
-                      alt="Image"
-                    />
-                  </a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="shadow-none fw-normal text-black title ps-0">
-                <div class="d-flex align-items-center product-item">
-                  <div class="form-check checkbox style-three me-25">
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      id="test_6"
-                    />
-                    <label class="form-check-label" for="test_6"> </label>
-                  </div>
-                  <span class="fs-14 fw-semibold text-optional">A - 001</span>
-                </div>
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                David Rock
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                767 32 64 970
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                John1988@gmail.com
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Australia
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Canbara
-              </td>
-              <td class="shadow-none lh-1 text-end pe-0">
-                <div class="button-group d-flex flex-wrap align-items-center">
-                  <a
-                    href="javascript:void(0)"
-                    class=""
-                    title="Edit"
-                    data-bs-target="#detailsModal"
-                    data-bs-toggle="modal"
-                  >
-                    <img src="../../../assets/img/icons/eye.svg" alt="Image" />
-                  </a>
-                  <a
-                    href="javascript:void(0)"
-                    class=""
-                    title="Edit"
-                    data-bs-target="#createModal"
-                    data-bs-toggle="modal"
-                  >
-                    <img src="../../../assets/img/icons/edit.svg" alt="Image" />
-                  </a>
-                  <a
-                    class="delete-btn"
-                    data-bs-toggle="offcanvas"
-                    href="#deletePopup"
-                    role="button"
-                    aria-controls="deletePopup"
-                  >
-                    <img
-                      src="../../../assets/img/icons/close.svg"
-                      alt="Image"
-                    />
-                  </a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="shadow-none fw-normal text-black title ps-0">
-                <div class="d-flex align-items-center product-item">
-                  <div class="form-check checkbox style-three me-25">
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      id="test_7"
-                    />
-                    <label class="form-check-label" for="test_7"> </label>
-                  </div>
-                  <span class="fs-14 fw-semibold text-optional">A - 001</span>
-                </div>
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Sharp Camela
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                990 32 64 970
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                sarp321@gmail.com
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Brazil
-              </td>
-              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                Brasilia
-              </td>
-              <td class="shadow-none lh-1 text-end pe-0">
-                <div class="button-group d-flex flex-wrap align-items-center">
-                  <a
-                    href="javascript:void(0)"
-                    class=""
-                    title="Edit"
-                    data-bs-target="#detailsModal"
-                    data-bs-toggle="modal"
-                  >
-                    <img src="../../../assets/img/icons/eye.svg" alt="Image" />
-                  </a>
-                  <a
-                    href="javascript:void(0)"
-                    class=""
-                    title="Edit"
-                    data-bs-target="#createModal"
-                    data-bs-toggle="modal"
-                  >
-                    <img src="../../../assets/img/icons/edit.svg" alt="Image" />
-                  </a>
-                  <a
-                    class="delete-btn"
-                    data-bs-toggle="offcanvas"
-                    href="#deletePopup"
-                    role="button"
-                    aria-controls="deletePopup"
-                  >
-                    <img
-                      src="../../../assets/img/icons/close.svg"
-                      alt="Image"
-                    />
-                  </a>
-                </div>
-              </td>
+
+            <!-- EMPTY STATE -->
+            <tr v-if="!clients.length">
+              <td colspan="8" class="text-center py-4 text-muted">No clients found</td>
             </tr>
           </tbody>
         </table>
@@ -471,10 +128,7 @@
       <ul class="page-nav list-style">
         <li>
           <a href="#">
-            <img
-              src="../../../assets/img/icons/left-arrow-purple.svg"
-              alt="Image"
-            />
+            <img src="../../../assets/img/icons/left-arrow-purple.svg" alt="Image" />
           </a>
         </li>
         <li><a href="#" class="active">1</a></li>
@@ -482,10 +136,7 @@
         <li><a href="#">3</a></li>
         <li>
           <a href="#">
-            <img
-              src="../../../assets/img/icons/right-arrow-purple.svg"
-              alt="Image"
-            />
+            <img src="../../../assets/img/icons/right-arrow-purple.svg" alt="Image" />
           </a>
         </li>
       </ul>
@@ -493,8 +144,7 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: "CustomerList",
-};
+<script setup lang="ts">
+import type { Tables } from '@/types/database.types'
+const props = defineProps<{ clients: Tables<'organizations'>[] }>()
 </script>

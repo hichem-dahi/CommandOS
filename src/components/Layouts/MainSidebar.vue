@@ -35,6 +35,11 @@ const menu = [
     label: 'Sales',
     icon: 'sale',
     to: '/sales-list'
+  },
+  {
+    label: 'Clients',
+    icon: 'adjustments',
+    to: '/customer-list'
   }
 ]
 </script>
