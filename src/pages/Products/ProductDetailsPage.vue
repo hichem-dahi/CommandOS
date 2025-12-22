@@ -73,11 +73,6 @@ const productQuery = useProductsQuery()
 if (isString(route.params.id)) productQuery.product_id.value = route.params.id
 
 const product = computed<ProductData | undefined>(() => productQuery.q.rows.value?.[0])
-
-// Print barcode
-const printBarcode = () => {
-  window.print()
-}
 </script>
 
 <style lang="scss" scoped>
