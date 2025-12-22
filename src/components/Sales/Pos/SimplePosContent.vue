@@ -2,8 +2,7 @@
   <div class="simple-pos-container rounded p-4">
     <!-- Search Bar -->
     <div class="mb-4">
-      <label class="d-block fs-16 fw-semibold mb-3">Scan / Search Product</label>
-      <div class="position-relative">
+      <div class="position-relative" style="width: 50%;">
         <UInput
           v-model="searchQuery"
           type="text"
@@ -37,140 +36,76 @@
 
     <!-- Products Table -->
     <div class="mt-5 bg-white pa-4 rounded shadow-sm">
-      <h4 class="my-6">Selected Products</h4>
-
-      <div v-if="cartLines.length === 0" class="alert alert-info">
-        No products added yet. Search or scan to add products.
+      <div class="table-responsive">
+        <table class="table text-nowrap align-middle mb-0 w-100">
+          <thead>
+            <tr>
+              <th scope="col" class="text-title fw-normal fs-14 pt-0 ps-0 ls-1">PRODUCT</th>
+              <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1">PRODUCT CODE</th>
+              <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1">PRICE</th>
+              <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1">QUANTITY</th>
+              <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1">SUBTOTAL</th>
+              <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1 text-end pe-0">
+                DELETE
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="line in cartLines" :key="line.product_id">
+              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph ps-0">
+                {{ line.name }}
+              </td>
+              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
+                {{ line.code }}
+              </td>
+              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
+                {{ formatMoney(line.unit_price) }}
+              </td>
+              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
+                <QuantityCounter
+                  :model-value="line.qte"
+                  :min="1"
+                  @update:modelValue="(val) => updateQuantity(line.product_id, val)"
+                />
+              </td>
+              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
+                {{ formatMoney(line.total_price) }}
+              </td>
+              <td class="shadow-none lh-1 text-end pe-0">
+                <div class="button-group style-two ms-auto d-flex flex-wrap align-items-center">
+                  <button
+                    type="button"
+                    class="delete-btn"
+                    @click="removeProduct(line.product_id)"
+                  >
+                    <img src="../../../assets/img/icons/close.svg" alt="Image" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr v-if="cartLines.length === 0">
+              <td colspan="6" class="text-center text-muted py-5">
+                <!-- Empty state - table header still visible -->
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-
-      <div v-else>
-        <div class="table-responsive">
-          <table class="table text-nowrap align-middle mb-0 w-100">
-            <thead>
-              <tr>
-                <th scope="col" class="text-title fw-normal fs-14 pt-0 ps-0 ls-1">PRODUCT</th>
-                <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1">PRODUCT CODE</th>
-                <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1">PRICE</th>
-                <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1">QUANTITY</th>
-                <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1">SUBTOTAL</th>
-                <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1 text-end pe-0">
-                  DELETE
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="line in cartLines" :key="line.product_id">
-                <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph ps-0">
-                  {{ line.name }}
-                </td>
-                <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                  {{ line.code }}
-                </td>
-                <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                  {{ formatMoney(line.unit_price) }}
-                </td>
-                <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                  <QuantityCounter
-                    :model-value="line.qte"
-                    :min="1"
-                    @update:modelValue="(val) => updateQuantity(line.product_id, val)"
-                  />
-                </td>
-                <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                  {{ formatMoney(line.total_price) }}
-                </td>
-                <td class="shadow-none lh-1 text-end pe-0">
-                  <div class="button-group style-two ms-auto d-flex flex-wrap align-items-center">
-                    <button
-                      type="button"
-                      class="delete-btn"
-                      @click="removeProduct(line.product_id)"
-                    >
-                      <img src="../../../assets/img/icons/close.svg" alt="Image" />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-    <div class="row mb-40 mt-12">
-      <div class="col-xxl-10 col-lg-8 pe-xxl-8">
-        <div class="row">
-          <div class="col-md-6">
-            <div class="form-group mb-25">
-              <UInput
-                label="Paye"
-                v-model.number="paidAmount"
-                type="number"
-                placeholder="Reduction Amount"
-                :max="grandTotal"
-              />
-              <span
-                class="percent-sign position-absolute rounded-1 text-center d-flex flex-column justify-content-center fw-semibold fs-16"
-              >
-                $
-              </span>
-            </div>
+      <!-- Total Display - Bottom Right of table container -->
+      <div class="d-flex justify-content-end mt-3">
+        <div class="total-display-container">
+          <div class="total-display">
+            <div class="total-label">TOTAL</div>
+            <div class="total-amount">{{ formatMoney(grandTotal) }} DA</div>
+            <button
+              class="btn-submit-sale"
+              type="button"
+              @click="handleSubmit"
+              :disabled="cartLines.length === 0 || orderService.isCreatingSale.value"
+            >
+              Submit Sale
+            </button>
           </div>
-          <div class="col-md-6">
-            <div class="form-group mb-25">
-              <UInput
-                label="Reduction"
-                v-model.number="reductionAmount"
-                type="number"
-                placeholder="Reduction Amount"
-                :max="paidAmount"
-              />
-              <span
-                class="percent-sign position-absolute rounded-1 text-center d-flex flex-column justify-content-center fw-semibold fs-16"
-              >
-                -$
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="col-xxl-2 col-lg-4">
-        <div class="card border-0 rounded-1 w-xxl-5 pt-4">
-          <table class="table style-two">
-            <tbody>
-              <tr>
-                <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-normal">REDUCTION:</th>
-                <td class="fs-14 fw-semibold lh-1 text-optional text-end">
-                  {{ formatMoney(reductionAmount) }} DA
-                </td>
-              </tr>
-              <tr>
-                <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-normal">PAYE:</th>
-                <td class="fs-14 fw-semibold lh-1 text-green text-end">
-                  {{ formatMoney(paidAmount) }} DA
-                </td>
-              </tr>
-
-              <tr v-if="grandTotal - paidAmount - reductionAmount > 0">
-                <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-normal">RESTANT:</th>
-                <td class="fs-14 fw-semibold lh-1 text-red text-end">
-                  {{ formatMoney(grandTotal - paidAmount - reductionAmount) }} DA
-                </td>
-              </tr>
-              <tr>
-                <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-semibold">TOTAL:</th>
-                <td class="fs-14 fw-bold lh-1 text-purple text-end">
-                  {{ formatMoney(grandTotal) }} DA
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <button
-            class="btn style-one d-inline-block transition border-0 fw-medium text-white rounded-1 fs-lg-16"
-            type="submit"
-            @click="handleSubmit"
-          >
-            Submit Sale
-          </button>
         </div>
       </div>
     </div>
@@ -213,8 +148,6 @@ const orderService = useOrderService()
 const searchQuery = ref('')
 const cartLines = ref<CartLine[]>([])
 const showSuggestions = ref(false)
-const reductionAmount = ref<number>(0)
-const paidAmount = ref<number>(0)
 // Computed - Get products from database
 const products = computed<Product[]>(() => {
   if (!productsQuery.rows.value) return []
@@ -260,6 +193,13 @@ const onSearchInput = () => {
 }
 
 const handleEnterKey = () => {
+  // If cart has items, submit the sale
+  if (cartLines.value.length > 0) {
+    handleSubmit()
+    return
+  }
+  
+  // Otherwise, add product from search if available
   if (filteredProducts.value.length === 1) {
     addProduct(filteredProducts.value[0])
   } else if (filteredProducts.value.length > 0) {
@@ -323,28 +263,12 @@ const handleSubmit = () => {
       unit_cost_price: line.unit_cost_price
     })),
     total: grandTotal.value,
-    paid: paidAmount.value,
-    reduction: reductionAmount.value,
+    paid: grandTotal.value,
+    reduction: 0,
     payment_method: 'cash'
   })
 }
 
-watch(grandTotal, (newVal) => {
-  paidAmount.value = newVal
-  reductionAmount.value = 0
-})
-
-watch(reductionAmount, (newVal) => {
-  if (newVal > grandTotal.value) {
-    reductionAmount.value = grandTotal.value
-  }
-})
-
-watch(paidAmount, (newVal) => {
-  if (newVal > grandTotal.value) {
-    paidAmount.value = grandTotal.value
-  }
-})
 // Watch for successful sale creation
 watch(
   () => orderService.upsertOrderlinesDb.isSuccess.value,
@@ -402,5 +326,77 @@ watch(
 .table {
   min-width: 100%;
   table-layout: auto;
+}
+
+.total-display-container {
+  /* No special positioning - part of normal flow */
+}
+
+.total-display {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 8px;
+  padding: 12px 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  min-width: 200px;
+  text-align: center;
+}
+
+.total-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.total-amount {
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 10px;
+  line-height: 1.2;
+}
+
+.btn-submit-sale {
+  width: 100%;
+  padding: 8px 16px;
+  background-color: #ffffff;
+  color: #667eea;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.btn-submit-sale:hover:not(:disabled) {
+  background-color: #f0f0f0;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.btn-submit-sale:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media only screen and (max-width: 767px) {
+  .total-display-container {
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  .total-display {
+    min-width: auto;
+    padding: 10px 14px;
+  }
+
+  .total-amount {
+    font-size: 20px;
+  }
 }
 </style>

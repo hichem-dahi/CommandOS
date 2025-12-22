@@ -2,7 +2,6 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import AOS from 'aos'
-import BootstrapVueNext from 'bootstrap-vue-next'
 import VueApexCharts from 'vue3-apexcharts'
 
 import vuetify from './plugins/vuetify' // Import the vuetify plugin
@@ -12,7 +11,7 @@ import App from './App.vue'
 
 import 'aos/dist/aos.css'
 import 'bootstrap/dist/css/bootstrap.css'
-import 'bootstrap-vue-next/dist/bootstrap-vue-next.css'
+// Removed bootstrap-vue-next - not used in the codebase
 import 'swiper/css'
 import 'swiper/css/bundle'
 import './assets/custom.scss'
@@ -41,7 +40,6 @@ app.mixin({
     AOS.init()
   }
 })
-app.use(BootstrapVueNext)
 app.use(VueApexCharts)
 
 app.mount('#app')

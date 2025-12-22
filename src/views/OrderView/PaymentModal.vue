@@ -42,7 +42,6 @@ const dialog = defineModel<boolean>('dialog')
 const form = reactive<TablesInsert<'payments'>>({
   amount: 0,
   date: new Date().toISOString(),
-  org_id: self.value.current_org?.id || '',
   order_id: props.order.id
 })
 

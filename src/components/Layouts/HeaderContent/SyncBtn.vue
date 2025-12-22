@@ -3,7 +3,7 @@
     type="button"
     class="sync-btn header-action transition position-relative border-0 bg-transparent p-0"
     :class="{ syncing: isSyncLoading }"
-    @click="callSyncTables"
+    @click="() => callSyncTables(true)"
     :disabled="isSyncLoading"
     :title="isSynced ? 'Synced' : 'Not synced - Click to sync'"
   >
@@ -20,32 +20,35 @@
 
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
-import { injectPGlite } from '@electric-sql/pglite-vue'
 import { useIsSynced } from '@/composables/sync/useIsSynced'
-import { syncTables } from '@/sync/syncTables'
+import { syncOnce } from '@/pouchdb/sync'
 
-const db = injectPGlite()
 const { isSynced } = useIsSynced()
 const isSyncLoading = ref(false)
 
 let syncInterval: ReturnType<typeof setInterval> | null = null
 
-async function callSyncTables() {
+async function callSyncTables(manual = false) {
   isSyncLoading.value = true
   try {
-    if (db) await syncTables(db)
+    // Silent mode for automatic syncs (every 5 minutes)
+    // Verbose mode for manual clicks
+    await syncOnce({ silent: !manual })
   } catch (error) {
-    console.error('Sync error:', error)
+    // Only log errors for manual syncs
+    if (manual) {
+      console.error('Sync error:', error)
+    }
   } finally {
     isSyncLoading.value = false
   }
 }
 
-onMounted(async () => {
-  await db?.waitReady
-  callSyncTables()
-  // Sync every 5 minutes
-  syncInterval = setInterval(callSyncTables, 300000)
+onMounted(() => {
+  // Initial sync (silent)
+  callSyncTables(false)
+  // Sync every 5 minutes (silent)
+  syncInterval = setInterval(() => callSyncTables(false), 300000)
 })
 
 onUnmounted(() => {

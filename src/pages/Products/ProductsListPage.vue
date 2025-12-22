@@ -5,35 +5,56 @@
     class="main-content bg_gray d-flex flex-column transition overflow-hidden"
   >
     <BreadcrumbMenu pageTitle="Products List" />
-    <FilterContent btnText="Product" btnLink="/create-product" />
-    <ProductsList />
+    <FilterContent
+      btnText="Product"
+      btnLink="/create-product"
+      :export-data="exportData"
+      :export-columns="exportColumns"
+      export-title="Products List"
+      export-filename="products"
+    />
+    <ProductsList ref="productsListRef" />
 
     <div class="flex-grow-1"></div>
     <MainFooter />
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent } from "vue";
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useProductsQuery, type ProductData } from '@/composables/db/products/useGetProductsDb'
 
-import MainHeader from "../../components/Layouts/MainHeader.vue";
-import MainSidebar from "../../components/Layouts/MainSidebar.vue";
-import BreadcrumbMenu from "../../components/Common/BreadcrumbMenu.vue";
-import FilterContent from "../../components/Common/FilterContent.vue";
-import ProductsList from "../../components/Products/ProductsList/ProductsList.vue";
-import MainFooter from "../../components/Layouts/MainFooter.vue";
+import MainHeader from '../../components/Layouts/MainHeader.vue'
+import MainSidebar from '../../components/Layouts/MainSidebar.vue'
+import BreadcrumbMenu from '../../components/Common/BreadcrumbMenu.vue'
+import FilterContent from '../../components/Common/FilterContent.vue'
+import ProductsList from '../../components/Products/ProductsList/ProductsList.vue'
+import MainFooter from '../../components/Layouts/MainFooter.vue'
 
-export default defineComponent({
-  name: "ProductsListPage",
-  components: {
-    MainHeader,
-    MainSidebar,
-    BreadcrumbMenu,
-    FilterContent,
-    ProductsList,
-    MainFooter,
-  },
-});
+const { q: productsQuery } = useProductsQuery()
+const productsListRef = ref()
+
+const products = computed(() => (productsQuery.rows.value || []) as unknown as ProductData[])
+
+const exportColumns = [
+  { key: 'name', label: 'Name' },
+  { key: 'code', label: 'Code' },
+  { key: 'category', label: 'Category' },
+  { key: 'price', label: 'Price' },
+  { key: 'cost_price', label: 'Unit Price' },
+  { key: 'qty', label: 'Quantity' }
+]
+
+const exportData = computed(() => {
+  return products.value.map((p) => ({
+    name: p.name || '',
+    code: p.code || '',
+    category: p.category || '',
+    price: Number(p.price || 0).toFixed(2),
+    cost_price: p.cost_price ? Number(p.cost_price).toFixed(2) : '',
+    qty: p.qty || 0
+  }))
+})
 </script>
 
 <style lang="scss" scoped>

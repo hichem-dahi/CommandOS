@@ -46,9 +46,10 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
-import { useLiveQuery } from '@electric-sql/pglite-vue'
+import { useLiveQueryCustom } from '@/composables/pouchdb/useLiveQuery'
 import { useVuelidate } from '@vuelidate/core'
 import { mdiPlus } from '@mdi/js'
+import { queryDocs } from '@/pouchdb/queries'
 
 import self from '@/composables/localStore/useSelf'
 
@@ -80,7 +81,7 @@ const defaultProductForm = () => ({
   code: '',
   name: '',
   category_id: '',
-  org_id: '',
+  warehouse_id: self.value.current_warehouse?.id || '',
   init_qty: 0,
   price: 0,
   cost_price: null as number | null,
@@ -91,7 +92,7 @@ const form = ref(defaultProductForm())
 
 const categoryForm = ref<TablesInsert<'products_categories'>>({
   name: '',
-  org_id: ''
+  warehouse_id: self.value.current_warehouse?.id || ''
 })
 
 const filteredProducts = computed(() =>
@@ -105,18 +106,52 @@ const filteredProducts = computed(() =>
   })
 )
 
-const quantitiesQuery = useLiveQuery(
-  'SELECT SUM(qty) AS total_quantities FROM public.products_qty pq WHERE pq.org_id = $1',
-  [self.value.current_org?.id]
-)
+const quantitiesQuery = useLiveQueryCustom<{ total_quantities: number }>(async () => {
+  const storeId = self.value.current_store?.id
+  if (!storeId) return [{ total_quantities: 0 }]
 
-const totalCostPriceQuery = useLiveQuery(
-  `SELECT SUM((COALESCE(p.cost_price, 0) * COALESCE(pq.qty, 0))) AS total_cost_price
-    FROM public.products p
-    JOIN public.products_qty pq ON p.id = pq.id
-    WHERE pq.qty > 0 AND pq.org_id = $1;`,
-  [self.value.current_org?.id]
-)
+  const quantities = await queryDocs('products_qty', {
+    selector: {
+      store_id: storeId,
+      _deleted: { $ne: true }
+    } as any
+  })
+
+  const total = quantities.reduce((sum, q) => sum + q.qty, 0)
+  return [{ total_quantities: total }]
+})
+
+const totalCostPriceQuery = useLiveQueryCustom<{ total_cost_price: number }>(async () => {
+  const storeId = self.value.current_store?.id
+  if (!storeId) return [{ total_cost_price: 0 }]
+
+  const quantities = await queryDocs('products_qty', {
+    selector: {
+      store_id: storeId,
+      qty: { $gt: 0 },
+      _deleted: { $ne: true }
+    } as any
+  })
+
+  const productIds = quantities.map((q) => q.id)
+  const products = await Promise.all(
+    productIds.map((id) => queryDocs('products', {
+      selector: {
+        id: id,
+        _deleted: { $ne: true }
+      } as any
+    }))
+  ).then((results) => results.flat())
+
+  const productMap = new Map(products.map((p) => [p.id, p]))
+  const total = quantities.reduce((sum, q) => {
+    const product = productMap.get(q.id)
+    const costPrice = product?.cost_price || 0
+    return sum + costPrice * q.qty
+  }, 0)
+
+  return [{ total_cost_price: total }]
+})
 
 function toggleDialog() {
   dialog.value = !dialog.value
@@ -129,7 +164,7 @@ async function submitForm() {
     form.value = defaultProductForm()
     categoryForm.value = {
       name: '',
-      org_id: ''
+      warehouse_id: self.value.current_warehouse?.id || ''
     }
     dialog.value = false
   }

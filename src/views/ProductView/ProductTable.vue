@@ -89,11 +89,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, toRef } from 'vue'
+import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { format } from 'date-fns'
 import { sortBy } from 'lodash'
-import { useLiveQuery } from '@electric-sql/pglite-vue'
+import { useLiveQuery } from '@/composables/pouchdb/useLiveQuery'
 import { mdiOpenInNew, mdiPackageVariant, mdiPackageVariantClosed } from '@mdi/js'
 
 import ModifyStock from './ModifyStock.vue'
@@ -107,10 +107,12 @@ const props = defineProps<{ product: Readonly<ProductData> }>()
 
 const modifyStockDialog = ref(false)
 
-const stockMovementsQuery = useLiveQuery<Tables<'stock_movements'>>(
-  'SELECT * FROM public.stock_movements WHERE product_id = $1;',
-  [toRef(() => props.product.id)]
-)
+const stockMovementsQuery = useLiveQuery<'stock_movements'>('stock_movements', {
+  selector: {
+    product_id: props.product.id,
+    deleted: { $ne: true }
+  } as any
+})
 
 const stockMovements = computed(() => stockMovementsQuery.rows.value)
 

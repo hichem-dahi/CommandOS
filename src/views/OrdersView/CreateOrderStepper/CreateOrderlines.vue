@@ -58,7 +58,7 @@ function addEmptyOrderline() {
     unit_price: 0,
     total_price: 0,
     order_id: '',
-    org_id: self.value.current_org?.id || '',
+    store_id: self.value.current_store?.id || '',
     unit_cost_price: null
   })
 }

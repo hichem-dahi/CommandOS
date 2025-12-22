@@ -1,19 +1,16 @@
 import { computed, ref, watch } from 'vue'
 import { useAsyncState } from '@vueuse/core'
-import { injectPGlite } from '@electric-sql/pglite-vue'
-import { upsertIndividualsDB } from '@/pglite/queries/individuals/upsertIndividualsDB'
+import { upsertIndividualsDB } from '@/pouchdb/queries/individuals/upsertIndividualsDB'
 
 import type { TablesInsert } from '@/types/database.types'
 
 export function useUpsertIndividualsDb() {
-  const db = injectPGlite()
-
   const form = ref<TablesInsert<'individuals'>[]>()
 
   const q = useAsyncState(upsertIndividualsDB, undefined, { immediate: false })
 
   const execute = () => {
-    if (db) return q.execute(0, db, form.value || [])
+    return q.execute(0, form.value || [])
   }
 
   const data = computed(() => q.state.value?.rows)

@@ -15,7 +15,8 @@ const defaultOrderForm = () => ({
   client_id: null,
   delivery_id: null,
   individual_id: null,
-  org_id: self.value.current_org?.id || '',
+  store_id: self.value.current_store?.id || '',
+  user_id: self.value.current_user?.id || '',
   date: new Date().toISOString(),
   document_type: DocumentType.Voucher,
   index: null,
@@ -33,15 +34,14 @@ const defaultOrderForm = () => ({
 const defaultPaymentForm = () => ({
   date: new Date().toISOString(),
   amount: 0,
-  order_id: '',
-  org_id: self.value.current_org?.id || ''
+  order_id: ''
 })
 
 const defaultIndividualForm = () => ({
   id: undefined as string | undefined,
   name: '',
   phone: '',
-  org_id: self.value.current_org?.id || ''
+  warehouse_id: self.value.current_warehouse?.id || ''
 })
 const defaultClientForm = () => ({
   id: '',
@@ -54,7 +54,7 @@ const defaultClientForm = () => ({
   address: '',
   activity: '',
   user_id: null,
-  org_id: self.value.current_org?.id || '',
+  org_id: self.value.current_warehouse?.id || null,
   _deleted: false,
   _synced: false,
   updated_at: new Date().toISOString()
@@ -62,7 +62,7 @@ const defaultClientForm = () => ({
 
 const defaultOrderlineForm = () => ({
   order_id: '',
-  org_id: self.value.current_org?.id || '',
+  store_id: self.value.current_store?.id || '',
   product_id: '',
   qte: 0,
   total_price: 0,
@@ -75,7 +75,7 @@ const defaultDeliveryForm = () => ({
   phone: '',
   license_plate: '',
   destination: '',
-  org_id: self.value.current_org?.id || ''
+  store_id: self.value.current_store?.id || ''
 })
 
 const form = reactive<RequiredFields<TablesInsert<'orders'>>>(defaultOrderForm())

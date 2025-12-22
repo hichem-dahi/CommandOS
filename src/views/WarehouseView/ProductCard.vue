@@ -86,7 +86,7 @@ const props = defineProps<{ product: ProductData }>()
 const proxyForm = ref(clone(props.product))
 const categoryForm = ref<TablesInsert<'products_categories'> | undefined>({
   name: '',
-  org_id: self.value.current_org?.id || ''
+  warehouse_id: self.value.current_warehouse?.id || ''
 })
 
 const productService = useProductService()

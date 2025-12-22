@@ -1,18 +1,15 @@
 import { computed, ref } from 'vue'
 import { useAsyncState } from '@vueuse/core'
-import { injectPGlite } from '@electric-sql/pglite-vue'
 
-import { deleteOrganizationDB } from '@/pglite/queries/organizations/deleteOrganizationDB'
+import { deleteDeliveryDB } from '@/pouchdb/queries/deliveries/deleteDeliveriesDB'
 
-export function useDeleteOrganizationDb() {
-  const db = injectPGlite()
+export function useDeleteDeliveryDb() {
+  const id = ref<string>()
 
-  const organizationId = ref<string>()
-
-  const q = useAsyncState(deleteOrganizationDB, undefined, { immediate: false })
+  const q = useAsyncState(deleteDeliveryDB, undefined, { immediate: false })
 
   const execute = () => {
-    if (organizationId.value && db) q.execute(0, db, organizationId.value)
+    if (id.value) q.execute(0, id.value)
     else {
       throw new Error('Form is null or incomplete')
     }
@@ -21,5 +18,5 @@ export function useDeleteOrganizationDb() {
   const error = computed(() => q.error.value)
   const isSuccess = computed(() => q.isReady.value && !error.value)
 
-  return { ...q, data, error, isSuccess, organizationId, execute }
+  return { ...q, data, error, isSuccess, id, execute }
 }

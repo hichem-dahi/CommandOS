@@ -1,29 +1,38 @@
 import { computed, watch } from 'vue'
 import { useAsyncState } from '@vueuse/core'
-import { injectPGlite } from '@electric-sql/pglite-vue'
 
-import self from '../localStore/useSelf'
-
-import { upsertDataDB, type TablesName } from '@/sync/syncTables'
+import { upsertDocs, type TablesName } from '@/pouchdb/queries'
+import { syncOnce } from '@/pouchdb/sync'
 import type { TablesInsert } from '@/types/database.types'
 
 export function useUpsertDataDb<T>(tableName: TablesName) {
-  const db = injectPGlite()
-  const q = useAsyncState(upsertDataDB, undefined, { immediate: false })
-
-  const execute = async (form?: TablesInsert<TablesName>[]) => {
-    const org_id = self.value.current_org?.id
-    if (!org_id) return
-
-    const formWithOrgId = form?.map((entry) => ({
+  const upsertFn = async (form: TablesInsert<TablesName>[]) => {
+    // No org_id requirement since organizations are removed
+    // Ensure synced and deleted fields are set correctly
+    const formWithDefaults = form.map((entry: any) => ({
       ...entry,
-      org_id
+      synced: entry.synced ?? entry._synced ?? false,
+      deleted: entry.deleted ?? entry._deleted ?? false
     }))
 
-    if (db && formWithOrgId && tableName) return q.execute(0, db, formWithOrgId, tableName)
+    const result = await upsertDocs(tableName, formWithDefaults)
+    
+    // Trigger sync after successful upsert (silently, in background)
+    syncOnce({}, true).catch(err => {
+      // Sync errors are handled internally, just log for debugging
+      console.debug('Background sync after upsert:', err)
+    })
+    
+    return { rows: result }
   }
 
-  const data = computed(() => q.state.value?.data?.rows as T[])
+  const q = useAsyncState(upsertFn, undefined, { immediate: false })
+
+  const execute = async (form?: TablesInsert<TablesName>[]) => {
+    if (form && tableName) return q.execute(0, form)
+  }
+
+  const data = computed(() => q.state.value?.rows as T[])
   const error = computed(() => q.error.value)
   const isSuccess = computed(() => q.isReady.value && !error.value)
 

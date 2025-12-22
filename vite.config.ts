@@ -64,7 +64,40 @@ export default defineConfig({
     })
   ],
   optimizeDeps: {
-    exclude: ['@electric-sql/pglite']
+    include: ['pouchdb', 'pouchdb-find']
+  },
+  build: {
+    cssCodeSplit: true, // Split CSS into separate files for better caching
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Separate vendor chunks for better caching
+          'vue-vendor': ['vue', 'vue-router', 'pinia'],
+          'vuetify-vendor': ['vuetify'],
+          'chart-vendor': ['vue3-apexcharts', 'apexcharts'],
+          'utils-vendor': ['lodash', 'date-fns', 'uuid']
+        },
+        // Optimize chunk file names
+        chunkFileNames: 'assets/js/[name]-[hash].js',
+        entryFileNames: 'assets/js/[name]-[hash].js',
+        assetFileNames: (assetInfo) => {
+          if (assetInfo.name?.endsWith('.css')) {
+            return 'assets/css/[name]-[hash][extname]'
+          }
+          return 'assets/[name]-[hash][extname]'
+        }
+      }
+    },
+    // Minification settings
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: false, // Keep console logs for debugging
+        drop_debugger: true
+      }
+    },
+    // Increase chunk size warning limit (Vuetify can create larger chunks)
+    chunkSizeWarningLimit: 1000
   },
   worker: {
     format: 'es'

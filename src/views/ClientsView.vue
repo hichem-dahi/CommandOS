@@ -21,7 +21,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useLiveQuery } from '@electric-sql/pglite-vue'
+import { useLiveQuery } from '@/composables/pouchdb/useLiveQuery'
 import { mdiPlus } from '@mdi/js'
 
 import self from '@/composables/localStore/useSelf'
@@ -30,15 +30,21 @@ import ClientCard from '@/views/ClientsView/ClientCard.vue'
 
 import type { Tables } from '@/types/database.types'
 
-const organizationsQuery = useLiveQuery<Tables<'organizations'>>(
-  'SELECT * FROM public.organizations WHERE _deleted = false AND org_id = $1;',
-  [self.value.current_org?.id]
-)
+const organizationsQuery = useLiveQuery<'organizations'>('organizations', {
+  orgId: self.value.current_warehouse?.id || undefined,
+  selector: {
+    _deleted: { $ne: true },
+    org_id: self.value.current_warehouse?.id || null
+  } as any
+})
 
-const individualsQuery = useLiveQuery<Tables<'individuals'>>(
-  'SELECT * FROM public.individuals WHERE _deleted = false AND org_id = $1;',
-  [self.value.current_org?.id]
-)
+const individualsQuery = useLiveQuery<'individuals'>('individuals', {
+  orgId: self.value.current_warehouse?.id || undefined,
+  selector: {
+    _deleted: { $ne: true },
+    warehouse_id: self.value.current_warehouse?.id || null
+  } as any
+})
 
 const individuals = computed(
   () => individualsQuery.rows.value as unknown as Tables<'individuals'>[]

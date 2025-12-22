@@ -79,7 +79,7 @@ const model = defineModel<TablesInsert<'order_lines'>>({
     order_id: '',
     product_id: '',
     qte: 0,
-    org_id: self.value.current_org?.id || '',
+    store_id: self.value.current_store?.id || '',
     unit_price: 0,
     total_price: 0,
     unit_cost_price: null as number | null // Optional property

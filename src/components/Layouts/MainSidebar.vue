@@ -17,13 +17,23 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useIsAdmin } from '@/composables/useAdminCheck'
+
 const icons = import.meta.glob('@/assets/img/icons/*.svg', { eager: true, import: 'default' })
 
 const icon = (name: string) => icons[`/src/assets/img/icons/${name}.svg`] as string
-const menu = [
+const isAdmin = useIsAdmin()
+
+const baseMenu = [
+  {
+    label: 'POS',
+    icon: 'cart', // Using cart icon for POS
+    to: '/pos'
+  },
   {
     label: 'Dashboard',
-    to: '/',
+    to: '/dashboard',
     icon: 'dashboard'
   },
   {
@@ -37,6 +47,18 @@ const menu = [
     to: '/sales-list'
   }
 ]
+
+const menu = computed(() => {
+  const items = [...baseMenu]
+  if (isAdmin.value) {
+    items.push({
+      label: 'Settings',
+      icon: 'setting',
+      to: '/admin-settings'
+    })
+  }
+  return items
+})
 </script>
 
 <style lang="scss" scoped>

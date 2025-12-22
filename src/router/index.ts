@@ -13,74 +13,92 @@ import PosPage from '../pages/Sales/PosPage.vue'
 import CustomerListPage from '../pages/People/CustomerListPage.vue'
 
 import ContactPage from '../pages/BestElectronicsShop/ContactPage.vue'
-import OrganizationsView from '@/views/OrganizationsView.vue'
 import AuthView from '@/views/AuthView.vue'
+import AdminSettingsPage from '@/pages/Settings/AdminSettingsPage.vue'
 
 const routes: Array<RouteRecordRaw> = [
   {
-    path: '/auth',
-    name: 'auth',
-    component: AuthView
-  },
-  {
-    path: '/organizations',
-    name: 'organizations',
-    component: OrganizationsView
-  },
-  {
     path: '/',
+    name: 'auth',
+    component: AuthView,
+    meta: { requiresAuth: false }
+  },
+  {
+    path: '/auth',
+    name: 'auth-alt',
+    component: AuthView,
+    meta: { requiresAuth: false }
+  },
+  {
+    path: '/dashboard',
     name: 'DashboardPage',
-    component: DashboardPage
+    component: DashboardPage,
+    meta: { requiresAuth: true }
   },
   {
     path: '/create-product',
     name: 'CreateProductsPage',
-    component: CreateProductsPage
+    component: CreateProductsPage,
+    meta: { requiresAuth: true }
   },
   {
     path: '/product-list',
     name: 'ProductsListPage',
-    component: ProductsListPage
+    component: ProductsListPage,
+    meta: { requiresAuth: true }
   },
   {
     path: '/edit-product/:id',
     name: 'EditProductsPage',
-    component: EditProductsPage
+    component: EditProductsPage,
+    meta: { requiresAuth: true }
   },
   {
     path: '/product-details/:id',
     name: 'ProductDetailsPage',
-    component: ProductDetailsPage
+    component: ProductDetailsPage,
+    meta: { requiresAuth: true }
   },
 
   {
     path: '/create-sales',
     name: 'CreateSalesPage',
-    component: CreateSalesPage
+    component: CreateSalesPage,
+    meta: { requiresAuth: true }
   },
   {
     path: '/sales-list',
     name: 'SalesListPage',
-    component: SalesListPage
+    component: SalesListPage,
+    meta: { requiresAuth: true }
   },
   {
     path: '/edit-sales',
     name: 'EditSalesPage',
-    component: EditSalesPage
+    component: EditSalesPage,
+    meta: { requiresAuth: true }
   },
   {
     path: '/pos',
     name: 'PosPage',
-    component: PosPage
+    component: PosPage,
+    meta: { requiresAuth: true }
   },
 
   {
     path: '/customer-list',
     name: 'CustomerListPage',
-    component: CustomerListPage
+    component: CustomerListPage,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/admin-settings',
+    name: 'AdminSettings',
+    component: AdminSettingsPage,
+    meta: { requiresAuth: true, requiresAdmin: true }
   },
 
-  { path: '/contact', name: 'ContactPage', component: ContactPage }
+  { path: '/contact', name: 'ContactPage', component: ContactPage, meta: { requiresAuth: true } }
 ]
 
 const router = createRouter({

@@ -1,19 +1,16 @@
 import { computed, ref } from 'vue'
 import { useAsyncState } from '@vueuse/core'
-import { injectPGlite } from '@electric-sql/pglite-vue'
-import { upsertOrderlinesDB } from '@/pglite/queries/orderlines/upsertOrderlinesDB'
+import { upsertOrderlinesDB } from '@/pouchdb/queries/orderlines/upsertOrderlinesDB'
 
 import type { Tables, TablesInsert } from '@/types/database.types'
 
 export function useUpsertOrderlinesDb() {
-  const db = injectPGlite()
-
   const form = ref<TablesInsert<'order_lines'>[]>()
 
   const q = useAsyncState(upsertOrderlinesDB, undefined, { immediate: false })
 
   const execute = () => {
-    if (form.value && db) return q.execute(0, db, form.value)
+    if (form.value) return q.execute(0, form.value)
     else {
       return undefined
     }

@@ -38,14 +38,14 @@ const form = ref({
   art: null as number | null,
   address: '',
   activity: '',
-  org_id: ''
+  org_id: null as string | null
 })
 
 function submitForm() {
   $v.value.$touch()
   if (!$v.value.$invalid) {
     upsertOrganizationsDb.form.value = [
-      { ...form.value, org_id: self.value.current_org?.id, _synced: false }
+      { ...form.value, org_id: self.value.current_warehouse?.id || null, _synced: false }
     ]
     upsertOrganizationsDb.execute()
   }

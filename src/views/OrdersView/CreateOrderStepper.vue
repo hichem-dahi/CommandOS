@@ -48,7 +48,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useLiveQuery } from '@electric-sql/pglite-vue'
+import { useLiveQuery } from '@/composables/pouchdb/useLiveQuery'
 
 import self from '@/composables/localStore/useSelf'
 
@@ -84,15 +84,21 @@ const emits = defineEmits(['success'])
 const upsertDeliveriesDb = useUpsertDeliveriesDb()
 const upsertIndividualsDb = useUpsertIndividualsDb()
 
-const organizationsQuery = useLiveQuery<Tables<'organizations'>>(
-  'SELECT * FROM public.organizations WHERE _deleted = false AND org_id = $1;',
-  [self.value.current_org?.id]
-)
+const organizationsQuery = useLiveQuery<'organizations'>('organizations', {
+  orgId: self.value.current_warehouse?.id,
+  selector: {
+    _deleted: { $ne: true },
+    org_id: self.value.current_warehouse?.id || null
+  } as any
+})
 
-const individualsQuery = useLiveQuery<Tables<'individuals'>>(
-  'SELECT * FROM public.individuals WHERE _deleted = false AND org_id = $1;',
-  [self.value.current_org?.id]
-)
+const individualsQuery = useLiveQuery<'individuals'>('individuals', {
+  orgId: self.value.current_warehouse?.id,
+  selector: {
+    _deleted: { $ne: true },
+    warehouse_id: self.value.current_warehouse?.id || null
+  } as any
+})
 
 const individuals = computed(() => individualsQuery.rows.value || [])
 const organizations = computed(() => organizationsQuery.rows.value || [])

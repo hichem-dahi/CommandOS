@@ -1,19 +1,16 @@
 import { computed, ref } from 'vue'
 import { useAsyncState } from '@vueuse/core'
-import { injectPGlite } from '@electric-sql/pglite-vue'
-import { upsertDeliveriesDB } from '@/pglite/queries/deliveries/upsertDeliveriesDb'
+import { upsertDeliveriesDB } from '@/pouchdb/queries/deliveries/upsertDeliveriesDB'
 
 import type { TablesInsert } from '@/types/database.types'
 
 export function useUpsertDeliveriesDb() {
-  const db = injectPGlite()
-
   const form = ref<TablesInsert<'deliveries'>[]>()
 
   const q = useAsyncState(upsertDeliveriesDB, undefined, { immediate: false })
 
   const execute = () => {
-    if (db) return q.execute(0, db, form.value || [])
+    return q.execute(0, form.value || [])
   }
 
   const data = computed(() => q.state.value?.rows)

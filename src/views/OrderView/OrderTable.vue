@@ -188,7 +188,7 @@ const selectedOrderlineIndex = ref<number>()
 const newOrderline = ref({
   product_id: '',
   order_id: '',
-  org_id: self.value.current_org?.id || '',
+  store_id: self.value.current_store?.id || '',
   qte: 0,
   unit_price: 0,
   total_price: 0,

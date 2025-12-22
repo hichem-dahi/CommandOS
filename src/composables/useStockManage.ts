@@ -33,12 +33,12 @@ export function createStockMovement(
   qte_change: number,
   order_id?: string
 ): TablesInsert<'stock_movements'> {
-  const org_id = self.value.current_org?.id
+  const store_id = self.value.current_store?.id
 
   return {
     product_id,
     qte_change,
-    org_id: org_id || '',
+    store_id: store_id || '',
     date: new Date().toISOString(),
     order_id
   }

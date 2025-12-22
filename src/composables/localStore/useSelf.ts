@@ -1,15 +1,19 @@
 import { useLocalStorage } from '@vueuse/core'
-
-import type { Session } from '@supabase/supabase-js'
-
-import type { ProfileData } from '../api/auth/useGetProfileApi'
+import type { User } from '@/pouchdb/auth/users'
 import type { Tables } from '@/types/database.types'
 
+interface ProfileUser {
+  id?: string
+  full_name?: string
+  phone?: string
+}
+
 interface Profile {
-  user?: ProfileData
-  session?: Session
-  current_org: Tables<'organizations'> | undefined
+  user?: ProfileUser
+  current_user?: User
   subscription?: Subscription
+  current_warehouse?: Tables<'warehouses'>
+  current_store?: Tables<'stores'>
 }
 
 export enum Subscription {
@@ -19,17 +23,17 @@ export enum Subscription {
 
 const self = useLocalStorage<Profile>('self', {
   user: undefined,
-  session: undefined,
-  current_org: undefined,
+  current_user: undefined,
   subscription: undefined
 })
 
 export function resetLocalAuth() {
   self.value = {
     user: undefined,
-    session: undefined,
-    current_org: undefined,
-    subscription: undefined
+    current_user: undefined,
+    subscription: undefined,
+    current_warehouse: undefined,
+    current_store: undefined
   }
 }
 

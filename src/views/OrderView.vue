@@ -209,9 +209,7 @@ function upsertStockMovements(operation: 'deduct' | 'restore') {
 }
 
 function addPayment(payment: TablesInsert<'payments'>) {
-  const org_id = self.value.current_org?.id || ''
-
-  upsertPaymentDb.form.value = [{ ...payment, org_id, _synced: false }]
+  upsertPaymentDb.form.value = [{ ...payment, _synced: false }]
   upsertPaymentDb.execute()
 }
 
@@ -227,12 +225,10 @@ function updateOrderStatus(moveType: 'add' | 'sub') {
 }
 
 function insertNotification(title: string, body: string) {
-  const org_id = self.value.current_org?.id || ''
   upsertNotificationsDb.form.value = [
     {
       title,
       body,
-      org_id,
       url: `/order/${order.value?.id}`,
       _synced: false
     }

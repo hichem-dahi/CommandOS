@@ -69,7 +69,8 @@ import { mdiOpenInNew } from '@mdi/js'
 import { useOrdersQuery } from '@/composables/db/orders/useGetOrdersDb'
 
 import { OrderStatus } from '@/models/models'
-import { useLiveQuery } from '@electric-sql/pglite-vue'
+import { useLiveQueryCustom } from '@/composables/pouchdb/useLiveQuery'
+import { getDoc } from '@/pouchdb/queries'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -84,21 +85,19 @@ watchEffect(() => {
 
 const orders = computed(() => q.rows.value)
 
-const clientQuery = useLiveQuery(
-  `SELECT * FROM public.organizations
-    WHERE id = $1
-    AND _deleted = false
-    LIMIT 1;`,
-  [route.query.client_id as string]
-)
+const clientQuery = useLiveQueryCustom(async () => {
+  const clientId = route.query.client_id as string
+  if (!clientId) return []
+  const client = await getDoc('organizations', clientId)
+  return client ? [client] : []
+})
 
-const individualQuery = useLiveQuery(
-  `SELECT * FROM public.individuals
-    WHERE id = $1
-    AND _deleted = false
-    LIMIT 1;`,
-  [route.query.individual_id as string]
-)
+const individualQuery = useLiveQueryCustom(async () => {
+  const individualId = route.query.individual_id as string
+  if (!individualId) return []
+  const individual = await getDoc('individuals', individualId)
+  return individual ? [individual] : []
+})
 
 const client = computed(() => clientQuery.rows.value?.[0] || individualQuery.rows.value?.[0])
 

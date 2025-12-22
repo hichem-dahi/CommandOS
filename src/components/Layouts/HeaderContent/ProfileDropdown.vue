@@ -1,28 +1,32 @@
 <template>
-  <div class="profile-dropdown">
+  <div class="profile-dropdown" ref="dropdownRef">
     <button
       class="dropdown-toggle text-start text-black-emphasis d-flex align-items-center p-0 position-relative bg-transparent border-0 transition lh-1"
       type="button"
-      data-bs-toggle="dropdown"
+      @click="toggleDropdown"
       aria-expanded="false"
     >
       <img src="../../../assets/img/admin.webp" alt="admin" />
 
       <span class="md-none">
-        <span class="d-block fw-bold text-title">{{ org?.name }}</span>
+        <span class="d-block fw-bold text-title">{{ warehouse?.name || 'User' }}</span>
         <span class="text-paragraph fs-14">Admin</span>
       </span>
     </button>
-    <div class="dropdown-menu top-1 shadow-none border-0">
+    <div 
+      v-show="isDropdownOpen"
+      class="dropdown-menu top-1 shadow-none border-0"
+      :class="{ show: isDropdownOpen }"
+    >
       <ul class="list-style">
         <li class="fs-14 d-block transition">
-          <router-link to="/my-profile" class="d-block"> My Profile </router-link>
+          <router-link to="/my-profile" class="d-block" @click="closeDropdown"> My Profile </router-link>
         </li>
         <li class="fs-14 d-block transition">
-          <router-link to="/system-settings" class="d-block"> Settings </router-link>
+          <router-link to="/system-settings" class="d-block" @click="closeDropdown"> Settings </router-link>
         </li>
         <li class="fs-14 d-block transition">
-          <a @click.prevent="logout" href="#" class="d-block" style="cursor: pointer"> Logout </a>
+          <a @click="logout" href="#" class="d-block" style="cursor: pointer"> Logout </a>
         </li>
       </ul>
     </div>
@@ -30,30 +34,80 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { supabase } from '@/supabase/supabase'
 import self, { resetLocalAuth } from '@/composables/localStore/useSelf'
 
 const router = useRouter()
-const org = computed(() => self.value.current_org)
+const warehouse = computed(() => self.value.current_warehouse)
+const isDropdownOpen = ref(false)
+const dropdownRef = ref<HTMLElement | null>(null)
 
-async function logout() {
+function toggleDropdown() {
+  isDropdownOpen.value = !isDropdownOpen.value
+}
+
+function closeDropdown() {
+  isDropdownOpen.value = false
+}
+
+// Click outside handler
+function handleClickOutside(event: Event) {
+  if (dropdownRef.value && !dropdownRef.value.contains(event.target as Node)) {
+    closeDropdown()
+  }
+}
+
+// Close dropdown on escape key
+function handleEscape(e: KeyboardEvent) {
+  if (e.key === 'Escape' && isDropdownOpen.value) {
+    closeDropdown()
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('keydown', handleEscape)
+  document.addEventListener('click', handleClickOutside)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('keydown', handleEscape)
+  document.removeEventListener('click', handleClickOutside)
+})
+
+function logout(event: Event) {
+  event.preventDefault()
+  event.stopPropagation()
+  
   try {
-    await supabase.auth.signOut()
+    // Clear all local storage data
     resetLocalAuth()
-    router.push('/auth')
+    
+    // Clear warehouse and store
+    self.value.current_warehouse = undefined
+    self.value.current_store = undefined
+    
+    // Close dropdown
+    closeDropdown()
+    
+    // Navigate to auth page
+    router.push({ name: 'auth' }).catch((err) => {
+      console.error('Router navigation error:', err)
+      // Fallback: force page reload
+      window.location.href = '/auth'
+    })
   } catch (error) {
     console.error('Logout error:', error)
-    // Even if there's an error, clear local auth and redirect
-    resetLocalAuth()
-    router.push('/auth')
+    // Fallback: force page reload
+    window.location.href = '/auth'
   }
 }
 </script>
 
 <style lang="scss" scoped>
 .profile-dropdown {
+  position: relative;
+  
   img {
     border-radius: 5px;
     margin-right: 10px;
@@ -72,10 +126,26 @@ async function logout() {
     }
   }
   .dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 10px;
+    min-width: 200px;
+    background: white;
     box-shadow: 0 0 15px rgba(0, 0, 0, 0.15) !important;
     padding: 14px 20px;
-    top: 20px !important;
+    z-index: 1000;
+    border-radius: 4px;
+    
+    &.show {
+      display: block !important;
+    }
+    
     ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      
       li {
         margin-bottom: 7px;
         padding-bottom: 7px;
@@ -86,6 +156,10 @@ async function logout() {
           border-bottom: none;
         }
         a {
+          text-decoration: none;
+          color: inherit;
+          display: block;
+          transition: all 0.2s;
           &:hover {
             color: var(--secondaryColor);
             padding-left: 5px;

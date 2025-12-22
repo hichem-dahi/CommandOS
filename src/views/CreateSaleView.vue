@@ -290,7 +290,7 @@ function selectProduct(
       unit_cost_price: product.cost_price,
       total_price: product.price,
       order_id: '',
-      org_id: self.value.current_org?.id || ''
+      store_id: self.value.current_store?.id || ''
     }
 
     if (emptyOrderline) {
@@ -375,7 +375,7 @@ function insertNotification(title: string, body: string) {
     {
       title,
       body,
-      org_id: '',
+      warehouse_id: self.value.current_warehouse?.id || null,
       url: `/order/${upsertOrdersDb.data.value?.[0].id}`,
       _synced: false
     }

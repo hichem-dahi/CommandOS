@@ -4,61 +4,72 @@
   <router-view />
 </template>
 <script setup lang="ts">
-import { onMounted, watch } from 'vue'
+import { watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { providePGlite } from '@electric-sql/pglite-vue'
-import { PGliteWorker } from '@electric-sql/pglite/worker'
-import { live, type LiveNamespace } from '@electric-sql/pglite/live'
+import { providePouchDB } from './composables/pouchdb/usePouchDB'
+import { startSync } from './pouchdb/sync'
+import { initializeIndexes } from './pouchdb/indexes'
 
-import { supabase } from './supabase/supabase'
-
-import { useGetProfileApi } from './composables/api/auth/useGetProfileApi'
 import self, { Subscription } from './composables/localStore/useSelf'
 
 import SettingSidebar from './components/Layouts/SettingSidebar.vue'
 import PreLoader from './components/Layouts/PreLoader.vue'
 
-type PGliteWithLive = PGliteWorker & { live: LiveNamespace }
+// Provide PouchDB to all child components
+providePouchDB()
 
-const db = new PGliteWorker(
-  new Worker(new URL('./pglite/pglite.ts', import.meta.url), {
-    type: 'module'
-  }),
-  {
-    extensions: { live }
+// Initialize PouchDB indexes on app startup
+onMounted(async () => {
+  try {
+    await initializeIndexes()
+  } catch (error) {
+    console.warn('Failed to initialize indexes:', error)
   }
-) as PGliteWithLive
-
-providePGlite(db)
+})
 
 const router = useRouter()
 
-const getProfileApi = useGetProfileApi()
-
-onMounted(async () => {
-  supabase.auth.onAuthStateChange((_, _session) => {
-    if (_session) {
-      self.value.session = _session
-    }
-    getProfileApi.userId.value = self.value.session?.user.id
-    getProfileApi.execute()
-  })
-})
-
+// Watch for user authentication to start sync
 watch(
-  () => getProfileApi.isReady.value,
-  async (isSuccess) => {
-    if (isSuccess && getProfileApi.data.value) {
-      self.value.user = getProfileApi.data.value
+  () => self.value.current_user,
+  async (user) => {
+    if (user) {
+      // Start PouchDB sync when user is authenticated
+      // Sync will fail gracefully if CouchDB is not available
+      try {
+        await startSync()
+      } catch (error) {
+        // Sync errors are handled internally, app continues in offline mode
+        console.warn('Sync initialization failed, continuing in offline mode:', error)
+      }
+    } else {
+      // Redirect to auth if not authenticated
+      if (router.currentRoute.value.name !== 'auth' && router.currentRoute.value.name !== 'auth-alt') {
+        router.push({ name: 'auth' })
+      }
     }
-    if (!self.value.user?.full_name && self.value.subscription !== Subscription.FREE) {
-      router.push({ name: 'auth' })
-      return
-    }
-    if (!self.value.current_org) {
-      router.push({ name: 'organizations' })
-      return
-    }
-  }
+  },
+  { immediate: true }
 )
+
+// Check authentication on route changes
+router.beforeEach((to, from, next) => {
+  const isAuthenticated = !!self.value.current_user
+  const isAuthRoute = to.name === 'auth' || to.name === 'auth-alt'
+  const requiresAdmin = to.meta.requiresAdmin === true
+  const isAdmin = self.value.current_user?.role === 'admin'
+
+  if (!isAuthenticated && !isAuthRoute) {
+    // Redirect to auth if not authenticated
+    next({ name: 'auth' })
+  } else if (isAuthenticated && isAuthRoute) {
+    // Redirect to POS (main page) if already authenticated
+    next({ name: 'PosPage' })
+  } else if (requiresAdmin && !isAdmin) {
+    // Redirect if admin access required but user is not admin
+    next({ name: 'PosPage' })
+  } else {
+    next()
+  }
+})
 </script>

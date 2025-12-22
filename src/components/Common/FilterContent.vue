@@ -22,8 +22,22 @@
     </div>
     <div class="col-md-6">
       <div class="filter-right d-flex align-items-center justify-content-md-end flex-wrap">
-        <a href="#" class="btn style-three"> Excel </a>
-        <a href="#" class="btn style-four"> Pdf </a>
+        <button
+          v-if="exportData && exportColumns"
+          @click="handleExcelExport"
+          class="btn style-three"
+          type="button"
+        >
+          Excel
+        </button>
+        <button
+          v-if="exportData && exportColumns"
+          @click="handlePDFExport"
+          class="btn style-four"
+          type="button"
+        >
+          Pdf
+        </button>
         <div class="btn style-five upload-btn">
           Import
           <img src="../../assets/img/icons/download.svg" alt="Image" />
@@ -41,13 +55,70 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import FilterModal from './FilterModal.vue'
 import UInput from '@/components/UI/UInput.vue'
+import { exportToExcel, exportToPDF } from '@/utils/exportUtils'
 
-defineProps({
+const props = defineProps({
   btnText: String,
-  btnLink: String
+  btnLink: String,
+  exportData: {
+    type: Array,
+    default: null
+  },
+  exportColumns: {
+    type: Array as () => { key: string; label: string }[],
+    default: null
+  },
+  exportTitle: {
+    type: String,
+    default: 'Export'
+  },
+  exportFilename: {
+    type: String,
+    default: 'export'
+  }
 })
+
+const isExporting = ref(false)
+
+async function handleExcelExport() {
+  if (!props.exportData || !props.exportColumns) return
+  
+  isExporting.value = true
+  try {
+    exportToExcel(
+      props.exportData as any[],
+      props.exportColumns,
+      `${props.exportFilename || 'export'}.xlsx`
+    )
+  } catch (error) {
+    console.error('Excel export error:', error)
+    alert('Failed to export to Excel. Please try again.')
+  } finally {
+    isExporting.value = false
+  }
+}
+
+async function handlePDFExport() {
+  if (!props.exportData || !props.exportColumns) return
+  
+  isExporting.value = true
+  try {
+    await exportToPDF(
+      props.exportData as any[],
+      props.exportColumns,
+      props.exportTitle || 'Export',
+      `${props.exportFilename || 'export'}.pdf`
+    )
+  } catch (error) {
+    console.error('PDF export error:', error)
+    alert('Failed to export to PDF. Please try again.')
+  } finally {
+    isExporting.value = false
+  }
+}
 </script>
 
 <style lang="scss" scoped>

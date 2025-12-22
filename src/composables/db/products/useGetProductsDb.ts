@@ -1,5 +1,6 @@
 import { ref, computed } from 'vue'
-import { useLiveQuery } from '@electric-sql/pglite-vue'
+import { useLiveQueryCustom } from '@/composables/pouchdb/useLiveQuery'
+import { queryDocs } from '@/pouchdb/queries'
 
 import self from '@/composables/localStore/useSelf'
 
@@ -11,25 +12,65 @@ export interface ProductData extends Tables<'products'> {
 }
 
 export function useProductsQuery() {
-  const org_id = self.value.current_org?.id
   const product_id = ref<string | null>(null)
 
-  const query = computed(
-    () => `
-      SELECT p.*, pq.qty, c.name AS category 
-      FROM public.products p
-      LEFT JOIN public.products_qty pq ON p.id = pq.id
-      LEFT JOIN public.products_categories c ON p.category_id = c.id
-      WHERE p.org_id = $1
-      ${product_id.value ? 'AND p.id = $2' : ''}
-      AND p._deleted = false;
-    `
-  )
+  const queryFn = async (): Promise<ProductData[]> => {
+    const warehouse_id = self.value.current_warehouse?.id
+    if (!warehouse_id) return []
+    
+    // Get products filtered by warehouse
+    const selector: any = {
+      warehouse_id: warehouse_id,
+      deleted: { $ne: true }
+    }
+    if (product_id.value) {
+      selector.id = product_id.value
+    }
+    const products = await queryDocs('products', {
+      selector
+    })
 
-  const params = computed(() => (product_id.value ? [org_id, product_id.value] : [org_id]))
+    // Get product quantities filtered by store
+    const store_id = self.value.current_store?.id
+    const productQtyMap = new Map<string, number>()
+    if (store_id) {
+      const quantities = await queryDocs('products_qty', {
+        selector: {
+          store_id: store_id,
+          deleted: { $ne: true }
+        } as any
+      })
+      quantities.forEach((pq: any) => {
+        // In products_qty, the 'id' field IS the product_id (foreign key)
+        const productId = pq.id
+        if (productId && pq.qty !== undefined) {
+          productQtyMap.set(productId, pq.qty)
+        }
+      })
+    }
+
+    // Get categories filtered by warehouse
+    const categoryMap = new Map<string, string>()
+    const categories = await queryDocs('products_categories', {
+      selector: {
+        warehouse_id: warehouse_id,
+        deleted: { $ne: true }
+      } as any
+    })
+    categories.forEach((cat) => {
+      categoryMap.set(cat.id, cat.name)
+    })
+
+    // Combine data
+    return products.map((product) => ({
+      ...product,
+      qty: productQtyMap.get(product.id) ?? 0,
+      category: product.category_id ? categoryMap.get(product.category_id) ?? null : null
+    })) as ProductData[]
+  }
 
   return {
-    q: useLiveQuery<ProductData>(query, params),
+    q: useLiveQueryCustom<ProductData>(queryFn),
     product_id
   }
 }

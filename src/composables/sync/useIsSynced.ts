@@ -1,27 +1,33 @@
-import { computed } from 'vue'
-import { useLiveQuery } from '@electric-sql/pglite-vue'
-
-import { TABLES } from '@/sync/syncTables'
+import { ref, onMounted, onUnmounted } from 'vue'
+import { getSyncStatus, isSynced } from '@/pouchdb/sync'
 
 export function useIsSynced() {
-  const counts = useLiveQuery(
-    `
-      SELECT table_name, COUNT(*) as count 
-      FROM (
-        ${TABLES.map(
-          (table) => `
-          SELECT '${table}' as table_name 
-          FROM public.${table} 
-          WHERE _synced = false
-        `
-        ).join(' UNION ALL ')}
-      ) subquery
-      GROUP BY table_name
-    `,
-    []
-  )
+  const isSyncedValue = ref(false)
+  let checkInterval: ReturnType<typeof setInterval> | null = null
 
-  const isSynced = computed(() => counts.rows.value?.length === 0)
+  const checkSyncStatus = async () => {
+    try {
+      isSyncedValue.value = await isSynced()
+    } catch (error) {
+      console.error('Error checking sync status:', error)
+      isSyncedValue.value = false
+    }
+  }
 
-  return { isSynced }
+  onMounted(() => {
+    checkSyncStatus()
+    // Check sync status every 30 seconds
+    checkInterval = setInterval(checkSyncStatus, 30000)
+  })
+
+  onUnmounted(() => {
+    if (checkInterval) {
+      clearInterval(checkInterval)
+    }
+  })
+
+  return {
+    isSynced: isSyncedValue,
+    syncStatus: getSyncStatus
+  }
 }

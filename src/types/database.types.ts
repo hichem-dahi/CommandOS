@@ -42,7 +42,7 @@ export type Database = {
           driver_name: string
           id: string
           license_plate: string
-          org_id: string
+          store_id: string
           phone: string | null
           updated_at: string
         }
@@ -53,7 +53,7 @@ export type Database = {
           driver_name: string
           id?: string
           license_plate: string
-          org_id: string
+          store_id: string
           phone?: string | null
           updated_at?: string
         }
@@ -64,16 +64,16 @@ export type Database = {
           driver_name?: string
           id?: string
           license_plate?: string
-          org_id?: string
+          store_id?: string
           phone?: string | null
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "deliveries_org_id_fkey"
-            columns: ["org_id"]
+            foreignKeyName: "deliveries_store_id_fkey"
+            columns: ["store_id"]
             isOneToOne: false
-            referencedRelation: "organizations"
+            referencedRelation: "stores"
             referencedColumns: ["id"]
           },
         ]
@@ -84,7 +84,7 @@ export type Database = {
           _synced: boolean
           id: string
           name: string
-          org_id: string
+          warehouse_id: string
           phone: string
           updated_at: string
         }
@@ -93,7 +93,7 @@ export type Database = {
           _synced?: boolean
           id?: string
           name: string
-          org_id: string
+          warehouse_id: string
           phone: string
           updated_at?: string
         }
@@ -102,16 +102,16 @@ export type Database = {
           _synced?: boolean
           id?: string
           name?: string
-          org_id?: string
+          warehouse_id?: string
           phone?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "individuals_org_id_fkey"
-            columns: ["org_id"]
+            foreignKeyName: "individuals_warehouse_id_fkey"
+            columns: ["warehouse_id"]
             isOneToOne: false
-            referencedRelation: "organizations"
+            referencedRelation: "warehouses"
             referencedColumns: ["id"]
           },
         ]
@@ -122,7 +122,7 @@ export type Database = {
           _synced: boolean
           body: string
           id: string
-          org_id: string
+          warehouse_id: string | null
           title: string
           updated_at: string
           url: string | null
@@ -132,7 +132,7 @@ export type Database = {
           _synced?: boolean
           body: string
           id?: string
-          org_id: string
+          warehouse_id?: string | null
           title: string
           updated_at?: string
           url?: string | null
@@ -142,17 +142,17 @@ export type Database = {
           _synced?: boolean
           body?: string
           id?: string
-          org_id?: string
+          warehouse_id?: string | null
           title?: string
           updated_at?: string
           url?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "notifications_org_id_fkey"
-            columns: ["org_id"]
+            foreignKeyName: "notifications_warehouse_id_fkey"
+            columns: ["warehouse_id"]
             isOneToOne: false
-            referencedRelation: "organizations"
+            referencedRelation: "warehouses"
             referencedColumns: ["id"]
           },
         ]
@@ -163,7 +163,7 @@ export type Database = {
           _synced: boolean
           id: string
           order_id: string
-          org_id: string
+          store_id: string
           product_id: string
           qte: number
           total_price: number
@@ -176,7 +176,7 @@ export type Database = {
           _synced?: boolean
           id?: string
           order_id: string
-          org_id: string
+          store_id: string
           product_id: string
           qte: number
           total_price: number
@@ -189,7 +189,7 @@ export type Database = {
           _synced?: boolean
           id?: string
           order_id?: string
-          org_id?: string
+          store_id?: string
           product_id?: string
           qte?: number
           total_price?: number
@@ -213,10 +213,10 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "order_lines_org_id_fkey"
-            columns: ["org_id"]
+            foreignKeyName: "order_lines_store_id_fkey"
+            columns: ["store_id"]
             isOneToOne: false
-            referencedRelation: "organizations"
+            referencedRelation: "stores"
             referencedColumns: ["id"]
           },
         ]
@@ -233,7 +233,8 @@ export type Database = {
           id: string
           index: number | null
           individual_id: string | null
-          org_id: string
+          store_id: string
+          user_id: string
           paid_price: number
           payment_method: string | null
           reduction: number | null
@@ -255,7 +256,8 @@ export type Database = {
           id?: string
           index?: number | null
           individual_id?: string | null
-          org_id: string
+          store_id: string
+          user_id: string
           paid_price: number
           payment_method?: string | null
           reduction?: number | null
@@ -277,7 +279,8 @@ export type Database = {
           id?: string
           index?: number | null
           individual_id?: string | null
-          org_id?: string
+          store_id?: string
+          user_id?: string
           paid_price?: number
           payment_method?: string | null
           reduction?: number | null
@@ -311,10 +314,17 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "orders_org_id_fkey"
-            columns: ["org_id"]
+            foreignKeyName: "orders_store_id_fkey"
+            columns: ["store_id"]
             isOneToOne: false
-            referencedRelation: "organizations"
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
             referencedColumns: ["id"]
           },
         ]
@@ -385,6 +395,188 @@ export type Database = {
           },
         ]
       }
+      warehouses: {
+        Row: {
+          _deleted: boolean
+          _synced: boolean
+          id: string
+          name: string
+          address: string | null
+          phone: string | null
+          activity: string | null
+          rc: string | null
+          nif: number | null
+          nis: number | null
+          art: number | null
+          updated_at: string
+        }
+        Insert: {
+          _deleted?: boolean
+          _synced?: boolean
+          id?: string
+          name: string
+          address?: string | null
+          phone?: string | null
+          activity?: string | null
+          rc?: string | null
+          nif?: number | null
+          nis?: number | null
+          art?: number | null
+          updated_at?: string
+        }
+        Update: {
+          _deleted?: boolean
+          _synced?: boolean
+          id?: string
+          name?: string
+          address?: string | null
+          phone?: string | null
+          activity?: string | null
+          rc?: string | null
+          nif?: number | null
+          nis?: number | null
+          art?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      stores: {
+        Row: {
+          _deleted: boolean
+          _synced: boolean
+          id: string
+          warehouse_id: string
+          name: string
+          address: string | null
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          _deleted?: boolean
+          _synced?: boolean
+          id?: string
+          warehouse_id: string
+          name: string
+          address?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          _deleted?: boolean
+          _synced?: boolean
+          id?: string
+          warehouse_id?: string
+          name?: string
+          address?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stores_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_warehouses: {
+        Row: {
+          _deleted: boolean
+          _synced: boolean
+          id: string
+          user_id: string
+          warehouse_id: string
+          role: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          _deleted?: boolean
+          _synced?: boolean
+          id?: string
+          user_id: string
+          warehouse_id: string
+          role?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          _deleted?: boolean
+          _synced?: boolean
+          id?: string
+          user_id?: string
+          warehouse_id?: string
+          role?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_warehouses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_warehouses_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_stores: {
+        Row: {
+          _deleted: boolean
+          _synced: boolean
+          id: string
+          user_id: string
+          store_id: string
+          role: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          _deleted?: boolean
+          _synced?: boolean
+          id?: string
+          user_id: string
+          store_id: string
+          role?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          _deleted?: boolean
+          _synced?: boolean
+          id?: string
+          user_id?: string
+          store_id?: string
+          role?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_stores_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_stores_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           _deleted: boolean
@@ -393,7 +585,6 @@ export type Database = {
           date: string
           id: string
           order_id: string
-          org_id: string
           updated_at: string
         }
         Insert: {
@@ -403,7 +594,6 @@ export type Database = {
           date: string
           id?: string
           order_id: string
-          org_id: string
           updated_at?: string
         }
         Update: {
@@ -413,7 +603,6 @@ export type Database = {
           date?: string
           id?: string
           order_id?: string
-          org_id?: string
           updated_at?: string
         }
         Relationships: [
@@ -422,13 +611,6 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: false
             referencedRelation: "orders"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "payments_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -444,7 +626,7 @@ export type Database = {
           id: string
           init_qty: number
           name: string
-          org_id: string
+          warehouse_id: string
           price: number
           updated_at: string
         }
@@ -458,7 +640,7 @@ export type Database = {
           id?: string
           init_qty: number
           name: string
-          org_id: string
+          warehouse_id: string
           price: number
           updated_at?: string
         }
@@ -472,7 +654,7 @@ export type Database = {
           id?: string
           init_qty?: number
           name?: string
-          org_id?: string
+          warehouse_id?: string
           price?: number
           updated_at?: string
         }
@@ -485,10 +667,10 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "products_org_id_fkey"
-            columns: ["org_id"]
+            foreignKeyName: "products_warehouse_id_fkey"
+            columns: ["warehouse_id"]
             isOneToOne: false
-            referencedRelation: "organizations"
+            referencedRelation: "warehouses"
             referencedColumns: ["id"]
           },
         ]
@@ -499,7 +681,7 @@ export type Database = {
           _synced: boolean
           id: string
           name: string
-          org_id: string
+          warehouse_id: string
           updated_at: string
         }
         Insert: {
@@ -507,7 +689,7 @@ export type Database = {
           _synced?: boolean
           id?: string
           name: string
-          org_id: string
+          warehouse_id: string
           updated_at?: string
         }
         Update: {
@@ -515,15 +697,15 @@ export type Database = {
           _synced?: boolean
           id?: string
           name?: string
-          org_id?: string
+          warehouse_id?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "products_categories_org_id_fkey"
-            columns: ["org_id"]
+            foreignKeyName: "products_categories_warehouse_id_fkey"
+            columns: ["warehouse_id"]
             isOneToOne: false
-            referencedRelation: "organizations"
+            referencedRelation: "warehouses"
             referencedColumns: ["id"]
           },
         ]
@@ -533,7 +715,7 @@ export type Database = {
           _deleted: boolean
           _synced: boolean
           id: string
-          org_id: string
+          store_id: string
           qty: number
           updated_at: string
         }
@@ -541,7 +723,7 @@ export type Database = {
           _deleted?: boolean
           _synced?: boolean
           id: string
-          org_id: string
+          store_id: string
           qty: number
           updated_at?: string
         }
@@ -549,16 +731,16 @@ export type Database = {
           _deleted?: boolean
           _synced?: boolean
           id?: string
-          org_id?: string
+          store_id?: string
           qty?: number
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "products_qty_org_id_fkey"
-            columns: ["org_id"]
+            foreignKeyName: "products_qty_store_id_fkey"
+            columns: ["store_id"]
             isOneToOne: false
-            referencedRelation: "organizations"
+            referencedRelation: "stores"
             referencedColumns: ["id"]
           },
           {
@@ -604,7 +786,7 @@ export type Database = {
           created_at: string | null
           endpoint: string
           id: string
-          org_id: string | null
+          warehouse_id: string | null
           p256dh: string
         }
         Insert: {
@@ -613,7 +795,7 @@ export type Database = {
           created_at?: string | null
           endpoint: string
           id?: string
-          org_id?: string | null
+          warehouse_id?: string | null
           p256dh: string
         }
         Update: {
@@ -622,15 +804,15 @@ export type Database = {
           created_at?: string | null
           endpoint?: string
           id?: string
-          org_id?: string | null
+          warehouse_id?: string | null
           p256dh?: string
         }
         Relationships: [
           {
-            foreignKeyName: "push_subscriptions_org_id_fkey"
-            columns: ["org_id"]
+            foreignKeyName: "push_subscriptions_warehouse_id_fkey"
+            columns: ["warehouse_id"]
             isOneToOne: false
-            referencedRelation: "organizations"
+            referencedRelation: "warehouses"
             referencedColumns: ["id"]
           },
         ]
@@ -642,7 +824,7 @@ export type Database = {
           date: string
           id: string
           order_id: string | null
-          org_id: string
+          store_id: string
           product_id: string
           qte_change: number
           updated_at: string
@@ -653,7 +835,7 @@ export type Database = {
           date: string
           id?: string
           order_id?: string | null
-          org_id: string
+          store_id: string
           product_id: string
           qte_change: number
           updated_at?: string
@@ -664,7 +846,7 @@ export type Database = {
           date?: string
           id?: string
           order_id?: string | null
-          org_id?: string
+          store_id?: string
           product_id?: string
           qte_change?: number
           updated_at?: string
@@ -685,10 +867,10 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "stock_movements_org_id_fkey"
-            columns: ["org_id"]
+            foreignKeyName: "stock_movements_store_id_fkey"
+            columns: ["store_id"]
             isOneToOne: false
-            referencedRelation: "organizations"
+            referencedRelation: "stores"
             referencedColumns: ["id"]
           },
         ]

@@ -62,7 +62,7 @@ export function useOrderService() {
 
     // Create the order
     const orderForm: TablesInsert<'orders'> = {
-      org_id: self.value.current_org?.id || '',
+      org_id: '', // Placeholder - will be removed in future migration
       date: new Date().toISOString(),
       document_type: DocumentType.Voucher,
       status: OrderStatus.Confirmed,
@@ -78,8 +78,8 @@ export function useOrderService() {
       individual_id: saleData.individual_id || null,
       index: null,
       doc_index: null,
-      _synced: false
-    }
+      synced: false
+    } as any
 
     console.log('Creating order:', orderForm)
     upsertOrdersDb.execute([orderForm])
@@ -108,14 +108,14 @@ export function useOrderService() {
     const orderlinesData: TablesInsert<'order_lines'>[] = currentSaleData.value.lines.map(
       (line) => ({
         order_id: orderId,
-        org_id: self.value.current_org?.id || '',
+        org_id: '', // Placeholder - will be removed in future migration
         product_id: line.product_id,
         qte: line.qte,
         unit_price: line.unit_price,
         unit_cost_price: line.unit_cost_price || null,
         total_price: line.total_price,
-        _synced: false
-      })
+        synced: false
+      } as any)
     )
 
     console.log('Creating orderlines:', orderlinesData)
@@ -142,8 +142,8 @@ export function useOrderService() {
       upsertStockMovementsDb.execute(
         stockMovements.map((s) => ({
           ...s,
-          _synced: false
-        }))
+          synced: false
+        } as any))
       )
 
       // Create notification
@@ -160,10 +160,10 @@ export function useOrderService() {
         {
           title: 'Vente réalisée',
           body,
-          org_id: self.value.current_org?.id || '',
+          org_id: '', // Placeholder - will be removed in future migration
           url: `/order/${order.id}`,
-          _synced: false
-        }
+          synced: false
+        } as any
       ])
     }
 

@@ -1,5 +1,6 @@
-import { ref, computed } from 'vue'
-import { useLiveQuery } from '@electric-sql/pglite-vue'
+import { ref } from 'vue'
+import { useLiveQueryCustom } from '@/composables/pouchdb/useLiveQuery'
+import { queryDocs, getDoc } from '@/pouchdb/queries'
 
 import self from '@/composables/localStore/useSelf'
 
@@ -11,29 +12,61 @@ export interface StockMovementData extends Tables<'stock_movements'> {
 }
 
 export function useStockMovementsQuery(product_id?: string) {
-  const org_id = self.value.current_org?.id
+  const store_id = self.value.current_store?.id
   const productIdRef = ref<string | null>(product_id || null)
 
-  const query = computed(
-    () => `
-      SELECT 
-        sm.*,
-        p.name AS product_name,
-        o.index AS order_index
-      FROM public.stock_movements sm
-      LEFT JOIN public.products p ON sm.product_id = p.id
-      LEFT JOIN public.orders o ON sm.order_id = o.id
-      WHERE sm.org_id = $1
-      ${productIdRef.value ? 'AND sm.product_id = $2' : ''}
-      AND sm._deleted = false
-      ORDER BY sm.date DESC;
-    `
-  )
+  const queryFn = async (): Promise<StockMovementData[]> => {
+    if (!store_id) {
+      return []
+    }
 
-  const params = computed(() => (productIdRef.value ? [org_id, productIdRef.value] : [org_id]))
+    // Get stock movements
+    const selector: any = {
+      store_id: store_id,
+      deleted: { $ne: true }
+    }
+    if (productIdRef.value) {
+      selector.product_id = productIdRef.value
+    }
+
+    const movements = await queryDocs('stock_movements', {
+      selector,
+      sort: [{ date: 'desc' }]
+    })
+
+    // Get products and orders for joins
+    const productIds = [...new Set(movements.map((m) => m.product_id))]
+    const orderIds = [...new Set(movements.map((m) => m.order_id).filter(Boolean))]
+
+    const productsMap = new Map<string, Tables<'products'>>()
+    const ordersMap = new Map<string, Tables<'orders'>>()
+
+    // Fetch products
+    for (const productId of productIds) {
+      const product = await getDoc('products', productId)
+      if (product) {
+        productsMap.set(productId, product)
+      }
+    }
+
+    // Fetch orders
+    for (const orderId of orderIds) {
+      const order = await getDoc('orders', orderId)
+      if (order) {
+        ordersMap.set(orderId, order)
+      }
+    }
+
+    // Combine data
+    return movements.map((movement) => ({
+      ...movement,
+      product_name: productsMap.get(movement.product_id)?.name,
+      order_index: movement.order_id ? ordersMap.get(movement.order_id)?.index ?? undefined : undefined
+    })) as StockMovementData[]
+  }
 
   return {
-    q: useLiveQuery<StockMovementData>(query, params),
+    q: useLiveQueryCustom<StockMovementData>(queryFn),
     product_id: productIdRef
   }
 }

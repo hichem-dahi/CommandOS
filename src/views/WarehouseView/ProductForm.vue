@@ -112,7 +112,7 @@ const model = defineModel('product', {
   default: {
     code: '',
     name: '',
-    org_id: '',
+    warehouse_id: self.value.current_warehouse?.id || '',
     category_id: '' as string | null,
     init_qty: 0,
     price: 0,
@@ -146,7 +146,7 @@ const $v = useVuelidate(
 
 function handleCategoryChange(item: string | TablesInsert<'products_categories'> | null) {
   if (isString(item)) {
-    category.value = { name: item, org_id: '' }
+    category.value = { name: item, warehouse_id: self.value.current_warehouse?.id || '' }
   } else {
     category.value = item || undefined
   }

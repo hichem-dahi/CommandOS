@@ -1,18 +1,15 @@
 import { computed, ref } from 'vue'
 import { useAsyncState } from '@vueuse/core'
-import { injectPGlite } from '@electric-sql/pglite-vue'
 
-import { softDeleteDeliveriesDB } from '@/pglite/queries/deliveries/softDeleteDeliveriesDB'
+import { softDeleteDeliveriesDB } from '@/pouchdb/queries/deliveries/softDeleteDeliveriesDB'
 
 export function useSoftDeleteDeliveriesDb() {
-  const db = injectPGlite()
-
   const ids = ref<string[]>()
 
   const q = useAsyncState(softDeleteDeliveriesDB, undefined, { immediate: false })
 
   const execute = () => {
-    if (ids.value && db) return q.execute(0, db, ids.value)
+    if (ids.value) return q.execute(0, ids.value)
     else {
       throw new Error('Form is null or incomplete')
     }

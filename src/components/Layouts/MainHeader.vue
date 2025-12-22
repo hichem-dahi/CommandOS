@@ -33,14 +33,6 @@
             class="header-right d-flex align-items-center justify-content-sm-end justify-content-between"
           >
             <div class="option-item">
-              <router-link
-                to="/pos"
-                class="pos-link rounded-1 d-inline-block lh-1 fw-semibold transition"
-              >
-                POS
-              </router-link>
-            </div>
-            <div class="option-item">
               <SyncBtn />
             </div>
             <div class="option-item">
@@ -236,17 +228,6 @@ export default defineComponent({
       &:last-child {
         margin-right: 0;
       }
-      .pos-link {
-        color: #4f46e5;
-        border: 2px solid var(--Purple-Gradient, #4f46e5);
-        box-shadow: 0px 5px 10px 0px rgba(99, 102, 241, 0.2);
-        padding: 11.5px 22.5px;
-        &:hover {
-          border-color: transparent;
-          background-color: #4f46e5;
-          color: var(--whiteColor);
-        }
-      }
       .notification-dropdown,
       .language-dropdown {
         .dropdown-toggle {
@@ -416,10 +397,6 @@ export default defineComponent({
           margin-right: 10px;
           &:last-child {
             margin-right: 0;
-          }
-          .pos-link {
-            font-size: 14px;
-            padding: 8px 15px;
           }
         }
       }

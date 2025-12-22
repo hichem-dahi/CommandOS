@@ -1,7 +1,7 @@
 // src/plugins/vuetify.ts
 import { createVuetify } from 'vuetify'
-
-import 'vuetify/styles'
+// Note: 'vuetify/styles' is NOT imported here - vite-plugin-vuetify handles it automatically
+// and tree-shakes unused styles, which significantly reduces bundle size
 
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
 import { VDateInput } from 'vuetify/labs/components'

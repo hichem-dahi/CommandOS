@@ -68,79 +68,14 @@ import MainFooter from '../../components/Layouts/MainFooter.vue'
 import BannerBar from '@/views/HomeView/BannerBar.vue'
 
 // Composables
-import { useInsertPushSubscriptionsApi } from '@/composables/api/pushSubscriptions/useInsertPushSubscriptionsApi'
 import self from '@/composables/localStore/useSelf'
-import { fetchVapidPublicKey } from '@/supabase/api/fetchVapidPublicKey'
-import { urlBase64ToUint8Array } from '@/helpers/helpers'
 
 // -------------------
 // Reactive & Computed
 // -------------------
 const drawer = ref(true)
-const insertPushSubscriptionsApi = useInsertPushSubscriptionsApi()
-const title = computed(() => `CommandOS: ${self.value.current_org?.name}`)
+const title = computed(() => `CommandOS: ${self.value.current_warehouse?.name || 'Dashboard'}`)
 useTitle(title)
-
-// -------------------
-// Lifecycle
-// -------------------
-onMounted(async () => {
-  await registerPushSubscription()
-})
-
-// -------------------
-// Functions
-// -------------------
-async function registerPushSubscription() {
-  try {
-    if (!('serviceWorker' in navigator && 'PushManager' in window)) {
-      console.error('Push notifications are not supported in this browser.')
-      return
-    }
-
-    const registration = await navigator.serviceWorker.ready
-    const vapidKey = await fetchVapidPublicKey()
-    if (!vapidKey) throw new Error('Failed to fetch VAPID public key.')
-
-    const subscription = await registerPushManager(registration, vapidKey)
-    const { endpoint, keys } = subscription.toJSON()
-    const orgId = self.value.current_org?.id
-
-    if (orgId && keys && endpoint) {
-      saveSubscriptionToSupabase(orgId, endpoint, keys)
-    } else {
-      throw new Error('Invalid subscription data.')
-    }
-  } catch (error: unknown) {
-    if (error instanceof Error) console.error('Push registration error:', error.message)
-    else console.error('Unknown push registration error:', error)
-  }
-}
-
-async function registerPushManager(
-  registration: ServiceWorkerRegistration,
-  vapidKey: string
-): Promise<PushSubscription> {
-  const applicationServerKey = urlBase64ToUint8Array(vapidKey)
-  return registration.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey
-  })
-}
-
-function saveSubscriptionToSupabase(
-  org_id: string,
-  endpoint: string,
-  keys: Record<string, string>
-) {
-  insertPushSubscriptionsApi.form.value = {
-    org_id,
-    endpoint,
-    p256dh: keys.p256dh,
-    auth: keys.auth
-  }
-  insertPushSubscriptionsApi.execute()
-}
 </script>
 
 <style lang="scss" scoped>

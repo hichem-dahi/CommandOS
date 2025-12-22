@@ -31,12 +31,11 @@
             @blur="$v.phone.$touch()"
           />
           <template v-slot:actions>
-            <v-btn
-              block
-              :loading="insertOrganizationApi.isLoading.value"
-              @click="submitOrganization"
-              >{{ $t('confirm') }}
-            </v-btn>
+          <v-btn
+            block
+            @click="submitOrganization"
+            >{{ $t('confirm') }}
+          </v-btn>
           </template>
         </v-card>
       </div>
@@ -86,15 +85,12 @@
 <script setup lang="ts">
 import { computed, ref, toRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { injectPGlite, useLiveQuery } from '@electric-sql/pglite-vue'
+import { useLiveQuery } from '@/composables/pouchdb/useLiveQuery'
 import useVuelidate from '@vuelidate/core'
 import { mdiChevronLeft, mdiDelete, mdiPlus } from '@mdi/js'
 import { minLength, numeric, required } from '@vuelidate/validators'
 
-import { useInsertOrganizationApi } from '@/composables/api/organizations/useInsertOrganizationApi'
-import { useGetProfileApi } from '@/composables/api/auth/useGetProfileApi'
-
-import { upsertOrganizationDB } from '@/pglite/queries/organizations/upsertOrganizationDB'
+import { upsertOrganizationDB } from '@/pouchdb/queries/organizations/upsertOrganizationDB'
 import { useSoftDeleteOrganizationsDB } from '@/composables/db/organizations/useSoftDeleteOrganizationsDb'
 
 import self, { Subscription } from '@/composables/localStore/useSelf'
@@ -102,16 +98,10 @@ import self, { Subscription } from '@/composables/localStore/useSelf'
 import DeleteItemModal from './OrderView/DeleteItemModal.vue'
 
 import type { Tables } from '@/types/database.types'
-import { useUpsertOrganizationsApi } from '@/composables/api/organizations/useUpsertOrganizationsApi'
 
-const db = injectPGlite()
 const router = useRouter()
 
-const insertOrganizationApi = useInsertOrganizationApi()
-const upsertOrganizationsApi = useUpsertOrganizationsApi()
 const softDeleteOrganizationsDb = useSoftDeleteOrganizationsDB()
-
-const getProfileApi = useGetProfileApi()
 
 const deleteDialog = ref(false)
 const selectedOrg = ref<string>()
@@ -140,25 +130,15 @@ const organizationForm = ref({
   user_id: ''
 })
 
-const organizationsQuery = useLiveQuery<Tables<'organizations'>>(
-  'SELECT * FROM public.organizations WHERE _deleted = false AND org_id IS NULL',
-  []
-)
+const organizationsQuery = useLiveQuery<'organizations'>('organizations', {
+  selector: {
+    _deleted: { $ne: true },
+    org_id: null
+  } as any
+})
 
 const organizations = computed(() => {
-  const pgliteOrgs = organizationsQuery.rows.value || []
-  const apiOrgs = self.value.user?.organizations || []
-
-  // Merge and deduplicate by ID, prioritizing PGlite data
-  const orgMap = new Map<string, Tables<'organizations'>>()
-
-  // Add API orgs first
-  apiOrgs.forEach((org) => orgMap.set(org.id, org))
-
-  // Override with PGlite orgs (they may have local changes)
-  pgliteOrgs.forEach((org) => orgMap.set(org.id, org))
-
-  return Array.from(orgMap.values())
+  return organizationsQuery.rows.value || []
 })
 
 async function setCurrentOrg(payload: unknown) {
@@ -168,25 +148,14 @@ async function setCurrentOrg(payload: unknown) {
     const selectedOrg = organizations.value?.find((o) => o.id === (payload as string[])[0])
     self.value.current_org = selectedOrg
 
-    // Send to remote first if not synced, then sync to local PGlite
-    if (selectedOrg && db) {
-      await db.waitReady
-      const user_id = self.value.user?.id
-
-      // If not synced, send to remote first
-      if (selectedOrg._synced === false) {
-        const { _synced, updated_at, ...orgToSync } = selectedOrg
-        upsertOrganizationsApi.form.value = [{ ...orgToSync, user_id }]
-        await upsertOrganizationsApi.execute()
-
-        // Update local org to mark as synced after successful remote sync
-        if (upsertOrganizationsApi.isSuccess.value) {
-          selectedOrg._synced = true
-        }
+    // Sync to local PouchDB (will sync to CouchDB automatically)
+    if (selectedOrg) {
+      try {
+        const user_id = self.value.user?.id
+        await upsertOrganizationDB({ ...selectedOrg, user_id })
+      } catch (error) {
+        console.error('Error syncing organization:', error)
       }
-
-      // Then sync to local PGlite
-      await upsertOrganizationDB(db, { ...selectedOrg, user_id })
     }
 
     router.push({
@@ -213,13 +182,26 @@ function deleteOrganization(id: string | undefined) {
 async function submitOrganization() {
   $v.value.$touch()
   if (!$v.value.$invalid) {
-    const form = { ...organizationForm.value, user_id: self.value.session?.user.id }
-    if (self.value.subscription === Subscription.PAID) {
-      insertOrganizationApi.form.value = { ...form }
-      insertOrganizationApi.execute()
-    } else if (db) {
-      await upsertOrganizationDB(db, { ...form, _synced: false })
-      fillOrganizationForm.value = false
+    try {
+      const form = { ...organizationForm.value, user_id: self.value.user?.id }
+      const result = await upsertOrganizationDB({ ...form, _synced: false })
+      if (result) {
+        fillOrganizationForm.value = false
+        // Reset form
+        organizationForm.value = {
+          name: '',
+          phone: '',
+          rc: '',
+          nif: null,
+          nis: null,
+          art: null,
+          address: '',
+          activity: '',
+          user_id: ''
+        }
+      }
+    } catch (error) {
+      console.error('Error submitting organization:', error)
     }
   }
 }
@@ -235,29 +217,6 @@ const getErrorMessages = (field: string) => {
       ].filter(Boolean)
     : []
 }
-
-watch(
-  () => insertOrganizationApi.isSuccess.value,
-  (isSuccess) => {
-    if (isSuccess) {
-      const session = self.value.session
-      if (session?.user) {
-        getProfileApi.userId.value = session.user.id
-        getProfileApi.execute()
-      }
-    }
-  }
-)
-
-watch(
-  () => getProfileApi.isSuccess.value,
-  (isSuccess) => {
-    if (isSuccess && getProfileApi.data.value) {
-      self.value.user = getProfileApi.data.value
-      fillOrganizationForm.value = false
-    }
-  }
-)
 
 watch(
   () => softDeleteOrganizationsDb.isSuccess.value,
