@@ -64,8 +64,6 @@
     "vite": "^5.3.1",
     "vite-plugin-node-polyfills": "^0.22.0",
     "vite-plugin-pwa": "^0.20.5",
-    "vite-plugin-vuetify": "^2.0.4",
-    "vue-tsc": "^2.1.10",
-    "vuetify": "^3.11.0"
+    "vue-tsc": "^2.1.10"
   }
 }
