@@ -9,11 +9,11 @@
         v-model:order="formOrder"
         v-model:orderlines="formOrderlines"
       >
-        <template #action>
+        <template #action="{ v }">
           <button
             class="btn btn-primary me-3"
-            :disabled="!isModifiable || $v.$invalid || !isSaveble"
-            @click="confirmEdit"
+            :disabled="!isModifiable || !isSaveble"
+            @click="confirmEdit(v)"
           >
             Confirm Edit
           </button>
@@ -38,7 +38,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { cloneDeep, isEqual, isString, sum } from 'lodash'
-import useVuelidate from '@vuelidate/core'
+import { type Validation } from '@vuelidate/core'
 
 import {
   useOrdersQuery,
@@ -62,8 +62,6 @@ import type { Tables } from '@/types/database.types'
 import { OrderStatus } from '@/models/models'
 
 const route = useRoute()
-
-const $v = useVuelidate()
 
 const softDeleteOrderlinesDb = useSoftDeleteOrderlinesDb()
 const upsertOrderlinesDb = useUpsertOrderlinesDb()
@@ -131,15 +129,34 @@ const stop = watch(
   { immediate: true }
 )
 
-function confirmEdit() {
+function confirmEdit(v: Validation) {
+  v.order.$touch()
+  if (v.order.$invalid) {
+    alert('Please fill in all fields')
+    return
+  }
   if (isConfirmed.value) {
     const orderlines = diffOrderlines(
       (oldOrder.value.order_lines as unknown as OrderlineData[]) || [],
       formOrderlines.value || []
     )
-    upsertStockMovements(orderlines)
-    softDeleteOrderlinesDb.ids.value = (oldOrder.value.order_lines || []).map((ol) => ol.id)
-    softDeleteOrderlinesDb.execute()
+    if (orderlines.length > 0) {
+      upsertStockMovements(orderlines)
+      softDeleteOrderlinesDb.ids.value = (oldOrder.value.order_lines || []).map((ol) => ol.id)
+      softDeleteOrderlinesDb.execute()
+    }
+
+    if (formOrder.value)
+      upsertOrderDb.form.value = [
+        {
+          ...formOrder.value,
+          tva: formOrder.value.total_price * 0.19,
+          ttc: formOrder.value.total_price * 1.19,
+          _synced: false
+        }
+      ]
+
+    upsertOrderDb.execute()
   }
 }
 
@@ -204,27 +221,6 @@ softDeleteOrderlinesDb.onSuccess(() => {
   })
   upsertOrderlinesDb.execute()
 })
-
-watch(
-  () => upsertOrderlinesDb.isSuccess.value,
-  (isSuccess) => {
-    if (isSuccess && upsertOrderlinesDb.data.value) {
-      const total_price = sum(upsertOrderlinesDb.data.value.map((o) => Number(o.total_price)))
-
-      if (formOrder.value)
-        upsertOrderDb.form.value = [
-          {
-            ...formOrder.value,
-            tva: total_price * 0.19,
-            ttc: total_price * 1.19,
-            _synced: false
-          }
-        ]
-
-      upsertOrderDb.execute()
-    }
-  }
-)
 
 watch(
   () => upsertStockMovementsDb.isSuccess.value,

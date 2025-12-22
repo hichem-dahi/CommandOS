@@ -43,6 +43,7 @@ const defaultIndividualForm = () => ({
   phone: '',
   org_id: self.value.current_org?.id || ''
 })
+
 const defaultClientForm = () => ({
   id: '',
   name: '',

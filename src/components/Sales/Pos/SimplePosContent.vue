@@ -2,6 +2,37 @@
   <div class="simple-pos-container rounded p-4">
     <!-- Search Bar -->
     <div class="mb-4">
+      <div class="form-group d-flex align-items-end gap-2 mb-3">
+        <div class="flex-grow-1">
+          <label class="d-block fs-16 fw-semibold mb-3">Client</label>
+
+          <select class="form-select bg-white border-0 fs-14" v-model="order.client_id">
+            <option value="">Walk-in client</option>
+            <option v-for="client in clients" :key="client.id" :value="client.id">
+              {{ client.name }}
+            </option>
+          </select>
+        </div>
+
+        <button
+          type="button"
+          class="btn style-one d-inline-flex align-items-center gap-2"
+          data-bs-toggle="modal"
+          data-bs-target="#clientModal"
+        >
+          Add
+          <img src="@/assets/img/icons/add-circle.svg" alt="Image" />
+        </button>
+      </div>
+
+      <AddClientModal
+        class="modal fade"
+        id="clientModal"
+        tabindex="-1"
+        aria-labelledby="clientModalLabel"
+        aria-hidden="true"
+      />
+
       <label class="d-block fs-16 fw-semibold mb-3">Scan / Search Product</label>
       <div class="position-relative">
         <UInput
@@ -170,7 +201,7 @@
             </tbody>
           </table>
 
-          <slot name="action"> </slot>
+          <slot name="action" :v="$v"> </slot>
         </div>
       </div>
     </div>
@@ -180,19 +211,31 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import useVuelidate from '@vuelidate/core'
-import { minValue, maxValue } from '@vuelidate/validators'
+import { minValue, maxValue, required } from '@vuelidate/validators'
+import { useLiveQuery } from '@electric-sql/pglite-vue'
 
 import { useProductsQuery } from '@/composables/db/products/useGetProductsDb'
 
 import QuantityCounter from './QuantityCounter.vue'
 import UInput from '@/components/UI/UInput.vue'
+import AddClientModal from './AddClientModal.vue'
 
-import { defaultOrderForm } from '@/views/OrdersView/CreateOrderStepper/state'
+import { defaultOrderForm, clientForm } from '@/views/OrdersView/CreateOrderStepper/state'
+
+import self from '@/composables/localStore/useSelf'
 
 import type { Tables, TablesInsert } from '@/types/database.types'
 
 const order = defineModel<TablesInsert<'orders'>>('order', { default: defaultOrderForm })
 const orderlines = defineModel<TablesInsert<'order_lines'>[]>('orderlines', { default: () => [] })
+
+// Load clients for POS selector
+const clientsQuery = useLiveQuery<Tables<'organizations'>>(
+  'SELECT * FROM public.organizations WHERE _deleted = false AND org_id = $1;',
+  [self.value.current_org?.id]
+)
+const clients = computed(() => clientsQuery.rows.value || [])
+
 // Initialize services
 const { q: productsQuery } = useProductsQuery()
 // Computed - Calculate grand total
@@ -200,10 +243,12 @@ const { q: productsQuery } = useProductsQuery()
 const rules = computed(() => ({
   order: {
     reduction: {
+      required,
       minValue: minValue(0),
       maxValue: maxValue(order.value.total_price - (order.value?.paid_price ?? 0))
     },
     paid_price: {
+      required,
       minValue: minValue(0),
       maxValue: maxValue(order.value.total_price - (order.value?.reduction ?? 0))
     }
@@ -324,6 +369,15 @@ watch(
     order.value.paid_price = Number(order.value.paid_price) + Number(newVal) - Number(oldVal)
   }
 )
+watch(
+  () => order.value.reduction,
+  (newVal) => {
+    order.value.paid_price = order.value.total_price - Number(newVal)
+  }
+)
+watch(clientForm, (newVal) => {
+  order.value.client_id = newVal.id
+})
 </script>
 
 <style scoped>

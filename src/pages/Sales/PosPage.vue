@@ -3,13 +3,13 @@
   <MainSidebar />
   <div class="main-content bg_gray d-flex flex-column transition">
     <div class="pos-content p-4" style="overflow-y: auto">
-      <SimplePosContent v-bind:order="order" v-bind:orderlines="orderlines">
-        <template #action>
+      <SimplePosContent v-model:order="order" v-model:orderlines="orderlines">
+        <template #action="{ v }">
           <button
             class="btn style-one d-inline-block transition border-0 fw-medium text-white rounded-1 fs-lg-16"
             type="submit"
-            @click="handleSubmit"
-            :disabled="$v.$invalid || orderService.isCreatingSale.value"
+            @click="handleSubmit(v)"
+            :disabled="orderService.isCreatingSale.value"
           >
             Submit Sale
           </button>
@@ -23,7 +23,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import useVuelidate from '@vuelidate/core'
+import { type Validation } from '@vuelidate/core'
 
 import { useOrderService } from '@/composables/services/useOrderService'
 
@@ -36,14 +36,17 @@ import { defaultOrderForm } from '@/views/OrdersView/CreateOrderStepper/state'
 
 import type { TablesInsert } from '@/types/database.types'
 
-const $v = useVuelidate()
-
 const orderService = useOrderService()
 
 const orderlines = ref<TablesInsert<'order_lines'>[]>([])
 const order = ref<TablesInsert<'orders'>>(defaultOrderForm())
 
-const handleSubmit = () => {
+const handleSubmit = (v: Validation) => {
+  v.order.$touch()
+  if (v.order.$invalid) {
+    return
+  }
+
   if (orderlines.value.length === 0) {
     alert('Please add products before completing the sale')
     return
@@ -63,7 +66,8 @@ const handleSubmit = () => {
     total: order.value.total_price,
     paid: order.value.paid_price,
     reduction: order.value.reduction || 0,
-    payment_method: 'cash'
+    payment_method: 'cash',
+    client_id: order.value.client_id || null
   })
 }
 
