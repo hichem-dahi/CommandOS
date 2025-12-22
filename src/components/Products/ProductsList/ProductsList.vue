@@ -148,6 +148,7 @@ const productService = useProductService()
 const products = computed(() => (productsQuery.rows.value || []) as unknown as ProductData[])
 
 async function deleteProduct(id: string) {
-  await productService.deleteProduct(id)
+  if (confirm('are you sure you want to delete this product'))
+    await productService.deleteProduct(id)
 }
 </script>
