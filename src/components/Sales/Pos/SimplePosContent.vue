@@ -66,8 +66,8 @@
     </div>
 
     <!-- Products Table -->
-    <div class="mt-5 bg-white pa-4 rounded shadow-sm">
-      <h4 class="my-6">Selected Products</h4>
+    <div class="mt-5 bg-white p-4 rounded shadow-sm">
+      <h3 class="mb-5">Selected Products</h3>
 
       <div v-if="orderlinesItems.length === 0" class="alert alert-info">
         No products added yet. Search or scan to add products.
@@ -75,7 +75,7 @@
 
       <div v-else>
         <div class="table-responsive">
-          <table class="table text-nowrap align-middle mb-0 w-100">
+          <table class="table text-nowrap align-middle w-100">
             <thead>
               <tr>
                 <th scope="col" class="text-title fw-normal fs-14 pt-0 ps-0 ls-1">PRODUCT</th>
@@ -113,7 +113,7 @@
                   <div class="button-group style-two ms-auto d-flex flex-wrap align-items-center">
                     <button
                       type="button"
-                      class="delete-btn"
+                      class="bg-transparent border-0 pt-0 py-0 px-2"
                       @click="removeProduct(line.product_id)"
                     >
                       <img src="../../../assets/img/icons/close.svg" alt="Image" />
@@ -126,7 +126,7 @@
         </div>
       </div>
     </div>
-    <div class="row mb-40 mt-12">
+    <div class="row mb-40 mt-4">
       <div class="col-xxl-10 col-lg-8 pe-xxl-8">
         <div class="row">
           <div class="col-md-6">
@@ -313,8 +313,6 @@ function scanProduct(event: KeyboardEvent) {
     if (buffer.value) {
       lastBarcode.value = buffer.value
       const product = products.value.find((p) => p.bar_code === lastBarcode.value)
-      debugger
-
       if (product) addProduct(product)
     }
     buffer.value = ''
