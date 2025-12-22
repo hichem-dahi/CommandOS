@@ -1,79 +1,111 @@
 <template>
-  <div class="d-flex justify-center align-center" style="height: 100vh">
-    <div
-      class="inner text-center pa-12"
-      :class="{ 'w-50': $vuetify.display.lgAndUp, 'w-100': !$vuetify.display.lgAndUp }"
-    >
-      <div class="w-100 text-center py-12">
-        <img class="mx-auto mb-4" src="/logo-aes-cropped.png" height="60" alt="logo" />
+  <div class="d-flex justify-content-center align-items-center vh-100">
+    <div class="text-center p-4 col-12 col-lg-6">
+      <div class="w-100 text-center py-4">
+        <img src="/logo-aes-cropped.png" height="60" alt="logo" />
       </div>
-      <v-btn @click="setFreeMode">{{ $t('free-mode') }}</v-btn>
-      <v-card class="py-8 px-6 text-center mx-auto ma-4" elevation="2" max-width="400" width="100%">
-        <div v-if="step === Steps.SendEmail">
-          <h3 class="text-h6 mb-4">{{ $t('Submit Your Email') }}</h3>
 
-          <v-text-field
-            :placeholder="$t('email')"
-            :prepend-inner-icon="mdiEmailOutline"
-            variant="outlined"
-            v-model.trim="form.email"
-            :error-messages="isError ? signUpApi.state.value?.error?.message : null"
-          ></v-text-field>
-          <v-btn color="#37474F" block :loading="signUpApi.isLoading.value" @click="submitEmail">
-            {{ $t('confirm') }}
-          </v-btn>
-        </div>
+      <button class="btn btn-outline-secondary mb-3" @click="setFreeMode">
+        {{ $t('free-mode') }}
+      </button>
 
-        <div v-else-if="step === Steps.SendCode">
-          <h3 class="text-h6 mb-4">{{ $t('Verify Your Account') }}</h3>
+      <div class="card shadow-sm mx-auto" style="max-width: 400px">
+        <div class="card-body p-4">
+          <!-- STEP 1: EMAIL -->
+          <div v-if="step === Steps.SendEmail">
+            <h3 class="h6 mb-3">{{ $t('Submit Your Email') }}</h3>
 
-          <div class="text-body-2">
-            {{ $t('We sent a verification code to') }} {{ form.email }}<br />
+            <input
+              type="email"
+              class="form-control mb-2"
+              :placeholder="$t('email')"
+              v-model.trim="form.email"
+            />
+
+            <div v-if="isError" class="text-danger small mb-2">
+              {{ signUpApi.state.value?.error?.message }}
+            </div>
+
+            <button
+              class="btn btn-dark w-100"
+              :disabled="signUpApi.isLoading.value"
+              @click="submitEmail"
+            >
+              {{ $t('confirm') }}
+            </button>
           </div>
 
-          <v-sheet color="surface">
-            <v-otp-input
+          <!-- STEP 2: OTP -->
+          <div v-else-if="step === Steps.SendCode">
+            <h3 class="h6 mb-3">{{ $t('Verify Your Account') }}</h3>
+
+            <p class="small">
+              {{ $t('We sent a verification code to') }} <br />
+              <strong>{{ form.email }}</strong>
+            </p>
+
+            <input
+              type="text"
+              class="form-control text-center mb-2"
+              maxlength="6"
               v-model="form.code"
-              variant="solo"
-              @update:focused="(e) => (e ? pasteOtpFromClipboard : null)"
-              :error-messages="isError ? veryifyOtpApi.state.value?.error?.message : null"
-            ></v-otp-input>
-            <div class="text-red text-caption">
+              placeholder="------"
+            />
+
+            <div v-if="isError" class="text-danger small mb-2">
               {{ veryifyOtpApi.state.value?.error?.message }}
             </div>
-          </v-sheet>
 
-          <v-btn
-            class="my-4"
-            color="gray"
-            :loading="veryifyOtpApi.isLoading.value"
-            @click="submitCode"
-          >
-            {{ $t('confirm') }}
-          </v-btn>
+            <button
+              class="btn btn-secondary w-100 my-3"
+              :disabled="veryifyOtpApi.isLoading.value"
+              @click="submitCode"
+            >
+              {{ $t('confirm') }}
+            </button>
 
-          <div class="text-caption text-medium-emphasis">
-            <a v-if="codeTimer === 0" href="#" @click.prevent="submitEmail">{{ $t('Resend') }}</a>
-            <span v-else>
-              {{ $t('wait-to-resend').replace('xx', codeTimer.toString()) }}
-            </span>
+            <div class="small text-muted">
+              <a v-if="codeTimer === 0" href="#" @click.prevent="submitEmail">
+                {{ $t('Resend') }}
+              </a>
+              <span v-else>
+                {{ $t('wait-to-resend').replace('xx', codeTimer.toString()) }}
+              </span>
+            </div>
+          </div>
+
+          <!-- STEP 3: PROFILE -->
+          <div v-else-if="step === Steps.FillUserForm">
+            <h3 class="h6 mb-3">{{ $t('Complete Your Profile') }}</h3>
+
+            <input
+              type="text"
+              class="form-control mb-2"
+              :placeholder="$t('name')"
+              v-model="form.full_name"
+            />
+
+            <input
+              type="tel"
+              class="form-control mb-2"
+              :placeholder="$t('phone')"
+              v-model="form.phone"
+            />
+
+            <div v-if="isError" class="text-danger small mb-2">
+              {{ updateProfileApi.state.value?.error?.message }}
+            </div>
+
+            <button
+              class="btn btn-primary w-100"
+              :disabled="updateProfileApi.isLoading.value"
+              @click="submitProfile"
+            >
+              {{ $t('confirm') }}
+            </button>
           </div>
         </div>
-
-        <div v-else-if="step === Steps.FillUserForm">
-          <h3 class="text-h6 mb-4">{{ $t('Complete Your Profile') }}</h3>
-
-          <v-text-field :label="$t('name')" v-model="form.full_name" />
-          <v-text-field :label="$t('phone')" v-model="form.phone" />
-
-          <div v-if="isError" class="text-red text-caption">
-            {{ updateProfileApi.state.value?.error?.message }}
-          </div>
-          <v-btn block :loading="updateProfileApi.isLoading.value" @click="submitProfile">
-            {{ $t('confirm') }}
-          </v-btn>
-        </div>
-      </v-card>
+      </div>
     </div>
   </div>
 </template>
@@ -81,7 +113,6 @@
 <script lang="ts" setup>
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { mdiEmailOutline } from '@mdi/js'
 
 import self, { Subscription } from '@/composables/localStore/useSelf'
 

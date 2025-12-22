@@ -1,83 +1,89 @@
 <template>
-  <div class="d-flex justify-center align-center pa-4" style="height: 100vh">
-    <div
-      class="inner"
-      :class="{ 'w-33': $vuetify.display.lgAndUp, 'w-100': !$vuetify.display.lgAndUp }"
-    >
+  <div class="d-flex justify-content-center align-items-center p-4 vh-100">
+    <div class="col-12 col-lg-4">
+      <!-- ORGANIZATION FORM -->
       <div v-if="fillOrganizationForm">
-        <v-btn
-          class="mt-3"
-          size="small"
-          color="grey"
-          variant="text"
-          :prepend-icon="mdiChevronLeft"
-          @click="fillOrganizationForm = false"
-          :text="$t('back')"
-        />
+        <button class="btn btn-link text-secondary mb-3 px-0" @click="fillOrganizationForm = false">
+          ← {{ $t('back') }}
+        </button>
 
-        <v-card :title="$t('your-informations')" class="pa-4">
-          <v-text-field
-            density="compact"
-            :label="$t('name')"
-            v-model="organizationForm.name"
-            :error-messages="getErrorMessages('name')"
-            @blur="$v.name.$touch()"
-          />
-          <v-text-field
-            density="compact"
-            :label="$t('phone')"
-            v-model.trim="organizationForm.phone"
-            :error-messages="getErrorMessages('phone')"
-            @blur="$v.phone.$touch()"
-          />
-          <template v-slot:actions>
-            <v-btn
-              block
-              :loading="insertOrganizationApi.isLoading.value"
-              @click="submitOrganization"
-              >{{ $t('confirm') }}
-            </v-btn>
-          </template>
-        </v-card>
-      </div>
-      <div v-else>
-        <v-card class="pa-4" :title="$t('pick-organization')">
-          <v-progress-linear v-if="isLoadingOrgSelection" indeterminate color="primary" />
+        <div class="card p-4">
+          <h5 class="mb-3">{{ $t('your-informations') }}</h5>
 
-          <v-list
-            :items="organizations"
-            item-title="name"
-            item-value="id"
-            :disabled="isLoadingOrgSelection"
-            @update:selected="setCurrentOrg"
+          <div class="mb-3">
+            <label class="form-label">{{ $t('name') }}</label>
+            <input
+              type="text"
+              class="form-control"
+              v-model="organizationForm.name"
+              @blur="$v.name.$touch()"
+            />
+            <div class="text-danger small">
+              {{ getErrorMessages('name') }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">{{ $t('phone') }}</label>
+            <input
+              type="text"
+              class="form-control"
+              v-model.trim="organizationForm.phone"
+              @blur="$v.phone.$touch()"
+            />
+            <div class="text-danger small">
+              {{ getErrorMessages('phone') }}
+            </div>
+          </div>
+
+          <button
+            class="btn btn-primary w-100"
+            :disabled="insertOrganizationApi.isLoading.value"
+            @click="submitOrganization"
           >
-            <template #item="{ props }">
-              <v-list-item v-bind="props" :disabled="isLoadingOrgSelection">
-                <template #append>
-                  <v-btn
-                    variant="text"
-                    :icon="mdiDelete"
-                    color="error"
-                    :disabled="isLoadingOrgSelection"
-                    @click.stop="selectedOrgToDelete(props.value)"
-                  />
-                  <DeleteItemModal
-                    v-model="deleteDialog"
-                    @close="deleteDialog = false"
-                    @confirm="deleteOrganization(selectedOrg)"
-                  />
-                </template>
-              </v-list-item>
-            </template>
-          </v-list>
+            {{ $t('confirm') }}
+          </button>
+        </div>
+      </div>
 
-          <v-list-item
-            @click="fillOrganizationForm = true"
-            :append-icon="mdiPlus"
+      <!-- ORGANIZATION LIST -->
+      <div v-else>
+        <div class="card p-4">
+          <h5 class="mb-3">{{ $t('pick-organization') }}</h5>
+
+          <div v-if="isLoadingOrgSelection" class="text-center my-3">
+            <div class="spinner-border text-primary"></div>
+          </div>
+
+          <ul class="list-group mb-3">
+            <li
+              v-for="org in organizations"
+              :key="org.id"
+              class="list-group-item d-flex justify-content-between align-items-center"
+              :class="{ disabled: isLoadingOrgSelection }"
+              @click="setCurrentOrg(org.id)"
+              style="cursor: pointer"
+            >
+              <span>{{ org.name }}</span>
+
+              <button
+                class="btn btn-sm btn-outline-danger"
+                :disabled="isLoadingOrgSelection"
+                @click.stop="selectedOrgToDelete(org.id)"
+              >
+                🗑
+              </button>
+            </li>
+          </ul>
+
+          <button
+            class="btn btn-outline-secondary w-100"
             :disabled="isLoadingOrgSelection"
-            subtitle="Creé une organization"
-          ></v-list-item>
-        </v-card>
+            @click="fillOrganizationForm = true"
+          >
+            + {{ $t('Creé une organization') }}
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -88,7 +94,6 @@ import { computed, ref, toRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { injectPGlite, useLiveQuery } from '@electric-sql/pglite-vue'
 import useVuelidate from '@vuelidate/core'
-import { mdiChevronLeft, mdiDelete, mdiPlus } from '@mdi/js'
 import { minLength, numeric, required } from '@vuelidate/validators'
 
 import { useInsertOrganizationApi } from '@/composables/api/organizations/useInsertOrganizationApi'
@@ -98,8 +103,6 @@ import { upsertOrganizationDB } from '@/pglite/queries/organizations/upsertOrgan
 import { useSoftDeleteOrganizationsDB } from '@/composables/db/organizations/useSoftDeleteOrganizationsDb'
 
 import self, { Subscription } from '@/composables/localStore/useSelf'
-
-import DeleteItemModal from './OrderView/DeleteItemModal.vue'
 
 import type { Tables } from '@/types/database.types'
 import { useUpsertOrganizationsApi } from '@/composables/api/organizations/useUpsertOrganizationsApi'
@@ -161,11 +164,11 @@ const organizations = computed(() => {
   return Array.from(orgMap.values())
 })
 
-async function setCurrentOrg(payload: unknown) {
+async function setCurrentOrg(id: string) {
   try {
     isLoadingOrgSelection.value = true
 
-    const selectedOrg = organizations.value?.find((o) => o.id === (payload as string[])[0])
+    const selectedOrg = organizations.value?.find((o) => o.id === id)
     self.value.current_org = selectedOrg
 
     // Send to remote first if not synced, then sync to local PGlite

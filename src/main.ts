@@ -5,7 +5,6 @@ import AOS from 'aos'
 import BootstrapVueNext from 'bootstrap-vue-next'
 import VueApexCharts from 'vue3-apexcharts'
 
-import vuetify from './plugins/vuetify' // Import the vuetify plugin
 import router from './router'
 
 import App from './App.vue'
@@ -35,7 +34,6 @@ const i18n = createI18n({
 app.use(i18n)
 app.use(createPinia())
 app.use(router)
-app.use(vuetify)
 app.mixin({
   mounted() {
     AOS.init()
