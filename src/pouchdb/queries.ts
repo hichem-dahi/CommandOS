@@ -85,13 +85,14 @@ export async function upsertDocs<T extends TablesName>(
         keys: docIds,
         include_docs: true
       })
-    : { rows: [] }
+    : { rows: [] as PouchDB.Core.AllDocsResponse<Record<string, any>>['rows'] }
 
   const docsToUpsert: PouchDB.Core.PutDocument<Record<string, any>>[] = rows.map((row) => {
     // Generate UUID if id is not provided
     const id = row.id || crypto.randomUUID()
     const docId = getDocId(tableName, id)
-    const existing = existingDocs.rows.find((r) => r.id === docId)?.doc
+    const existingRow = existingDocs.rows.find((r: any) => 'id' in r && r.id === docId && 'doc' in r)
+    const existing = existingRow && 'doc' in existingRow ? existingRow.doc : undefined
 
     // Remove _id, _rev, _deleted from row to avoid conflicts
     const { _id, _rev: _rowRev, _deleted: _rowDeleted, ...cleanRow } = row as any
@@ -158,7 +159,7 @@ export async function upsertDocs<T extends TablesName>(
   }
   
   // Check for errors
-  const errors = result.filter((r) => !r.ok)
+  const errors = result.filter((r: any) => !r.ok)
   if (errors.length > 0) {
     console.error('PouchDB bulkDocs errors:', JSON.stringify(errors, null, 2))
     // Log each error with full details in a more visible way
@@ -183,8 +184,9 @@ export async function upsertDocs<T extends TablesName>(
   
   // Filter out errors and get successful documents
   const successfulIds = result
-    .filter((r) => r.ok)
-    .map((r) => r.id)
+    .filter((r: any) => r.ok)
+    .map((r: any) => r.id)
+    .filter((id: string | undefined): id is string => id !== undefined)
 
   if (successfulIds.length === 0) {
     // If all failed, throw the first error with full details
@@ -218,9 +220,9 @@ export async function upsertDocs<T extends TablesName>(
   })
 
   return updatedDocs.rows
-    .map((row) => row.doc)
-    .filter((doc) => doc !== undefined)
-    .map((doc) => docToRow<Record<string, any>>(doc as PouchDB.Core.Document<Record<string, any>>))
+    .map((row: any) => 'doc' in row ? row.doc : null)
+    .filter((doc): doc is PouchDB.Core.ExistingDocument<Record<string, any>> => doc !== null && doc !== undefined)
+    .map((doc) => docToRow<Record<string, any>>(doc))
 }
 
 // Helper to delete documents (soft delete by default)
@@ -242,11 +244,11 @@ export async function deleteDocs<T extends TablesName>(
   if (hardDelete) {
     // Hard delete - remove documents completely
     const docsToDelete = existingDocs.rows
-      .map((row) => row.doc)
-      .filter((doc) => doc !== undefined)
+      .map((row: any) => 'doc' in row ? row.doc : null)
+      .filter((doc): doc is PouchDB.Core.ExistingDocument<Record<string, any>> => doc !== null && doc !== undefined)
       .map((doc) => ({
-        _id: (doc as PouchDB.Core.Document<Record<string, any>>)._id,
-        _rev: (doc as PouchDB.Core.Document<Record<string, any>>)._rev,
+        _id: doc._id,
+        _rev: doc._rev,
         _deleted: true
       }))
 
@@ -256,8 +258,8 @@ export async function deleteDocs<T extends TablesName>(
   } else {
     // Soft delete - mark as deleted (use 'deleted' field, not '_deleted' which is for PouchDB hard delete)
     const docsToUpdate = existingDocs.rows
-      .map((row) => row.doc)
-      .filter((doc) => doc !== undefined)
+      .map((row: any) => 'doc' in row ? row.doc : null)
+      .filter((doc): doc is PouchDB.Core.ExistingDocument<Record<string, any>> => doc !== null && doc !== undefined)
       .map((doc) => {
         const docData = doc as any
         // Remove _synced and _deleted if they exist, use synced and deleted instead

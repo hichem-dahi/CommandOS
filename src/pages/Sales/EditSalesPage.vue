@@ -54,7 +54,7 @@
       </div>
     </div>
     <SelectedProducts />
-    <SubmitPurchase />
+    <SubmitPurchase :grand-total="0" />
 
     <div class="flex-grow-1"></div>
     <MainFooter />

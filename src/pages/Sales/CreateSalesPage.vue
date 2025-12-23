@@ -174,7 +174,6 @@ import { useLiveQuery } from "@/composables/pouchdb/useLiveQuery";
 import { useUpsertIndividualsDb } from "@/composables/db/individuals/useUpsertIndividualsDb";
 import { useProductsQuery } from "@/composables/db/products/useGetProductsDb";
 import { useOrderService } from "@/composables/services/useOrderService";
-import type { Tables } from "@/types/database.types";
 
 export default defineComponent({
   name: "CreateSalesPage",
@@ -204,7 +203,7 @@ export default defineComponent({
 
     const customers = computed(() => {
       const rows = (individualsQuery.rows.value ||
-        []) as Tables<"individuals">[];
+        []) as Record<string, any>[];
       // Map DB individuals to the shape used by the template
       return rows.map((i) => ({
         id: i.id,

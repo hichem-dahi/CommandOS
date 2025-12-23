@@ -1,10 +1,9 @@
 import JsBarcode from 'jsbarcode'
-import type { TablesInsert } from '@/types/database.types'
 
 export function constructBarcodeRefSvg(
   barcodeRef: SVGSVGElement,
   model: string,
-  product: TablesInsert<'products'>
+  product: Record<string, any>
 ) {
   // Clear existing content
   barcodeRef.innerHTML = ''

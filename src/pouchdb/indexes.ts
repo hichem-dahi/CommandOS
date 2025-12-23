@@ -5,8 +5,13 @@
 
 import { localDB } from './pouchdb'
 
+// Custom index definition type that includes name for tracking
+type IndexDefinition = PouchDB.Find.CreateIndexOptions & {
+  name: string
+}
+
 // Index definitions for each table
-const indexDefinitions: Record<string, PouchDB.Find.CreateIndexOptions[]> = {
+const indexDefinitions: Record<string, IndexDefinition[]> = {
   orders: [
     {
       index: { fields: ['date'] },
@@ -92,7 +97,7 @@ export async function ensureIndexes(
         {
           index: { fields: sortFields },
           name: `${tableName}-${sortFields.join('-')}-index`
-        }
+        } as IndexDefinition
       ]
     }
   }
@@ -106,10 +111,13 @@ export async function ensureIndexes(
     }
 
     try {
+      // Create index without the name property (PouchDB doesn't use it)
+      const { name, ...indexOptions } = indexDef
+      // ddoc is a valid PouchDB property but not in the type definition
       const result = await localDB.createIndex({
-        ...indexDef,
+        ...indexOptions,
         ddoc: `${tableName}-indexes`
-      })
+      } as PouchDB.Find.CreateIndexOptions & { ddoc?: string })
       
       // Wait a bit for the index to be built (PouchDB builds indexes asynchronously)
       // Check if index is ready by trying to get index info

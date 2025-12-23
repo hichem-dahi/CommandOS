@@ -30,7 +30,6 @@ import BreadcrumbMenu from '../../components/Common/BreadcrumbMenu.vue'
 import CreateProducts from '../../components/Products/CreateProducts/CreateProducts.vue'
 import MainFooter from '../../components/Layouts/MainFooter.vue'
 
-import type { TablesInsert } from '@/types/database.types'
 
 const route = useRoute()
 const router = useRouter()
@@ -52,13 +51,13 @@ const defaultProductForm = () => ({
   bar_code: null as string | null
 })
 
-const form = ref(defaultProductForm())
+const form = ref<Record<string, any>>(defaultProductForm())
 
 if (isString(route.params.id)) productQuery.product_id.value = route.params.id
 
 const product = computed<ProductData | undefined>(() => productQuery.q.rows.value?.[0])
 
-const categoryForm = ref<TablesInsert<'products_categories'>>({
+const categoryForm = ref<Record<string, any>>({
   name: '',
   org_id: ''
 })
@@ -66,7 +65,7 @@ const categoryForm = ref<TablesInsert<'products_categories'>>({
 async function submitForm() {
   $v.value.$touch()
   if (!$v.value.$invalid && form.value) {
-    await productService.upsertProduct(form.value, categoryForm.value)
+    await productService.upsertProduct(form.value as any, categoryForm.value)
   }
 }
 

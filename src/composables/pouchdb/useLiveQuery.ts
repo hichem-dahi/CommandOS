@@ -14,8 +14,13 @@ type TablesName =
   | 'products_qty'
   | 'notifications'
   | 'users'
+  | 'organizations'
+  | 'warehouses'
+  | 'stores'
+  | 'user_warehouses'
+  | 'user_stores'
 
-interface LiveQueryResult<T> {
+export interface LiveQueryResult<T> {
   rows: Ref<T[]>
   isReady: Ref<boolean>
   error: Ref<Error | null>
@@ -33,7 +38,7 @@ export function useLiveQuery<T extends TablesName>(
     sort?: Array<string | { [key: string]: 'asc' | 'desc' }>
   }
 ): LiveQueryResult<Record<string, any>> {
-  const rows = ref<Record<string, any>[]>([])
+  const rows: Ref<Record<string, any>[]> = ref<Record<string, any>[]>([])
   const isReady = ref(false)
   const error = ref<Error | null>(null)
 
@@ -153,7 +158,7 @@ export function useLiveQueryCustom<T>(
   })
 
   return {
-    rows,
+    rows: rows as Ref<T[]>,
     isReady,
     error
   }

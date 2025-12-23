@@ -100,7 +100,7 @@
 import { defineComponent } from "vue";
 import QuantityCounter from "./QuantityCounter.vue";
 
-interface SelectedProduct {
+export interface SelectedProduct {
   id: string | number;
   product: string;
   code: string;

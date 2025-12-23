@@ -96,8 +96,6 @@ import self from '@/composables/localStore/useSelf'
 
 import UInput from '@/components/UI/UInput.vue'
 
-import type { TablesInsert } from '@/types/database.types'
-
 const emits = defineEmits<{
   (e: 'submit'): void
 }>()
@@ -105,7 +103,7 @@ const props = defineProps<{
   isEdit?: boolean
 }>()
 
-const model = defineModel<TablesInsert<'products'>>('product', {
+const model = defineModel<Record<string, any>>('product', {
   default: () => ({
     code: '',
     name: '',
@@ -129,7 +127,7 @@ const proxyForm = reactive({
   bar_code: null as string | null
 })
 
-const categoryForm = defineModel<TablesInsert<'products_categories'>>('category', {
+const categoryForm = defineModel<Record<string, any>>('category', {
   default: () => ({
     name: '',
     warehouse_id: self.value.current_warehouse?.id || ''
@@ -149,7 +147,7 @@ const $v = useVuelidate(rules, proxyForm)
 const { q: categoriesQuery } = useGetProductsCategoriesDb()
 
 const categories = computed(
-  () => (categoriesQuery.rows.value || []) as unknown as TablesInsert<'products_categories'>[]
+  () => (categoriesQuery.rows.value || []) as unknown as Record<string, any>[]
 )
 
 const generateRandomNumber = (length: number) => {

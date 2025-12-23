@@ -490,25 +490,24 @@ import { queryDocs, getDoc, upsertDocs, deleteDocs } from '@/pouchdb/queries'
 import { getUserByPhone } from '@/pouchdb/auth/users'
 import { upsertProductsDB } from '@/pouchdb/queries/products/upsertProductsDB'
 import self from '@/composables/localStore/useSelf'
-import type { Tables, TablesInsert } from '@/types/database.types'
 import type { UserRole } from '@/pouchdb/auth/users'
 
 const activeTab = ref<'stores' | 'users' | 'products'>('stores')
-const warehouses = ref<Tables<'warehouses'>[]>([])
-const stores = ref<Tables<'stores'>[]>([])
+const warehouses = ref<Record<string, any>[]>([])
+const stores = ref<Record<string, any>[]>([])
 const allUsers = ref<any[]>([])
-const userWarehouses = ref<Tables<'user_warehouses'>[]>([])
+const userWarehouses = ref<Record<string, any>[]>([])
 
 const storeUsersDialog = ref(false)
 const userAssignDialog = ref(false)
 const storeDialog = ref(false)
 const createEmployeeDialog = ref(false)
 
-const selectedStore = ref<Tables<'stores'> | null>(null)
+const selectedStore = ref<Record<string, any> | null>(null)
 const selectedUser = ref<any | null>(null)
-const editingStore = ref<Tables<'stores'> | null>(null)
+const editingStore = ref<Record<string, any> | null>(null)
 
-const storeUsers = ref<Tables<'user_warehouses'>[]>([])
+const storeUsers = ref<Record<string, any>[]>([])
 
 const newUserPhone = ref('')
 const newUserRole = ref<UserRole>('employee')
@@ -533,7 +532,7 @@ const isProcessing = ref(false)
 const productOperationResult = ref<{ success: boolean; message: string } | null>(null)
 
 // Load warehouses (hidden from UI, used in backend)
-useLiveQueryCustom<Tables<'warehouses'>>(async () => {
+useLiveQueryCustom<Record<string, any>>(async () => {
   const results = await queryDocs('warehouses', {
     selector: { _deleted: { $ne: true } }
   })
@@ -542,7 +541,7 @@ useLiveQueryCustom<Tables<'warehouses'>>(async () => {
 })
 
 // Load stores
-useLiveQueryCustom<Tables<'stores'>>(async () => {
+useLiveQueryCustom<Record<string, any>>(async () => {
   const results = await queryDocs('stores', {
     selector: { _deleted: { $ne: true } }
   })
@@ -551,7 +550,7 @@ useLiveQueryCustom<Tables<'stores'>>(async () => {
 })
 
 // Load user-warehouse relationships
-useLiveQueryCustom<Tables<'user_warehouses'>>(async () => {
+useLiveQueryCustom<Record<string, any>>(async () => {
   const results = await queryDocs('user_warehouses', {
     selector: { _deleted: { $ne: true } }
   })
@@ -672,9 +671,9 @@ function getUserName(userId: string): string {
 
 function isUserInStore(userId: string | undefined, storeId: string): boolean {
   if (!userId) return false
-  const store = stores.value.find(s => s.id === storeId)
+  const store = stores.value.find((s: Record<string, any>) => s.id === storeId)
   if (!store) return false
-  return userWarehouses.value.some(uw => uw.user_id === userId && uw.warehouse_id === store.warehouse_id)
+  return userWarehouses.value.some((uw: Record<string, any>) => uw.user_id === userId && uw.warehouse_id === store.warehouse_id)
 }
 
 // Store CRUD
@@ -691,7 +690,7 @@ function openCreateStoreDialog() {
   storeDialog.value = true
 }
 
-function editStore(store: Tables<'stores'>) {
+function editStore(store: Record<string, any>) {
   editingStore.value = store
   storeForm.value = {
     warehouse_id: store.warehouse_id,
@@ -710,7 +709,7 @@ function closeStoreDialog() {
 
 async function saveStore() {
   try {
-    const storeData: TablesInsert<'stores'> = {
+    const storeData: Record<string, any> = {
       warehouse_id: storeForm.value.warehouse_id,
       name: storeForm.value.name,
       address: storeForm.value.address || null,
@@ -732,7 +731,7 @@ async function saveStore() {
   }
 }
 
-async function deleteStore(store: Tables<'stores'>) {
+async function deleteStore(store: Record<string, any>) {
   if (!confirm(`Are you sure you want to delete "${store.name}"?`)) return
 
   try {
@@ -748,7 +747,7 @@ async function deleteStore(store: Tables<'stores'>) {
 }
 
 // User Management
-async function openStoreUsersDialog(store: Tables<'stores'>) {
+async function openStoreUsersDialog(store: Record<string, any>) {
   selectedStore.value = store
   const warehouseId = store.warehouse_id
   const users = await queryDocs('user_warehouses', {
@@ -770,7 +769,7 @@ async function assignUserToStore(storeId: string) {
   if (!selectedUser.value) return
 
   try {
-    const store = stores.value.find(s => s.id === storeId)
+    const store = stores.value.find((s: Record<string, any>) => s.id === storeId)
     if (!store) {
       alert('Store not found')
       return
@@ -883,7 +882,7 @@ async function createEmployee() {
     }
 
     // Get warehouse_id from store
-    const store = stores.value.find(s => s.id === employeeForm.value.store_id)
+    const store = stores.value.find((s: Record<string, any>) => s.id === employeeForm.value.store_id)
     if (!store) {
       alert('Store not found')
       return
@@ -1003,7 +1002,7 @@ async function generateAndImportFakeProducts() {
 
   // Ensure current_warehouse is set for product queries to work
   if (!self.value.current_warehouse || self.value.current_warehouse.id !== warehouseId) {
-    const warehouse = warehouses.value.find(w => w.id === warehouseId)
+    const warehouse = warehouses.value.find((w: Record<string, any>) => w.id === warehouseId)
     if (warehouse) {
       self.value.current_warehouse = warehouse
     }
@@ -1030,7 +1029,7 @@ async function generateAndImportFakeProducts() {
     }
 
     // Prepare new products with warehouse_id
-    const productsToInsert: TablesInsert<'products'>[] = fakeProducts.map(product => ({
+    const productsToInsert: Record<string, any>[] = fakeProducts.map(product => ({
       code: product.code,
       name: product.name,
       price: Number(product.price),
@@ -1171,7 +1170,7 @@ async function clearAndAddProducts() {
     }
 
     // Prepare new products with warehouse_id
-    const productsToInsert: TablesInsert<'products'>[] = newProducts.map(product => ({
+    const productsToInsert: Record<string, any>[] = newProducts.map(product => ({
       code: product.code,
       name: product.name,
       price: Number(product.price),
@@ -1190,7 +1189,7 @@ async function clearAndAddProducts() {
 
     // Ensure current_warehouse is set for product queries to work
     if (!self.value.current_warehouse || self.value.current_warehouse.id !== warehouseId) {
-      const warehouse = warehouses.value.find(w => w.id === warehouseId)
+      const warehouse = warehouses.value.find((w: Record<string, any>) => w.id === warehouseId)
       if (warehouse) {
         self.value.current_warehouse = warehouse
       }

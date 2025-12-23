@@ -24,8 +24,6 @@ import MainFooter from '@/components/Layouts/MainFooter.vue'
 import { useProductService } from '@/composables/services/useProductService'
 import self from '@/composables/localStore/useSelf'
 
-import type { TablesInsert } from '@/types/database.types'
-
 const router = useRouter()
 const $v = useVuelidate()
 
@@ -44,7 +42,7 @@ const defaultProductForm = () => ({
 
 const form = ref(defaultProductForm())
 
-const categoryForm = ref<TablesInsert<'products_categories'>>({
+const categoryForm = ref<Record<string, any>>({
   name: '',
   warehouse_id: self.value.current_warehouse?.id || ''
 })

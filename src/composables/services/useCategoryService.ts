@@ -24,7 +24,7 @@ export function useCategoryService() {
   async function createCategory(categoryData: Omit<Record<string, any>, 'org_id'>) {
     const categoryPayload: Record<string, any> = {
       ...categoryData,
-      org_id: self.value.current_org?.id || '',
+      org_id: self.value.current_warehouse?.id || '',
       _synced: false
     }
 
@@ -47,7 +47,7 @@ export function useCategoryService() {
 
     const categoryPayload: Record<string, any> = {
       ...categoryData,
-      org_id: categoryData.org_id || self.value.current_org?.id || '',
+      org_id: categoryData.org_id || self.value.current_warehouse?.id || '',
       _synced: false
     }
 
@@ -66,7 +66,7 @@ export function useCategoryService() {
   async function upsertCategory(categoryData: Record<string, any>) {
     const categoryPayload: Record<string, any> = {
       ...categoryData,
-      org_id: categoryData.org_id || self.value.current_org?.id || '',
+      org_id: categoryData.org_id || self.value.current_warehouse?.id || '',
       _synced: false
     }
 

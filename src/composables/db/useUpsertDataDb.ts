@@ -17,7 +17,7 @@ export function useUpsertDataDb<T>(tableName: TablesName) {
     const result = await upsertDocs(tableName, formWithDefaults)
     
     // Trigger sync after successful upsert (silently, in background)
-    syncOnce({}, true).catch(err => {
+    syncOnce({ silent: true }).catch(err => {
       // Sync errors are handled internally, just log for debugging
       console.debug('Background sync after upsert:', err)
     })

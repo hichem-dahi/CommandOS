@@ -115,7 +115,7 @@ export function rowToDoc<T extends { id: string }>(
 }
 
 // Helper to convert CouchDB document to table row
-export function docToRow<T>(doc: PouchDB.Core.Document<T>): T {
+export function docToRow<T extends Record<string, any>>(doc: PouchDB.Core.Document<T>): T {
   const { _id, _rev, _deleted, synced, deleted, ...row } = doc as any
   const { id } = parseDocId(_id)
   return {

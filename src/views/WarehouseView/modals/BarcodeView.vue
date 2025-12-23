@@ -23,10 +23,8 @@ import { ref, watch, nextTick, onMounted } from 'vue'
 
 import { constructBarcodeRefSvg } from '@/helpers/constructBarcodeSvg'
 
-import type { TablesInsert } from '@/types/database.types'
-
 const props = defineProps<{
-  product: TablesInsert<'products'>
+  product: Record<string, any>
   density?: string // Legacy prop, kept for compatibility
 }>()
 

@@ -41,7 +41,7 @@ export function useProductService() {
     const productPayload: Record<string, any> = {
       ...productData,
       category_id: categoryId,
-      org_id: productData.org_id || self.value.current_org?.id || '',
+      org_id: productData.org_id || self.value.current_warehouse?.id || '',
       _synced: false
     }
 

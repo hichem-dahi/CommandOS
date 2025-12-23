@@ -97,8 +97,6 @@ import self, { Subscription } from '@/composables/localStore/useSelf'
 
 import DeleteItemModal from './OrderView/DeleteItemModal.vue'
 
-import type { Tables } from '@/types/database.types'
-
 const router = useRouter()
 
 const softDeleteOrganizationsDb = useSoftDeleteOrganizationsDB()
@@ -132,7 +130,7 @@ const organizationForm = ref({
 
 const organizationsQuery = useLiveQuery<'organizations'>('organizations', {
   selector: {
-    _deleted: { $ne: true },
+    deleted: { $ne: true },
     org_id: null
   } as any
 })
@@ -145,13 +143,14 @@ async function setCurrentOrg(payload: unknown) {
   try {
     isLoadingOrgSelection.value = true
 
-    const selectedOrg = organizations.value?.find((o) => o.id === (payload as string[])[0])
-    self.value.current_org = selectedOrg
-
-    // Sync to local PouchDB (will sync to CouchDB automatically)
+    const selectedOrg = organizations.value?.find((o: Record<string, any>) => o.id === (payload as string[])[0])
+    
+    // Organizations are now B2B clients, not the main entity
+    // No need to set current_org - warehouses/stores are the main entities
+    // Just ensure the organization is synced
     if (selectedOrg) {
       try {
-        const user_id = self.value.user?.id
+        const user_id = self.value.current_user?.id
         await upsertOrganizationDB({ ...selectedOrg, user_id })
       } catch (error) {
         console.error('Error syncing organization:', error)

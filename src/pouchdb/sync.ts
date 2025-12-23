@@ -1,6 +1,15 @@
 import { localDB, createRemoteDB, ensureRemoteDB } from './pouchdb'
 import self from '@/composables/localStore/useSelf'
-import type { SyncOptions } from 'pouchdb-core'
+// SyncOptions type - PouchDB doesn't export this, so we define it ourselves
+type SyncOptions = {
+  live?: boolean
+  retry?: boolean
+  filter?: string | ((doc: any) => boolean)
+  query_params?: Record<string, any>
+  view?: string
+  doc_ids?: string[]
+  [key: string]: any
+}
 
 let currentSync: PouchDB.Replication.Sync<{}> | null = null
 
@@ -74,7 +83,7 @@ export async function startSync(options?: SyncOptions) {
       })
       .on('error', (err) => {
         console.error('Sync error:', err)
-        syncStatus.error = err
+        syncStatus.error = err as Error
         syncStatus.isSyncing = false
         // Don't throw - allow app to continue working offline
       })
@@ -149,7 +158,7 @@ export async function syncOnce(options?: SyncOptions & { silent?: boolean }): Pr
         })
         .on('error', (err) => {
           console.error('Sync error:', err)
-          syncStatus.error = err
+          syncStatus.error = err as Error
           syncStatus.isSyncing = false
           // Resolve instead of reject to allow app to continue
           resolve({} as PouchDB.Replication.SyncResult<{}>)
@@ -158,7 +167,7 @@ export async function syncOnce(options?: SyncOptions & { silent?: boolean }): Pr
           console.log('Sync complete')
           syncStatus.isSyncing = false
           syncStatus.lastSyncTime = new Date()
-          resolve(result)
+          resolve(result as PouchDB.Replication.SyncResult<{}>)
         })
     })
   } catch (error) {

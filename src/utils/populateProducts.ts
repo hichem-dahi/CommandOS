@@ -105,10 +105,13 @@ export async function populateProducts() {
         synced: false,
         deleted: false
       } as any
-      await upsertDocs('products_categories', [electronicsCategory])
+      await upsertDocs('products_categories', [electronicsCategory as Record<string, any>])
       console.log('✅ Created Electronics category')
     } else {
       console.log('✅ Found existing Electronics category')
+    }
+    if (!electronicsCategory) {
+      throw new Error('Failed to create or find Electronics category')
     }
     electronicsCategoryId = electronicsCategory.id
 
@@ -125,10 +128,13 @@ export async function populateProducts() {
         synced: false,
         deleted: false
       } as any
-      await upsertDocs('products_categories', [foodCategory])
+      await upsertDocs('products_categories', [foodCategory as Record<string, any>])
       console.log('✅ Created Food & Groceries category')
     } else {
       console.log('✅ Found existing Food category')
+    }
+    if (!foodCategory) {
+      throw new Error('Failed to create or find Food category')
     }
     foodCategoryId = foodCategory.id
   } catch (error) {
@@ -189,7 +195,7 @@ export async function populateProducts() {
     console.log('🔄 Syncing with remote database...')
     try {
       const { syncOnce } = await import('@/pouchdb/sync')
-      await syncOnce({}, false) // Not silent so user sees sync progress
+      await syncOnce({ silent: false }) // Not silent so user sees sync progress
       console.log('✅ Sync completed!')
     } catch (syncError) {
       console.warn('⚠️ Sync failed (app will continue in offline mode):', syncError)

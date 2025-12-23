@@ -178,7 +178,6 @@ import { useUpsertDataDb } from '@/composables/db/useUpsertDataDb'
 import { useUpdateProductsQtyDb } from '@/composables/db/products/useUpdateProductsQtyDb'
 import { createStockMovement } from '@/composables/useStockManage'
 import type { ProductData } from '@/composables/db/products/useGetProductsDb'
-import type { Tables } from '@/types/database.types'
 
 const props = defineProps<{
   product: ProductData | undefined
@@ -192,7 +191,7 @@ const adjustmentQuantity = ref<number | null>(null)
 const isAdjusting = ref(false)
 const adjustmentError = ref<string | null>(null)
 
-const upsertStockMovementsDb = useUpsertDataDb<Tables<'stock_movements'>>('stock_movements')
+const upsertStockMovementsDb = useUpsertDataDb<Record<string, any>>('stock_movements')
 const updateProductsQtyDb = useUpdateProductsQtyDb()
 
 // Get stock movements for this product
