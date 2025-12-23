@@ -35,9 +35,16 @@ export function useOrdersQuery() {
   const isReady = ref(true) // Always ready for PouchDB
 
   const queryFn = async (): Promise<OrderData[]> => {
+    const store_id = self.value.current_store?.id
+    
     // Build selector for orders (no org_id filter since organizations are removed)
     const selector: any = {
       deleted: { $ne: true }
+    }
+
+    // Filter by store_id if available
+    if (store_id) {
+      selector.store_id = store_id
     }
 
     if (params.order_id) {

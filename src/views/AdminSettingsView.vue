@@ -5,15 +5,6 @@
       <li class="nav-item" role="presentation">
         <button
           class="nav-link"
-          :class="{ active: activeTab === 'warehouses' }"
-          @click="activeTab = 'warehouses'"
-        >
-          Warehouses
-        </button>
-      </li>
-      <li class="nav-item" role="presentation">
-        <button
-          class="nav-link"
           :class="{ active: activeTab === 'stores' }"
           @click="activeTab = 'stores'"
         >
@@ -29,87 +20,16 @@
           Users
         </button>
       </li>
-    </ul>
-
-    <!-- Warehouses Tab -->
-    <div v-show="activeTab === 'warehouses'" class="tab-content">
-      <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="mb-0">Warehouses</h4>
-        <button class="btn btn-primary" @click="openCreateWarehouseDialog()">
-          <i class="ri-add-line me-2"></i>Create Warehouse
-        </button>
-      </div>
-
-      <div class="row">
-        <div
-          v-for="warehouse in warehouses"
-          :key="warehouse.id"
-          class="col-md-6 col-lg-4 mb-4"
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link"
+          :class="{ active: activeTab === 'products' }"
+          @click="activeTab = 'products'"
         >
-          <div
-            class="card warehouse-card h-100"
-            :class="{ 'border-primary': selectedWarehouseId === warehouse.id }"
-            @click="selectWarehouse(warehouse)"
-            style="cursor: pointer;"
-          >
-            <div class="card-body">
-              <div class="d-flex justify-content-between align-items-start mb-3">
-                <h5 class="card-title mb-0">{{ warehouse.name }}</h5>
-                <div class="dropdown">
-                  <button
-                    class="btn btn-sm btn-link"
-                    @click.stop
-                    data-bs-toggle="dropdown"
-                  >
-                    <i class="ri-more-2-line"></i>
-                  </button>
-                  <ul class="dropdown-menu">
-                    <li>
-                      <a class="dropdown-item" @click.stop="editWarehouse(warehouse)">
-                        <i class="ri-edit-line me-2"></i>Edit
-                      </a>
-                    </li>
-                    <li>
-                      <a class="dropdown-item" @click.stop="openWarehouseUsersDialog(warehouse)">
-                        <i class="ri-user-line me-2"></i>Manage Users
-                      </a>
-                    </li>
-                    <li><hr class="dropdown-divider" /></li>
-                    <li>
-                      <a class="dropdown-item text-danger" @click.stop="deleteWarehouse(warehouse)">
-                        <i class="ri-delete-bin-line me-2"></i>Delete
-                      </a>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-              <p class="text-muted mb-2">
-                <i class="ri-map-pin-line me-1"></i>{{ warehouse.address || 'No address' }}
-              </p>
-              <div class="d-flex gap-2 flex-wrap">
-                <span class="badge bg-primary">
-                  {{ getWarehouseUserCount(warehouse.id) }} Users
-                </span>
-                <span class="badge bg-info">
-                  {{ getStoreCount(warehouse.id) }} Stores
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div v-if="warehouses.length === 0" class="text-center py-5">
-        <div class="card border-2 border-dashed p-5">
-          <i class="ri-warehouse-line" style="font-size: 48px; color: #ccc;"></i>
-          <h5 class="mt-3">No Warehouse Yet</h5>
-          <p class="text-muted">Create your warehouse to get started. A default "Main Store" will be created automatically.</p>
-          <button class="btn btn-primary mt-3" @click="openCreateWarehouseDialog()">
-            <i class="ri-add-line me-2"></i>Create Warehouse
-          </button>
-        </div>
-      </div>
-    </div>
+          Products
+        </button>
+      </li>
+    </ul>
 
     <!-- Stores Tab -->
     <div v-show="activeTab === 'stores'" class="tab-content">
@@ -145,6 +65,11 @@
                         <i class="ri-edit-line me-2"></i>Edit
                       </a>
                     </li>
+                    <li>
+                      <a class="dropdown-item" @click.stop="openStoreUsersDialog(store)">
+                        <i class="ri-user-line me-2"></i>Manage Users
+                      </a>
+                    </li>
                     <li><hr class="dropdown-divider" /></li>
                     <li>
                       <a class="dropdown-item text-danger" @click.stop="deleteStore(store)">
@@ -154,9 +79,6 @@
                   </ul>
                 </div>
               </div>
-              <p class="text-muted mb-2">
-                <i class="ri-community-line me-1"></i>{{ getWarehouseName(store.warehouse_id) }}
-              </p>
               <p class="text-muted mb-2" v-if="store.address">
                 <i class="ri-map-pin-line me-1"></i>{{ store.address }}
               </p>
@@ -171,7 +93,14 @@
       </div>
 
       <div v-if="filteredStores.length === 0" class="text-center py-5">
-        <p class="text-muted">No stores yet. Create your first store!</p>
+        <div class="card border-2 border-dashed p-5">
+          <i class="ri-store-line" style="font-size: 48px; color: #ccc;"></i>
+          <h5 class="mt-3">No Stores Yet</h5>
+          <p class="text-muted">Create your first store to get started. A default "Main Store" will be created automatically when you first access this page.</p>
+          <button class="btn btn-primary mt-3" @click="openCreateStoreDialog()">
+            <i class="ri-add-line me-2"></i>Create Store
+          </button>
+        </div>
       </div>
     </div>
 
@@ -196,7 +125,7 @@
                   <th>Name</th>
                   <th>Phone</th>
                   <th>Role</th>
-                  <th>Warehouses</th>
+                  <th>Stores</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -211,7 +140,7 @@
                   </td>
                   <td>
                     <span class="badge bg-primary">
-                      {{ getUserWarehouseCount(user.id) }}
+                      {{ getUserStoreCount(user.id) }} Stores
                     </span>
                   </td>
                   <td>
@@ -225,60 +154,6 @@
                 </tr>
               </tbody>
             </table>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Create/Edit Warehouse Dialog -->
-    <div
-      class="modal fade"
-      :class="{ show: warehouseDialog, 'd-block': warehouseDialog }"
-      tabindex="-1"
-      @click.self="closeWarehouseDialog"
-    >
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">
-              {{ editingWarehouse ? 'Edit Warehouse' : 'Create Warehouse' }}
-            </h5>
-            <button type="button" class="btn-close" @click="closeWarehouseDialog"></button>
-          </div>
-          <div class="modal-body">
-            <form @submit.prevent="saveWarehouse">
-              <div class="mb-3">
-                <label class="form-label">Name *</label>
-                <input
-                  v-model="warehouseForm.name"
-                  type="text"
-                  class="form-control"
-                  required
-                />
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Address</label>
-                <textarea
-                  v-model="warehouseForm.address"
-                  class="form-control"
-                  rows="2"
-                ></textarea>
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Phone</label>
-                <input
-                  v-model="warehouseForm.phone"
-                  type="tel"
-                  class="form-control"
-                />
-              </div>
-              <div class="d-flex justify-content-end gap-2">
-                <button type="button" class="btn btn-secondary" @click="closeWarehouseDialog">
-                  Cancel
-                </button>
-                <button type="submit" class="btn btn-primary">Save</button>
-              </div>
-            </form>
           </div>
         </div>
       </div>
@@ -301,20 +176,6 @@
           </div>
           <div class="modal-body">
             <form @submit.prevent="saveStore">
-              <div class="mb-3">
-                <label class="form-label">Warehouse *</label>
-                <select
-                  v-model="storeForm.warehouse_id"
-                  class="form-select"
-                  required
-                  :disabled="true"
-                >
-                  <option :value="storeForm.warehouse_id">
-                    {{ getWarehouseName(storeForm.warehouse_id) || 'Your Warehouse' }}
-                  </option>
-                </select>
-                <small class="text-muted">Stores are automatically assigned to your warehouse</small>
-              </div>
               <div class="mb-3">
                 <label class="form-label">Name *</label>
                 <input
@@ -352,25 +213,25 @@
       </div>
     </div>
 
-    <!-- Warehouse Users Dialog -->
+    <!-- Store Users Dialog -->
     <div
       class="modal fade"
-      :class="{ show: warehouseUsersDialog, 'd-block': warehouseUsersDialog }"
+      :class="{ show: storeUsersDialog, 'd-block': storeUsersDialog }"
       tabindex="-1"
-      @click.self="warehouseUsersDialog = false"
+      @click.self="storeUsersDialog = false"
     >
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Manage Users - {{ selectedWarehouse?.name }}</h5>
-            <button type="button" class="btn-close" @click="warehouseUsersDialog = false"></button>
+            <h5 class="modal-title">Manage Users - {{ selectedStore?.name }}</h5>
+            <button type="button" class="btn-close" @click="storeUsersDialog = false"></button>
           </div>
           <div class="modal-body">
             <div class="mb-3">
               <h6>Assigned Users</h6>
               <div class="list-group">
                 <div
-                  v-for="userWarehouse in warehouseUsers"
+                  v-for="userWarehouse in storeUsers"
                   :key="userWarehouse.id"
                   class="list-group-item d-flex justify-content-between align-items-center"
                 >
@@ -380,12 +241,12 @@
                   </div>
                   <button
                     class="btn btn-sm btn-outline-danger"
-                    @click="removeUserFromWarehouse(userWarehouse.id)"
+                    @click="removeUserFromStore(userWarehouse.id)"
                   >
                     Remove
                   </button>
                 </div>
-                <div v-if="warehouseUsers.length === 0" class="list-group-item text-muted">
+                <div v-if="storeUsers.length === 0" class="list-group-item text-muted">
                   No users assigned
                 </div>
               </div>
@@ -393,7 +254,7 @@
 
             <hr />
 
-            <form @submit.prevent="addUserToWarehouse">
+            <form @submit.prevent="addUserToStore">
               <h6 class="mb-3">Add User</h6>
               <div class="row g-3">
                 <div class="col-md-6">
@@ -422,7 +283,6 @@
         </div>
       </div>
     </div>
-
 
     <!-- Create Employee Dialog -->
     <div
@@ -470,17 +330,18 @@
                 <small class="text-muted">Minimum 6 characters</small>
               </div>
               <div class="mb-3">
-                <label class="form-label">Assign to Warehouse *</label>
+                <label class="form-label">Assign to Store *</label>
                 <select
-                  v-model="employeeForm.warehouse_id"
+                  v-model="employeeForm.store_id"
                   class="form-select"
                   required
                 >
-                  <option value="">Select Warehouse</option>
-                  <option v-for="wh in warehouses" :key="wh.id" :value="wh.id">
-                    {{ wh.name }}
+                  <option value="">Select Store</option>
+                  <option v-for="store in filteredStores" :key="store.id" :value="store.id">
+                    {{ store.name }}
                   </option>
                 </select>
+                <small class="text-muted">The user will have access to all stores in your system</small>
               </div>
               <div class="d-flex justify-content-end gap-2">
                 <button type="button" class="btn btn-secondary" @click="createEmployeeDialog = false">
@@ -510,31 +371,110 @@
           <div class="modal-body">
             <div class="alert alert-info">
               <i class="ri-information-line me-2"></i>
-              <strong>Note:</strong> Users assigned to a warehouse automatically have access to all stores in that warehouse. 
-              Stores are used only to track where sales were made.
+              <strong>Note:</strong> Assigning a user to a store gives them access to all stores in your system. 
+              Stores are used to track where sales were made.
             </div>
-            <h6 class="mt-3">Assign to Warehouse</h6>
+            <h6 class="mt-3">Assign to Store</h6>
             <div class="list-group">
               <div
-                v-for="warehouse in warehouses"
-                :key="warehouse.id"
+                v-for="store in filteredStores"
+                :key="store.id"
                 class="list-group-item d-flex justify-content-between align-items-center"
               >
                 <div>
-                  <strong>{{ warehouse.name }}</strong>
-                  <div class="small text-muted">
-                    {{ getStoreCount(warehouse.id) }} stores • {{ getWarehouseUserCount(warehouse.id) }} users
+                  <strong>{{ store.name }}</strong>
+                  <div class="small text-muted" v-if="store.address">
+                    {{ store.address }}
                   </div>
                 </div>
                 <button
-                  v-if="!isUserInWarehouse(selectedUser?.id, warehouse.id)"
+                  v-if="!isUserInStore(selectedUser?.id, store.id)"
                   class="btn btn-sm btn-primary"
-                  @click="assignUserToWarehouse(warehouse.id)"
+                  @click="assignUserToStore(store.id)"
                 >
                   Assign
                 </button>
                 <span v-else class="badge bg-success">Assigned</span>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Tab -->
+    <div v-show="activeTab === 'products'" class="tab-content">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h4 class="mb-0">Product Management</h4>
+          <p class="text-muted mb-0 small">Clear existing products and add new ones</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="alert alert-warning">
+            <i class="ri-alert-line me-2"></i>
+            <strong>Warning:</strong> This will delete all existing products in your warehouse and replace them with new products.
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">New Products (JSON format)</label>
+            <textarea
+              v-model="newProductsJson"
+              class="form-control"
+              rows="15"
+              placeholder='[
+  {
+    "code": "PROD001",
+    "name": "Product Name",
+    "price": 100.00,
+    "cost_price": 50.00,
+    "init_qty": 0,
+    "bar_code": null,
+    "category_id": null
+  }
+]'
+            ></textarea>
+            <small class="text-muted">
+              Enter products as JSON array. Each product needs: code, name, price, init_qty. Optional: cost_price, bar_code, category_id
+            </small>
+          </div>
+
+          <div class="d-flex gap-2 flex-wrap">
+            <button 
+              class="btn btn-danger" 
+              @click="clearAllProducts"
+              :disabled="isProcessing"
+            >
+              <i class="ri-delete-bin-line me-2"></i>Clear All Products
+            </button>
+            <button 
+              class="btn btn-success" 
+              @click="generateFakeProducts"
+              :disabled="isProcessing"
+            >
+              <i class="ri-magic-line me-2"></i>Generate Fake Products
+            </button>
+            <button 
+              class="btn btn-info" 
+              @click="generateAndImportFakeProducts"
+              :disabled="isProcessing"
+            >
+              <i class="ri-download-line me-2"></i>Generate & Import Fake Products
+            </button>
+            <button 
+              class="btn btn-primary" 
+              @click="clearAndAddProducts"
+              :disabled="isProcessing || !newProductsJson.trim()"
+            >
+              <i class="ri-refresh-line me-2"></i>Clear & Add New Products
+            </button>
+          </div>
+
+          <div v-if="productOperationResult" class="mt-3">
+            <div :class="productOperationResult.success ? 'alert alert-success' : 'alert alert-danger'">
+              {{ productOperationResult.message }}
             </div>
           </div>
         </div>
@@ -546,31 +486,29 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useLiveQueryCustom } from '@/composables/pouchdb/useLiveQuery'
-import { queryDocs, getDoc, upsertDocs } from '@/pouchdb/queries'
+import { queryDocs, getDoc, upsertDocs, deleteDocs } from '@/pouchdb/queries'
 import { getUserByPhone } from '@/pouchdb/auth/users'
+import { upsertProductsDB } from '@/pouchdb/queries/products/upsertProductsDB'
 import self from '@/composables/localStore/useSelf'
 import type { Tables, TablesInsert } from '@/types/database.types'
 import type { UserRole } from '@/pouchdb/auth/users'
 
-const activeTab = ref<'warehouses' | 'stores' | 'users'>('warehouses')
+const activeTab = ref<'stores' | 'users' | 'products'>('stores')
 const warehouses = ref<Tables<'warehouses'>[]>([])
 const stores = ref<Tables<'stores'>[]>([])
 const allUsers = ref<any[]>([])
 const userWarehouses = ref<Tables<'user_warehouses'>[]>([])
 
-const selectedWarehouseId = ref<string | null>(null)
-const warehouseUsersDialog = ref(false)
+const storeUsersDialog = ref(false)
 const userAssignDialog = ref(false)
-const warehouseDialog = ref(false)
 const storeDialog = ref(false)
 const createEmployeeDialog = ref(false)
 
-const selectedWarehouse = ref<Tables<'warehouses'> | null>(null)
+const selectedStore = ref<Tables<'stores'> | null>(null)
 const selectedUser = ref<any | null>(null)
-const editingWarehouse = ref<Tables<'warehouses'> | null>(null)
 const editingStore = ref<Tables<'stores'> | null>(null)
 
-const warehouseUsers = ref<Tables<'user_warehouses'>[]>([])
+const storeUsers = ref<Tables<'user_warehouses'>[]>([])
 
 const newUserPhone = ref('')
 const newUserRole = ref<UserRole>('employee')
@@ -579,13 +517,7 @@ const employeeForm = ref({
   name: '',
   phone: '',
   password: '',
-  warehouse_id: ''
-})
-
-const warehouseForm = ref({
-  name: '',
-  address: '',
-  phone: ''
+  store_id: ''
 })
 
 const storeForm = ref({
@@ -595,8 +527,13 @@ const storeForm = ref({
   phone: ''
 })
 
-// Load warehouses
-const warehousesQuery = useLiveQueryCustom<Tables<'warehouses'>>(async () => {
+// Products management
+const newProductsJson = ref('')
+const isProcessing = ref(false)
+const productOperationResult = ref<{ success: boolean; message: string } | null>(null)
+
+// Load warehouses (hidden from UI, used in backend)
+useLiveQueryCustom<Tables<'warehouses'>>(async () => {
   const results = await queryDocs('warehouses', {
     selector: { _deleted: { $ne: true } }
   })
@@ -605,7 +542,7 @@ const warehousesQuery = useLiveQueryCustom<Tables<'warehouses'>>(async () => {
 })
 
 // Load stores
-const storesQuery = useLiveQueryCustom<Tables<'stores'>>(async () => {
+useLiveQueryCustom<Tables<'stores'>>(async () => {
   const results = await queryDocs('stores', {
     selector: { _deleted: { $ne: true } }
   })
@@ -614,7 +551,7 @@ const storesQuery = useLiveQueryCustom<Tables<'stores'>>(async () => {
 })
 
 // Load user-warehouse relationships
-const userWarehousesQuery = useLiveQueryCustom<Tables<'user_warehouses'>>(async () => {
+useLiveQueryCustom<Tables<'user_warehouses'>>(async () => {
   const results = await queryDocs('user_warehouses', {
     selector: { _deleted: { $ne: true } }
   })
@@ -622,15 +559,15 @@ const userWarehousesQuery = useLiveQueryCustom<Tables<'user_warehouses'>>(async 
   return results
 })
 
-// Note: We don't load user_stores anymore since users are only assigned to warehouses
-// Stores are just location markers for sales tracking
-
-// Load all users
+// Load all users and ensure default warehouse/store exist
 onMounted(async () => {
   const users = await queryDocs('users' as any, {
     selector: { deleted: { $ne: true } }
   })
   allUsers.value = users as any[]
+
+  // Ensure default warehouse and store exist for admin
+  await ensureDefaultWarehouseAndStore()
 })
 
 // Filter stores to only show stores from admin's warehouse
@@ -646,39 +583,78 @@ const filteredStores = computed(() => {
   return stores.value.filter(s => s.warehouse_id === adminWarehouse.id)
 })
 
-const selectedWarehouseStores = computed(() => {
-  if (!selectedWarehouseId.value) return []
-  return stores.value.filter(s => s.warehouse_id === selectedWarehouseId.value)
+// Get admin's warehouse (hidden from UI)
+const adminWarehouse = computed(() => {
+  return warehouses.value.find(wh => 
+    userWarehouses.value.some(uw => 
+      uw.warehouse_id === wh.id && 
+      uw.user_id === self.value.current_user?.id &&
+      uw.role === 'admin'
+    )
+  )
 })
 
-function getSelectedWarehouseName(): string {
-  const warehouse = warehouses.value.find(w => w.id === selectedWarehouseId.value)
-  return warehouse?.name || ''
+// Ensure default warehouse and store exist
+async function ensureDefaultWarehouseAndStore() {
+  if (!self.value.current_user) return
+
+  // Check if admin has a warehouse
+  const adminWarehouseId = adminWarehouse.value?.id
+  let warehouseId = adminWarehouseId
+
+  // If no warehouse exists, create one
+  if (!warehouseId) {
+    const newWarehouse = await upsertDocs('warehouses', [{
+      name: 'Main Warehouse',
+      address: null,
+      phone: null,
+      updated_at: new Date().toISOString(),
+      _synced: false,
+      _deleted: false
+    }])
+    warehouseId = newWarehouse[0].id
+
+    // Assign admin to warehouse
+    await upsertDocs('user_warehouses', [{
+      user_id: self.value.current_user.id,
+      warehouse_id: warehouseId,
+      role: 'admin',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      _synced: false,
+      _deleted: false
+    }])
+  }
+
+  // Check if default store exists
+  const existingStore = await queryDocs('stores', {
+    selector: {
+      warehouse_id: warehouseId,
+      name: 'Main Store',
+      _deleted: { $ne: true }
+    }
+  })
+
+  if (existingStore.length === 0) {
+    await upsertDocs('stores', [{
+      warehouse_id: warehouseId,
+      name: 'Main Store',
+      address: null,
+      phone: null,
+      updated_at: new Date().toISOString(),
+      _synced: false,
+      _deleted: false
+    }])
+  }
 }
 
-function getWarehouseName(warehouseId: string): string {
-  const warehouse = warehouses.value.find(w => w.id === warehouseId)
-  return warehouse?.name || 'Unknown'
-}
-
-function getWarehouseUserCount(warehouseId: string): number {
-  return userWarehouses.value.filter(uw => uw.warehouse_id === warehouseId).length
-}
-
-function getStoreCount(warehouseId: string): number {
-  return stores.value.filter(s => s.warehouse_id === warehouseId).length
-}
 
 function getStoreUserCount(storeId: string): number {
   // Users with warehouse access can work at all stores
   // This is just for display - actual access is via warehouse
   const store = stores.value.find(s => s.id === storeId)
   if (!store) return 0
-  return getWarehouseUserCount(store.warehouse_id)
-}
-
-function getUserWarehouseCount(userId: string): number {
-  return userWarehouses.value.filter(uw => uw.user_id === userId).length
+  return userWarehouses.value.filter(uw => uw.warehouse_id === store.warehouse_id).length
 }
 
 function getUserStoreCount(userId: string): number {
@@ -694,139 +670,20 @@ function getUserName(userId: string): string {
   return user?.name || 'Unknown User'
 }
 
-function isUserInWarehouse(userId: string | undefined, warehouseId: string): boolean {
+function isUserInStore(userId: string | undefined, storeId: string): boolean {
   if (!userId) return false
-  return userWarehouses.value.some(uw => uw.user_id === userId && uw.warehouse_id === warehouseId)
-}
-
-
-function selectWarehouse(warehouse: Tables<'warehouses'>) {
-  selectedWarehouseId.value = warehouse.id
-}
-
-// Warehouse CRUD
-function openCreateWarehouseDialog() {
-  editingWarehouse.value = null
-  warehouseForm.value = { name: '', address: '', phone: '' }
-  warehouseDialog.value = true
-}
-
-function editWarehouse(warehouse: Tables<'warehouses'>) {
-  editingWarehouse.value = warehouse
-  warehouseForm.value = {
-    name: warehouse.name,
-    address: warehouse.address || '',
-    phone: warehouse.phone || ''
-  }
-  warehouseDialog.value = true
-}
-
-function closeWarehouseDialog() {
-  warehouseDialog.value = false
-  editingWarehouse.value = null
-  warehouseForm.value = { name: '', address: '', phone: '' }
-}
-
-async function saveWarehouse() {
-  try {
-    const warehouseData: TablesInsert<'warehouses'> = {
-      name: warehouseForm.value.name,
-      address: warehouseForm.value.address || null,
-      phone: warehouseForm.value.phone || null,
-      updated_at: new Date().toISOString(),
-      _synced: false,
-      _deleted: false
-    }
-
-    if (editingWarehouse.value) {
-      warehouseData.id = editingWarehouse.value.id
-    }
-
-    const savedWarehouses = await upsertDocs('warehouses', [warehouseData])
-    const savedWarehouse = savedWarehouses[0]
-
-    // If creating new warehouse (not editing)
-    if (!editingWarehouse.value && self.value.current_user) {
-      // Automatically assign current admin user to the warehouse
-      const existingAssignment = await queryDocs('user_warehouses', {
-        selector: {
-          user_id: self.value.current_user.id,
-          warehouse_id: savedWarehouse.id,
-          _deleted: { $ne: true }
-        }
-      })
-
-      if (existingAssignment.length === 0) {
-        await upsertDocs('user_warehouses', [{
-          user_id: self.value.current_user.id,
-          warehouse_id: savedWarehouse.id,
-          role: 'admin',
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-          _synced: false,
-          _deleted: false
-        }])
-      }
-
-      // Automatically create default "main-store"
-      const existingStore = await queryDocs('stores', {
-        selector: {
-          warehouse_id: savedWarehouse.id,
-          name: 'Main Store',
-          _deleted: { $ne: true }
-        }
-      })
-
-      if (existingStore.length === 0) {
-        const defaultStore = await upsertDocs('stores', [{
-          warehouse_id: savedWarehouse.id,
-          name: 'Main Store',
-          address: savedWarehouse.address || null,
-          phone: savedWarehouse.phone || null,
-          updated_at: new Date().toISOString(),
-          _synced: false,
-          _deleted: false
-        }])
-
-        // Note: Users are not assigned to stores - they get access via warehouse assignment
-      }
-    }
-
-    closeWarehouseDialog()
-  } catch (error) {
-    console.error('Error saving warehouse:', error)
-    alert('Failed to save warehouse')
-  }
-}
-
-async function deleteWarehouse(warehouse: Tables<'warehouses'>) {
-  if (!confirm(`Are you sure you want to delete "${warehouse.name}"?`)) return
-
-  try {
-    await upsertDocs('warehouses', [{
-      ...warehouse,
-      _deleted: true,
-      _synced: false
-    }])
-  } catch (error) {
-    console.error('Error deleting warehouse:', error)
-    alert('Failed to delete warehouse')
-  }
+  const store = stores.value.find(s => s.id === storeId)
+  if (!store) return false
+  return userWarehouses.value.some(uw => uw.user_id === userId && uw.warehouse_id === store.warehouse_id)
 }
 
 // Store CRUD
 function openCreateStoreDialog() {
   editingStore.value = null
-  // Auto-select admin's warehouse if only one exists
-  const adminWarehouse = warehouses.value.find(wh => 
-    userWarehouses.value.some(uw => 
-      uw.warehouse_id === wh.id && 
-      uw.user_id === self.value.current_user?.id &&
-      uw.role === 'admin'
-    )
-  )
+  // Auto-select admin's warehouse (hidden from UI)
+  const wh = adminWarehouse.value
   storeForm.value = { 
-    warehouse_id: adminWarehouse?.id || '', 
+    warehouse_id: wh?.id || '', 
     name: '', 
     address: '', 
     phone: '' 
@@ -891,59 +748,70 @@ async function deleteStore(store: Tables<'stores'>) {
 }
 
 // User Management
-async function openWarehouseUsersDialog(warehouse: Tables<'warehouses'>) {
-  selectedWarehouse.value = warehouse
+async function openStoreUsersDialog(store: Tables<'stores'>) {
+  selectedStore.value = store
+  const warehouseId = store.warehouse_id
   const users = await queryDocs('user_warehouses', {
     selector: {
-      warehouse_id: warehouse.id,
+      warehouse_id: warehouseId,
       _deleted: { $ne: true }
     }
   })
-  warehouseUsers.value = users
-  warehouseUsersDialog.value = true
+  storeUsers.value = users
+  storeUsersDialog.value = true
 }
-
 
 function openUserAssignDialog(user: any) {
   selectedUser.value = user
   userAssignDialog.value = true
 }
 
-async function assignUserToWarehouse(warehouseId: string) {
+async function assignUserToStore(storeId: string) {
   if (!selectedUser.value) return
 
   try {
+    const store = stores.value.find(s => s.id === storeId)
+    if (!store) {
+      alert('Store not found')
+      return
+    }
+
     const existing = await queryDocs('user_warehouses', {
       selector: {
         user_id: selectedUser.value.id,
-        warehouse_id: warehouseId,
+        warehouse_id: store.warehouse_id,
         _deleted: { $ne: true }
       }
     })
 
     if (existing.length > 0) {
-      alert('User already assigned to this warehouse')
+      alert('User already assigned to this store')
       return
     }
 
     await upsertDocs('user_warehouses', [{
       user_id: selectedUser.value.id,
-      warehouse_id: warehouseId,
+      warehouse_id: store.warehouse_id,
       role: 'employee',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
       _synced: false,
       _deleted: false
     }])
+
+    // Refresh the dialog
+    userAssignDialog.value = false
+    setTimeout(() => {
+      openUserAssignDialog(selectedUser.value)
+    }, 100)
   } catch (error) {
     console.error('Error assigning user:', error)
     alert('Failed to assign user')
   }
 }
 
-
-async function addUserToWarehouse() {
-  if (!selectedWarehouse.value || !newUserPhone.value) return
+async function addUserToStore() {
+  if (!selectedStore.value || !newUserPhone.value) return
 
   try {
     const user = await getUserByPhone(newUserPhone.value)
@@ -955,19 +823,19 @@ async function addUserToWarehouse() {
     const existing = await queryDocs('user_warehouses', {
       selector: {
         user_id: user.id,
-        warehouse_id: selectedWarehouse.value.id,
+        warehouse_id: selectedStore.value.warehouse_id,
         _deleted: { $ne: true }
       }
     })
 
     if (existing.length > 0) {
-      alert('User already has access to this warehouse')
+      alert('User already has access to this store')
       return
     }
 
     await upsertDocs('user_warehouses', [{
       user_id: user.id,
-      warehouse_id: selectedWarehouse.value.id,
+      warehouse_id: selectedStore.value.warehouse_id,
       role: newUserRole.value,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
@@ -975,11 +843,11 @@ async function addUserToWarehouse() {
       _deleted: false
     }])
 
-    await openWarehouseUsersDialog(selectedWarehouse.value)
+    await openStoreUsersDialog(selectedStore.value)
     newUserPhone.value = ''
     newUserRole.value = 'employee'
   } catch (error) {
-    console.error('Error adding user to warehouse:', error)
+    console.error('Error adding user to store:', error)
     alert('Failed to add user')
   }
 }
@@ -990,19 +858,13 @@ function openCreateEmployeeDialog() {
     name: '',
     phone: '',
     password: '',
-    warehouse_id: warehouses.value.find(wh => 
-      userWarehouses.value.some(uw => 
-        uw.warehouse_id === wh.id && 
-        uw.user_id === self.value.current_user?.id &&
-        uw.role === 'admin'
-      )
-    )?.id || ''
+    store_id: filteredStores.value[0]?.id || ''
   }
   createEmployeeDialog.value = true
 }
 
 async function createEmployee() {
-  if (!employeeForm.value.name || !employeeForm.value.phone || !employeeForm.value.password || !employeeForm.value.warehouse_id) {
+  if (!employeeForm.value.name || !employeeForm.value.phone || !employeeForm.value.password || !employeeForm.value.store_id) {
     alert('Please fill in all fields')
     return
   }
@@ -1016,7 +878,14 @@ async function createEmployee() {
     // Check if phone already exists
     const existingUser = await getUserByPhone(employeeForm.value.phone)
     if (existingUser) {
-      alert('Phone number already registered. Please use "Assign" to add existing user to warehouse.')
+      alert('Phone number already registered. Please use "Assign" to add existing user to store.')
+      return
+    }
+
+    // Get warehouse_id from store
+    const store = stores.value.find(s => s.id === employeeForm.value.store_id)
+    if (!store) {
+      alert('Store not found')
       return
     }
 
@@ -1031,10 +900,10 @@ async function createEmployee() {
       role: 'employee'
     })
 
-    // Automatically assign to warehouse
+    // Automatically assign to warehouse (via store)
     await upsertDocs('user_warehouses', [{
       user_id: user.id,
-      warehouse_id: employeeForm.value.warehouse_id,
+      warehouse_id: store.warehouse_id,
       role: 'employee',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
@@ -1054,18 +923,17 @@ async function createEmployee() {
       name: '',
       phone: '',
       password: '',
-      warehouse_id: ''
+      store_id: ''
     }
 
-    alert('Employee created and assigned to warehouse successfully!')
+    alert('Employee created and assigned successfully!')
   } catch (error) {
     console.error('Error creating employee:', error)
     alert('Failed to create employee')
   }
 }
 
-
-async function removeUserFromWarehouse(relationshipId: string) {
+async function removeUserFromStore(relationshipId: string) {
   if (!confirm('Are you sure you want to remove this user?')) return
 
   try {
@@ -1077,8 +945,8 @@ async function removeUserFromWarehouse(relationshipId: string) {
         _synced: false
       }])
     }
-    if (selectedWarehouse.value) {
-      await openWarehouseUsersDialog(selectedWarehouse.value)
+    if (selectedStore.value) {
+      await openStoreUsersDialog(selectedStore.value)
     }
   } catch (error) {
     console.error('Error removing user:', error)
@@ -1086,23 +954,277 @@ async function removeUserFromWarehouse(relationshipId: string) {
   }
 }
 
+// Products management functions
+function getFakeProducts() {
+  return [
+    { code: 'PROD001', name: 'Laptop Computer', price: 899.99, cost_price: 600.00, init_qty: 15, bar_code: '1234567890123' },
+    { code: 'PROD002', name: 'Wireless Mouse', price: 29.99, cost_price: 12.00, init_qty: 50, bar_code: '1234567890124' },
+    { code: 'PROD003', name: 'Mechanical Keyboard', price: 129.99, cost_price: 70.00, init_qty: 25, bar_code: '1234567890125' },
+    { code: 'PROD004', name: 'Monitor 27"', price: 299.99, cost_price: 180.00, init_qty: 20, bar_code: '1234567890126' },
+    { code: 'PROD005', name: 'USB-C Cable', price: 19.99, cost_price: 5.00, init_qty: 100, bar_code: '1234567890127' },
+    { code: 'PROD006', name: 'Webcam HD', price: 79.99, cost_price: 40.00, init_qty: 30, bar_code: '1234567890128' },
+    { code: 'PROD007', name: 'Headphones Wireless', price: 149.99, cost_price: 80.00, init_qty: 40, bar_code: '1234567890129' },
+    { code: 'PROD008', name: 'External Hard Drive 1TB', price: 89.99, cost_price: 50.00, init_qty: 35, bar_code: '1234567890130' },
+    { code: 'PROD009', name: 'USB Flash Drive 64GB', price: 24.99, cost_price: 10.00, init_qty: 60, bar_code: '1234567890131' },
+    { code: 'PROD010', name: 'Laptop Stand', price: 49.99, cost_price: 20.00, init_qty: 45, bar_code: '1234567890132' },
+    { code: 'PROD011', name: 'Desk Lamp LED', price: 39.99, cost_price: 15.00, init_qty: 55, bar_code: '1234567890133' },
+    { code: 'PROD012', name: 'Monitor Stand', price: 34.99, cost_price: 12.00, init_qty: 50, bar_code: '1234567890134' },
+    { code: 'PROD013', name: 'Cable Management Kit', price: 19.99, cost_price: 8.00, init_qty: 70, bar_code: '1234567890135' },
+    { code: 'PROD014', name: 'Laptop Sleeve', price: 29.99, cost_price: 12.00, init_qty: 40, bar_code: '1234567890136' },
+    { code: 'PROD015', name: 'Wireless Charger', price: 44.99, cost_price: 20.00, init_qty: 30, bar_code: '1234567890137' },
+    { code: 'PROD016', name: 'Phone Stand', price: 14.99, cost_price: 5.00, init_qty: 80, bar_code: '1234567890138' },
+    { code: 'PROD017', name: 'HDMI Cable 2m', price: 12.99, cost_price: 4.00, init_qty: 90, bar_code: '1234567890139' },
+    { code: 'PROD018', name: 'Ethernet Cable', price: 9.99, cost_price: 3.00, init_qty: 100, bar_code: '1234567890140' },
+    { code: 'PROD019', name: 'Power Bank 20000mAh', price: 59.99, cost_price: 30.00, init_qty: 25, bar_code: '1234567890141' },
+    { code: 'PROD020', name: 'Bluetooth Speaker', price: 69.99, cost_price: 35.00, init_qty: 35, bar_code: '1234567890142' }
+  ]
+}
+
+function generateFakeProducts() {
+  const fakeProducts = getFakeProducts()
+  newProductsJson.value = JSON.stringify(fakeProducts, null, 2)
+  productOperationResult.value = {
+    success: true,
+    message: `Generated ${fakeProducts.length} sample products. Click "Clear & Add New Products" to import them.`
+  }
+}
+
+async function generateAndImportFakeProducts() {
+  if (!confirm('This will clear all existing products and import 20 fake products. Continue?')) return
+
+  const warehouseId = adminWarehouse.value?.id
+  if (!warehouseId) {
+    productOperationResult.value = {
+      success: false,
+      message: 'No warehouse found. Please ensure you are assigned to a warehouse.'
+    }
+    return
+  }
+
+  // Ensure current_warehouse is set for product queries to work
+  if (!self.value.current_warehouse || self.value.current_warehouse.id !== warehouseId) {
+    const warehouse = warehouses.value.find(w => w.id === warehouseId)
+    if (warehouse) {
+      self.value.current_warehouse = warehouse
+    }
+  }
+
+  isProcessing.value = true
+  productOperationResult.value = null
+
+  try {
+    const fakeProducts = getFakeProducts()
+
+    // Get all existing products for this warehouse
+    const existingProducts = await queryDocs('products', {
+      selector: {
+        warehouse_id: warehouseId,
+        deleted: { $ne: true }
+      } as any
+    })
+
+    // Delete existing products
+    if (existingProducts.length > 0) {
+      const productIds = existingProducts.map(p => p.id)
+      await deleteDocs('products', productIds, false)
+    }
+
+    // Prepare new products with warehouse_id
+    const productsToInsert: TablesInsert<'products'>[] = fakeProducts.map(product => ({
+      code: product.code,
+      name: product.name,
+      price: Number(product.price),
+      cost_price: product.cost_price ? Number(product.cost_price) : null,
+      init_qty: Number(product.init_qty),
+      bar_code: product.bar_code || null,
+      category_id: null,
+      warehouse_id: warehouseId,
+      updated_at: new Date().toISOString(),
+      _synced: false,
+      _deleted: false
+    }))
+
+    // Insert new products
+    await upsertProductsDB(productsToInsert)
+
+    // Update JSON textarea
+    newProductsJson.value = JSON.stringify(fakeProducts, null, 2)
+
+    productOperationResult.value = {
+      success: true,
+      message: `Successfully cleared ${existingProducts.length} old product(s) and imported ${productsToInsert.length} fake products! They should now be visible in the Products page.`
+    }
+  } catch (error) {
+    console.error('Error generating and importing fake products:', error)
+    productOperationResult.value = {
+      success: false,
+      message: `Failed to import products: ${error instanceof Error ? error.message : 'Unknown error'}`
+    }
+  } finally {
+    isProcessing.value = false
+  }
+}
+
+async function clearAllProducts() {
+  if (!confirm('Are you sure you want to delete ALL products? This action cannot be undone.')) return
+
+  const warehouseId = adminWarehouse.value?.id
+  if (!warehouseId) {
+    productOperationResult.value = {
+      success: false,
+      message: 'No warehouse found. Please ensure you are assigned to a warehouse.'
+    }
+    return
+  }
+
+  isProcessing.value = true
+  productOperationResult.value = null
+
+  try {
+    // Get all products for this warehouse
+    const products = await queryDocs('products', {
+      selector: {
+        warehouse_id: warehouseId,
+        deleted: { $ne: true }
+      } as any
+    })
+
+    if (products.length === 0) {
+      productOperationResult.value = {
+        success: true,
+        message: 'No products found to delete.'
+      }
+      isProcessing.value = false
+      return
+    }
+
+    // Soft delete all products
+    const productIds = products.map(p => p.id)
+    await deleteDocs('products', productIds, false)
+
+    productOperationResult.value = {
+      success: true,
+      message: `Successfully deleted ${products.length} product(s).`
+    }
+  } catch (error) {
+    console.error('Error clearing products:', error)
+    productOperationResult.value = {
+      success: false,
+      message: `Failed to clear products: ${error instanceof Error ? error.message : 'Unknown error'}`
+    }
+  } finally {
+    isProcessing.value = false
+  }
+}
+
+async function clearAndAddProducts() {
+  if (!confirm('Are you sure you want to delete ALL existing products and add new ones? This action cannot be undone.')) return
+
+  const warehouseId = adminWarehouse.value?.id
+  if (!warehouseId) {
+    productOperationResult.value = {
+      success: false,
+      message: 'No warehouse found. Please ensure you are assigned to a warehouse.'
+    }
+    return
+  }
+
+  isProcessing.value = true
+  productOperationResult.value = null
+
+  try {
+    // Parse JSON
+    let newProducts: any[]
+    try {
+      newProducts = JSON.parse(newProductsJson.value.trim())
+      if (!Array.isArray(newProducts)) {
+        throw new Error('Products must be an array')
+      }
+    } catch (parseError) {
+      productOperationResult.value = {
+        success: false,
+        message: `Invalid JSON format: ${parseError instanceof Error ? parseError.message : 'Unknown error'}`
+      }
+      isProcessing.value = false
+      return
+    }
+
+    // Validate products
+    for (const product of newProducts) {
+      if (!product.code || !product.name || product.price === undefined || product.init_qty === undefined) {
+        throw new Error(`Product missing required fields: code, name, price, and init_qty are required`)
+      }
+    }
+
+    // Get all existing products for this warehouse
+    const existingProducts = await queryDocs('products', {
+      selector: {
+        warehouse_id: warehouseId,
+        deleted: { $ne: true }
+      } as any
+    })
+
+    // Delete existing products
+    if (existingProducts.length > 0) {
+      const productIds = existingProducts.map(p => p.id)
+      await deleteDocs('products', productIds, false)
+    }
+
+    // Prepare new products with warehouse_id
+    const productsToInsert: TablesInsert<'products'>[] = newProducts.map(product => ({
+      code: product.code,
+      name: product.name,
+      price: Number(product.price),
+      cost_price: product.cost_price ? Number(product.cost_price) : null,
+      init_qty: Number(product.init_qty),
+      bar_code: product.bar_code || null,
+      category_id: product.category_id || null,
+      warehouse_id: warehouseId,
+      updated_at: new Date().toISOString(),
+      _synced: false,
+      _deleted: false
+    }))
+
+    // Insert new products
+    await upsertProductsDB(productsToInsert)
+
+    // Ensure current_warehouse is set for product queries to work
+    if (!self.value.current_warehouse || self.value.current_warehouse.id !== warehouseId) {
+      const warehouse = warehouses.value.find(w => w.id === warehouseId)
+      if (warehouse) {
+        self.value.current_warehouse = warehouse
+      }
+    }
+
+    productOperationResult.value = {
+      success: true,
+      message: `Successfully cleared ${existingProducts.length} old product(s) and added ${productsToInsert.length} new product(s). They should now be visible in the Products page.`
+    }
+
+    // Clear the JSON input
+    newProductsJson.value = ''
+  } catch (error) {
+    console.error('Error clearing and adding products:', error)
+    productOperationResult.value = {
+      success: false,
+      message: `Failed to process products: ${error instanceof Error ? error.message : 'Unknown error'}`
+    }
+  } finally {
+    isProcessing.value = false
+  }
+}
+
 </script>
 
 <style scoped>
-.warehouse-card,
 .store-card {
   transition: all 0.3s ease;
   border: 2px solid transparent;
 }
 
-.warehouse-card:hover,
 .store-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.warehouse-card.border-primary {
-  border-color: #0d6efd !important;
 }
 
 .modal.show {

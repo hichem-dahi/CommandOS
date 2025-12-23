@@ -4,6 +4,7 @@
       density="compact"
       style="flex: 3; min-width: 0"
       :label="$t('product')"
+      placeholder="Scan barcode or search by name/code..."
       variant="outlined"
       inset
       :error="!$v.product_id.$pending && $v.product_id.$error"
@@ -14,9 +15,27 @@
       hide-no-data
       hide-details
       :custom-filter="customFilter"
+      autofocus
+      clearable
     >
       <template v-slot:selection>
         <span>{{ selectedProduct?.name }}</span>
+      </template>
+      <template v-slot:item="{ props: itemProps, item }">
+        <v-list-item
+          v-bind="itemProps"
+          :title="item.raw.name"
+          :subtitle="`${item.raw.code}${item.raw.bar_code ? ' • ' + item.raw.bar_code : ''}`"
+        >
+          <template v-slot:append>
+            <div class="d-flex flex-column align-end">
+              <span class="text-success font-weight-bold">{{ formatPrice(item.raw.price) }} DA</span>
+              <span v-if="item.raw.qty !== undefined" class="text-caption text-medium-emphasis">
+                Stock: {{ item.raw.qty }}
+              </span>
+            </div>
+          </template>
+        </v-list-item>
       </template>
     </v-autocomplete>
     <v-number-input
@@ -120,11 +139,22 @@ const itemProps = (item: ProductData) => {
 }
 
 function customFilter(itemTitle: any, queryText: string, item: any) {
-  const textOne = item.raw.name.toLowerCase()
-  const textTwo = item.raw.code.toLowerCase()
-  const searchText = queryText.toLowerCase()
+  if (!queryText) return true
+  
+  const searchText = queryText.toLowerCase().trim()
+  const product = item.raw as ProductData
+  
+  // Search in name, code, and barcode
+  const nameMatch = product.name?.toLowerCase().includes(searchText) || false
+  const codeMatch = product.code?.toLowerCase().includes(searchText) || false
+  const barcodeMatch = product.bar_code?.toLowerCase().includes(searchText) || false
+  
+  return nameMatch || codeMatch || barcodeMatch
+}
 
-  return textOne.indexOf(searchText) > -1 || textTwo.indexOf(searchText) > -1
+function formatPrice(price: number | null | undefined): string {
+  if (!price) return '0.00'
+  return Number(price).toFixed(2)
 }
 
 watchEffect(() => {

@@ -57,7 +57,10 @@
                 </span>
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                <QuantityCounter />
+                <QuantityCounter
+                  :model-value="product.quantity"
+                  @update:model-value="(val) => updateQuantity(product.id, val)"
+                />
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
                 $ {{ product.discount }}
@@ -72,18 +75,17 @@
                 <div
                   class="button-group style-two ms-auto d-flex flex-wrap align-items-center"
                 >
-                  <a
-                    class="delete-btn"
-                    data-bs-toggle="offcanvas"
-                    href="#deletePopup"
-                    role="button"
-                    aria-controls="deletePopup"
+                  <button
+                    type="button"
+                    class="delete-btn border-0 bg-transparent"
+                    @click="removeProduct(product.id)"
+                    style="cursor: pointer;"
                   >
                     <img
                       src="../../../assets/img/icons/close.svg"
-                      alt="Image"
+                      alt="Delete"
                     />
-                  </a>
+                  </button>
                 </div>
               </td>
             </tr>
@@ -103,51 +105,20 @@ export default defineComponent({
   components: {
     QuantityCounter,
   },
-  data() {
-    return {
-      products: [
-        {
-          id: 1,
-          product: "Smartphone",
-          code: "87305928",
-          stock: "200",
-          cost: "200.00",
-          discount: "00.00",
-          tax: "00.00",
-          subTotal: "200.00",
-        },
-        {
-          id: 2,
-          product: "Smart Watch",
-          code: "56305954",
-          stock: "151",
-          cost: "100.00",
-          discount: "00.00",
-          tax: "00.00",
-          subTotal: "100.00",
-        },
-        {
-          id: 3,
-          product: "Laptop",
-          code: "32305954",
-          stock: "100",
-          cost: "600.00",
-          discount: "00.00",
-          tax: "00.00",
-          subTotal: "600.00",
-        },
-        {
-          id: 4,
-          product: "Headphone",
-          code: "56305945",
-          stock: "250",
-          cost: "900.00",
-          discount: "00.00",
-          tax: "00.00",
-          subTotal: "900.00",
-        },
-      ],
-    };
+  props: {
+    products: {
+      type: Array,
+      default: () => [],
+    },
+  },
+  emits: ["remove-product", "update-quantity"],
+  methods: {
+    removeProduct(productId: number | string) {
+      this.$emit("remove-product", productId);
+    },
+    updateQuantity(productId: number | string, quantity: number) {
+      this.$emit("update-quantity", productId, quantity);
+    },
   },
 });
 </script>

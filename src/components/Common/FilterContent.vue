@@ -2,17 +2,14 @@
   <div class="row gx-0 mb-30">
     <div class="col-md-6">
       <div class="filter-left d-flex align-items-center flex-wrap">
-        <button
-          type="button"
-          class="btn style-two"
-          data-bs-toggle="modal"
-          data-bs-target="#filterModal"
-        >
-          Filter <img src="../../assets/img/icons/filter.svg" alt="Image" />
-        </button>
-
-        <form action="#" class="search-area position-relative w-sm-100">
-          <UInput type="text" placeholder="Search On This Table" class="h-55" />
+        <form class="search-area position-relative w-sm-100" @submit.prevent>
+          <UInput
+            type="text"
+            placeholder="Search On This Table"
+            class="h-55"
+            :model-value="search"
+            @update:modelValue="onSearchChange"
+          />
 
           <button type="submit" class="position-absolute top-0 end-0 h-100 px-2">
             <img src="../../assets/img/icons/search.svg" alt="Image" />
@@ -50,13 +47,10 @@
       </div>
     </div>
   </div>
-
-  <FilterModal />
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import FilterModal from './FilterModal.vue'
 import UInput from '@/components/UI/UInput.vue'
 import { exportToExcel, exportToPDF } from '@/utils/exportUtils'
 
@@ -78,10 +72,20 @@ const props = defineProps({
   exportFilename: {
     type: String,
     default: 'export'
+  },
+  search: {
+    type: String,
+    default: ''
   }
 })
 
+const emit = defineEmits(['update:search'])
+
 const isExporting = ref(false)
+
+function onSearchChange(val: string) {
+  emit('update:search', val)
+}
 
 async function handleExcelExport() {
   if (!props.exportData || !props.exportColumns) return

@@ -27,7 +27,12 @@
                 :key="column.key"
                 class="shadow-none lh-1 fs-14 fw-normal text-paragraph"
               >
-                {{ product[column.key] }}
+                <template v-if="column.key === 'price' || column.key === 'cost_price'">
+                  {{ formatCurrency(product[column.key]) }}
+                </template>
+                <template v-else>
+                  {{ product[column.key] ?? '-' }}
+                </template>
               </td>
 
               <!-- Actions -->
@@ -108,7 +113,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useProductsQuery, type ProductData } from '@/composables/db/products/useGetProductsDb'
+import type { ProductData } from '@/composables/db/products/useGetProductsDb'
 import { useProductService } from '@/composables/services/useProductService'
 
 type ColumnKey = keyof ProductData | 'actions'
@@ -132,7 +137,7 @@ const columns: Column[] = [
   { key: 'code', label: 'CODE', sortable: true },
   { key: 'category', label: 'CATEGORY', sortable: true },
   { key: 'price', label: 'PRICE', sortable: true },
-  { key: 'cost_price', label: 'UNIT PRICE', sortable: true },
+  { key: 'cost_price', label: 'COST PRICE', sortable: true },
   { key: 'qty', label: 'QUANTITY', sortable: true },
   { key: 'actions', label: 'ACTION', align: 'start' }
 ]
@@ -142,10 +147,18 @@ const dataColumns = computed(() =>
   columns.filter((c): c is Column & { key: keyof ProductData } => c.key !== 'actions')
 )
 
-const { q: productsQuery } = useProductsQuery()
+const props = defineProps<{
+  products: ProductData[]
+}>()
+
 const productService = useProductService()
 
-const products = computed(() => (productsQuery.rows.value || []) as unknown as ProductData[])
+const products = computed(() => props.products || [])
+
+function formatCurrency(value: number | null | undefined): string {
+  if (value === null || value === undefined) return '-'
+  return Number(value).toFixed(2)
+}
 
 async function deleteProduct(id: string) {
   await productService.deleteProduct(id)

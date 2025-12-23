@@ -6,6 +6,7 @@
   >
     <BreadcrumbMenu pageTitle="Products List" />
     <FilterContent
+      v-model:search="search"
       btnText="Product"
       btnLink="/create-product"
       :export-data="exportData"
@@ -13,7 +14,7 @@
       export-title="Products List"
       export-filename="products"
     />
-    <ProductsList ref="productsListRef" />
+    <ProductsList :products="filteredProducts" ref="productsListRef" />
 
     <div class="flex-grow-1"></div>
     <MainFooter />
@@ -33,15 +34,27 @@ import MainFooter from '../../components/Layouts/MainFooter.vue'
 
 const { q: productsQuery } = useProductsQuery()
 const productsListRef = ref()
+const search = ref('')
 
 const products = computed(() => (productsQuery.rows.value || []) as unknown as ProductData[])
+
+const filteredProducts = computed(() => {
+  const term = search.value.trim().toLowerCase()
+  if (!term) return products.value
+
+  return products.value.filter((p) => {
+    const name = (p.name || '').toLowerCase()
+    const code = (p.code || '').toLowerCase()
+    return name.includes(term) || code.includes(term)
+  })
+})
 
 const exportColumns = [
   { key: 'name', label: 'Name' },
   { key: 'code', label: 'Code' },
   { key: 'category', label: 'Category' },
   { key: 'price', label: 'Price' },
-  { key: 'cost_price', label: 'Unit Price' },
+  { key: 'cost_price', label: 'Cost Price' },
   { key: 'qty', label: 'Quantity' }
 ]
 

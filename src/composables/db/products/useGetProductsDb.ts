@@ -21,7 +21,7 @@ export function useProductsQuery() {
     // Get products filtered by warehouse
     const selector: any = {
       warehouse_id: warehouse_id,
-      deleted: { $ne: true }
+      _deleted: { $ne: true }
     }
     if (product_id.value) {
       selector.id = product_id.value
@@ -37,7 +37,7 @@ export function useProductsQuery() {
       const quantities = await queryDocs('products_qty', {
         selector: {
           store_id: store_id,
-          deleted: { $ne: true }
+          _deleted: { $ne: true }
         } as any
       })
       quantities.forEach((pq: any) => {
@@ -54,7 +54,7 @@ export function useProductsQuery() {
     const categories = await queryDocs('products_categories', {
       selector: {
         warehouse_id: warehouse_id,
-        deleted: { $ne: true }
+        _deleted: { $ne: true }
       } as any
     })
     categories.forEach((cat) => {
@@ -64,7 +64,8 @@ export function useProductsQuery() {
     // Combine data
     return products.map((product) => ({
       ...product,
-      qty: productQtyMap.get(product.id) ?? 0,
+      // Use store quantity if available, otherwise fallback to init_qty from products table
+      qty: productQtyMap.get(product.id) ?? (product.init_qty ?? 0),
       category: product.category_id ? categoryMap.get(product.category_id) ?? null : null
     })) as ProductData[]
   }
