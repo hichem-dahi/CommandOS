@@ -1,4 +1,5 @@
 import { localDB, getDocId, parseDocId, rowToDoc, docToRow } from './pouchdb'
+import PouchDB from 'pouchdb'
 
 export type TablesName =
   | 'deliveries'
