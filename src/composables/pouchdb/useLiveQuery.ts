@@ -1,7 +1,6 @@
 import { ref, watch, onUnmounted, type Ref } from 'vue'
 import { localDB } from '@/pouchdb/pouchdb'
 import { queryDocs, getDocsByOrgId } from '@/pouchdb/queries'
-import type { Tables } from '@/types/database.types'
 
 type TablesName =
   | 'deliveries'
@@ -33,19 +32,19 @@ export function useLiveQuery<T extends TablesName>(
     selector?: PouchDB.Find.Selector
     sort?: Array<string | { [key: string]: 'asc' | 'desc' }>
   }
-): LiveQueryResult<Tables<T>> {
-  const rows = ref<Tables<T>[]>([])
+): LiveQueryResult<Record<string, any>> {
+  const rows = ref<Record<string, any>[]>([])
   const isReady = ref(false)
   const error = ref<Error | null>(null)
 
-  let changes: PouchDB.Core.Changes<Tables<T>> | null = null
+  let changes: PouchDB.Core.Changes<Record<string, any>> | null = null
 
   const loadData = async () => {
     try {
       isReady.value = false
       error.value = null
 
-      let data: Tables<T>[]
+      let data: Record<string, any>[]
       if (options?.orgId) {
         data = await getDocsByOrgId(tableName, options.orgId)
       } else if (options?.selector) {
@@ -73,7 +72,7 @@ export function useLiveQuery<T extends TablesName>(
 
   // Set up live changes listener
   changes = localDB
-    .changes<Tables<T>>({
+    .changes<Record<string, any>>({
       since: 'now',
       live: true,
       include_docs: false

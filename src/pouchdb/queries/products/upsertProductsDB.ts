@@ -1,7 +1,6 @@
 import { upsertDocs } from '../../queries'
-import type { Tables, TablesInsert } from '@/types/database.types'
 
-export async function upsertProductsDB(products: TablesInsert<'products'>[]) {
+export async function upsertProductsDB(products: Record<string, any>[]) {
   if (!products?.length) {
     return { rows: [] }
   }

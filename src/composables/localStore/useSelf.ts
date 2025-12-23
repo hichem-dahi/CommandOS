@@ -1,6 +1,5 @@
 import { useLocalStorage } from '@vueuse/core'
 import type { User } from '@/pouchdb/auth/users'
-import type { Tables } from '@/types/database.types'
 
 interface ProfileUser {
   id?: string
@@ -12,8 +11,8 @@ interface Profile {
   user?: ProfileUser
   current_user?: User
   subscription?: Subscription
-  current_warehouse?: Tables<'warehouses'>
-  current_store?: Tables<'stores'>
+  current_warehouse?: Record<string, any>
+  current_store?: Record<string, any>
 }
 
 export enum Subscription {

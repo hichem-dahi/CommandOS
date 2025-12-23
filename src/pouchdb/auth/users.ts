@@ -5,7 +5,6 @@
 
 import { localDB, getDocId, docToRow } from '../pouchdb'
 import { upsertDocs, queryDocs, getDoc } from '../queries'
-import type { TablesInsert } from '@/types/database.types'
 
 export type UserRole = 'admin' | 'employee'
 

@@ -1,7 +1,6 @@
 import { upsertDocs } from '../../queries'
-import type { Tables, TablesInsert } from '@/types/database.types'
 
-export async function upsertPaymentsDB(payments: TablesInsert<'payments'>[]) {
+export async function upsertPaymentsDB(payments: Record<string, any>[]) {
   if (!payments?.length) {
     return { rows: [] }
   }

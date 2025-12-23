@@ -4,9 +4,7 @@ import { queryDocs } from '@/pouchdb/queries'
 
 import self from '@/composables/localStore/useSelf'
 
-import type { Tables } from '@/types/database.types'
-
-export interface ProductData extends Tables<'products'> {
+export interface ProductData extends Record<string, any> {
   qty: number
   category: string | null
 }

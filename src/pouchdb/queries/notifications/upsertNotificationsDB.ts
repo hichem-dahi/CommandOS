@@ -1,7 +1,6 @@
 import { upsertDocs } from '../../queries'
-import type { Tables, TablesInsert } from '@/types/database.types'
 
-export async function upsertNotificationsDB(notifications: TablesInsert<'notifications'>[]) {
+export async function upsertNotificationsDB(notifications: Record<string, any>[]) {
   if (!notifications?.length) {
     return { rows: [] }
   }

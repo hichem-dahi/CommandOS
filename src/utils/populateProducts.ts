@@ -9,7 +9,6 @@
 import { upsertProductsDB } from '@/pouchdb/queries/products/upsertProductsDB'
 import { upsertDocs, queryDocs } from '@/pouchdb/queries'
 import self from '@/composables/localStore/useSelf'
-import type { TablesInsert } from '@/types/database.types'
 
 // Electronics products
 const electronicsProducts = [
@@ -138,7 +137,7 @@ export async function populateProducts() {
   }
 
   // Generate products
-  const allProducts: TablesInsert<'products'>[] = []
+  const allProducts: Record<string, any>[] = []
 
   // Electronics products
   console.log('📱 Creating electronics products...')

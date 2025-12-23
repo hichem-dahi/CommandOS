@@ -92,6 +92,7 @@ import useVuelidate from '@vuelidate/core'
 import { required, minValue, numeric } from '@vuelidate/validators'
 
 import { useGetProductsCategoriesDb } from '@/composables/db/products/useGetProductsCategoriesDb'
+import self from '@/composables/localStore/useSelf'
 
 import UInput from '@/components/UI/UInput.vue'
 
@@ -108,7 +109,7 @@ const model = defineModel<TablesInsert<'products'>>('product', {
   default: () => ({
     code: '',
     name: '',
-    org_id: '',
+    warehouse_id: self.value.current_warehouse?.id || '',
     category_id: null as string | null,
     init_qty: 0,
     price: 0,
@@ -121,7 +122,7 @@ const proxyForm = reactive({
   code: '',
   name: '',
   category_id: '',
-  org_id: '',
+  warehouse_id: self.value.current_warehouse?.id || '',
   init_qty: 0,
   price: 0,
   cost_price: null as number | null,
@@ -131,7 +132,7 @@ const proxyForm = reactive({
 const categoryForm = defineModel<TablesInsert<'products_categories'>>('category', {
   default: () => ({
     name: '',
-    org_id: ''
+    warehouse_id: self.value.current_warehouse?.id || ''
   })
 })
 
@@ -167,13 +168,17 @@ function handleExistingCategory(item: any) {
   } else {
     categoryForm.value = {
       name: item,
-      org_id: '' // Set appropriate org_id here
+      warehouse_id: self.value.current_warehouse?.id || ''
     }
   }
 }
 
 function submitForm() {
-  model.value = { ...proxyForm }
+  model.value = {
+    ...proxyForm,
+    warehouse_id: proxyForm.warehouse_id || self.value.current_warehouse?.id || '',
+    category_id: proxyForm.category_id || null
+  }
   emits('submit')
 }
 

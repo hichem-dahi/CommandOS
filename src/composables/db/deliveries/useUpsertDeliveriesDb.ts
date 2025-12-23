@@ -2,10 +2,8 @@ import { computed, ref } from 'vue'
 import { useAsyncState } from '@vueuse/core'
 import { upsertDeliveriesDB } from '@/pouchdb/queries/deliveries/upsertDeliveriesDB'
 
-import type { TablesInsert } from '@/types/database.types'
-
 export function useUpsertDeliveriesDb() {
-  const form = ref<TablesInsert<'deliveries'>[]>()
+  const form = ref<Record<string, any>[]>()
 
   const q = useAsyncState(upsertDeliveriesDB, undefined, { immediate: false })
 

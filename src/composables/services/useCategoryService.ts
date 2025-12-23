@@ -1,5 +1,4 @@
 import { computed } from 'vue'
-import type { Tables, TablesInsert } from '@/types/database.types'
 import { useUpsertDataDb } from '@/composables/db/useUpsertDataDb'
 import { useGetProductsCategoriesDb } from '@/composables/db/products/useGetProductsCategoriesDb'
 import self from '@/composables/localStore/useSelf'
@@ -9,21 +8,21 @@ import self from '@/composables/localStore/useSelf'
  * Handles category creation, updates, deletion, and retrieval
  */
 export function useCategoryService() {
-  const upsertCategoriesDb = useUpsertDataDb<Tables<'products_categories'>>('products_categories')
+  const upsertCategoriesDb = useUpsertDataDb<Record<string, any>>('products_categories')
   const { q: categoriesQuery } = useGetProductsCategoriesDb()
 
   /**
    * Get all categories for the current organization
    */
   const categories = computed(
-    () => (categoriesQuery.rows.value || []) as unknown as TablesInsert<'products_categories'>[]
+    () => (categoriesQuery.rows.value || []) as unknown as Record<string, any>[]
   )
 
   /**
    * Create a new category
    */
-  async function createCategory(categoryData: Omit<TablesInsert<'products_categories'>, 'org_id'>) {
-    const categoryPayload: TablesInsert<'products_categories'> = {
+  async function createCategory(categoryData: Omit<Record<string, any>, 'org_id'>) {
+    const categoryPayload: Record<string, any> = {
       ...categoryData,
       org_id: self.value.current_org?.id || '',
       _synced: false
@@ -41,12 +40,12 @@ export function useCategoryService() {
   /**
    * Update an existing category
    */
-  async function updateCategory(categoryData: TablesInsert<'products_categories'>) {
+  async function updateCategory(categoryData: Record<string, any>) {
     if (!categoryData.id) {
       throw new Error('Category ID is required for update')
     }
 
-    const categoryPayload: TablesInsert<'products_categories'> = {
+    const categoryPayload: Record<string, any> = {
       ...categoryData,
       org_id: categoryData.org_id || self.value.current_org?.id || '',
       _synced: false
@@ -64,8 +63,8 @@ export function useCategoryService() {
   /**
    * Create or update a category (upsert)
    */
-  async function upsertCategory(categoryData: TablesInsert<'products_categories'>) {
-    const categoryPayload: TablesInsert<'products_categories'> = {
+  async function upsertCategory(categoryData: Record<string, any>) {
+    const categoryPayload: Record<string, any> = {
       ...categoryData,
       org_id: categoryData.org_id || self.value.current_org?.id || '',
       _synced: false

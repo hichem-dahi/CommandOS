@@ -1,13 +1,12 @@
 import { upsertDocs } from '../../queries'
-import type { Tables, TablesInsert } from '@/types/database.types'
 
-export async function upsertOrganizationDB(organization: TablesInsert<'organizations'>) {
+export async function upsertOrganizationDB(organization: Record<string, any>) {
   try {
     const now = new Date().toISOString()
     
     // Ensure we have required fields and convert undefined to null for optional fields
     // For top-level organizations, org_id should be null
-    const orgWithDefaults: TablesInsert<'organizations'> = {
+    const orgWithDefaults: Record<string, any> = {
       ...organization,
       id: organization.id || crypto.randomUUID(),
       name: organization.name || '', // Required field

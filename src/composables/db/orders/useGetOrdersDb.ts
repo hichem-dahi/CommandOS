@@ -4,19 +4,18 @@ import { queryDocs, getDoc, getAllDocs } from '@/pouchdb/queries'
 
 import self from '@/composables/localStore/useSelf'
 
-import type { Tables } from '@/types/database.types'
 import type { ProductData } from '../products/useGetProductsDb'
 import type { DocumentType, OrderStatus } from '@/models/models'
 
-export interface OrderData extends Tables<'orders'> {
-  individual?: Tables<'individuals'>
-  client?: Tables<'organizations'>
-  payments?: Tables<'payments'>[]
+export interface OrderData extends Record<string, any> {
+  individual?: Record<string, any>
+  client?: Record<string, any>
+  payments?: Record<string, any>[]
   order_lines?: OrderlineData[]
-  delivery?: Tables<'deliveries'>
+  delivery?: Record<string, any>
 }
 
-export interface OrderlineData extends Tables<'order_lines'> {
+export interface OrderlineData extends Record<string, any> {
   product: ProductData
 }
 
@@ -89,19 +88,19 @@ export function useOrdersQuery() {
       // Individuals
       individualIds.length > 0
         ? Promise.all(individualIds.map((id) => getDoc('individuals', id!))).then((results) =>
-            results.filter((r): r is Tables<'individuals'> => r !== null)
+            results.filter((r): r is Record<string, any> => r !== null)
           )
         : Promise.resolve([]),
       // Clients (organizations)
       clientIds.length > 0
         ? Promise.all(clientIds.map((id) => getDoc('organizations', id!))).then((results) =>
-            results.filter((r): r is Tables<'organizations'> => r !== null)
+            results.filter((r): r is Record<string, any> => r !== null)
           )
         : Promise.resolve([]),
       // Deliveries
       deliveryIds.length > 0
         ? Promise.all(deliveryIds.map((id) => getDoc('deliveries', id!))).then((results) =>
-            results.filter((r): r is Tables<'deliveries'> => r !== null)
+            results.filter((r): r is Record<string, any> => r !== null)
           )
         : Promise.resolve([]),
       // Order lines
@@ -128,8 +127,8 @@ export function useOrdersQuery() {
     const individualsMap = new Map(individuals.map((i) => [i.id, i]))
     const clientsMap = new Map(clients.map((c) => [c.id, c]))
     const deliveriesMap = new Map(deliveries.map((d) => [d.id, d]))
-    const orderLinesMap = new Map<string, Tables<'order_lines'>[]>()
-    const paymentsMap = new Map<string, Tables<'payments'>[]>()
+    const orderLinesMap = new Map<string, Record<string, any>[]>()
+    const paymentsMap = new Map<string, Record<string, any>[]>()
 
     orderLines.forEach((ol) => {
       if (!orderLinesMap.has(ol.order_id)) {
@@ -149,7 +148,7 @@ export function useOrdersQuery() {
     const productIds = [...new Set(orderLines.map((ol) => ol.product_id))]
     const products = await Promise.all(
       productIds.map((id) => getDoc('products', id))
-    ).then((results) => results.filter((r): r is Tables<'products'> => r !== null))
+    ).then((results) => results.filter((r): r is Record<string, any> => r !== null))
 
     // Get product quantities
     const quantities = await queryDocs('products_qty', {

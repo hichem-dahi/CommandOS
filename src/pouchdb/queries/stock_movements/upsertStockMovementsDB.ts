@@ -1,8 +1,7 @@
 import { upsertDocs } from '../../queries'
-import type { Tables, TablesInsert } from '@/types/database.types'
 
 export async function upsertStockMovementsDB(
-  stockMovements: (TablesInsert<'stock_movements'> & {
+  stockMovements: (Record<string, any> & {
     _synced?: boolean
   })[]
 ) {

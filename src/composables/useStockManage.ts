@@ -1,15 +1,13 @@
 import self from './localStore/useSelf'
 
-import type { Tables, TablesInsert } from '@/types/database.types'
-
 // Define the minimal OrderData type
 type OrderData = {
   id: string
-  order_lines: Tables<'order_lines'>[]
+  order_lines: Record<string, any>[]
 }
 
 export function processStockMovementsForOrder(order: OrderData, operation: 'deduct' | 'restore') {
-  const stockMovements: TablesInsert<'stock_movements'>[] = []
+  const stockMovements: Record<string, any>[] = []
 
   order.order_lines.forEach((orderLine) => {
     const qteChange = operation === 'deduct' ? -orderLine.qte : orderLine.qte
@@ -23,7 +21,7 @@ export function processStockMovementsForOrder(order: OrderData, operation: 'dedu
 export function updateProductStock(
   product_id: string,
   adjustment: number
-): TablesInsert<'stock_movements'> {
+): Record<string, any> {
   return createStockMovement(product_id, adjustment)
 }
 
@@ -32,7 +30,7 @@ export function createStockMovement(
   product_id: string,
   qte_change: number,
   order_id?: string
-): TablesInsert<'stock_movements'> {
+): Record<string, any> {
   const store_id = self.value.current_store?.id
 
   return {

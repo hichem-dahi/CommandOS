@@ -3,10 +3,8 @@ import { useAsyncState } from '@vueuse/core'
 
 import { upsertNotificationsDB } from '@/pouchdb/queries/notifications/upsertNotificationsDB'
 
-import type { Tables, TablesInsert } from '@/types/database.types'
-
 export function useUpsertNotificationsDb() {
-  const form = ref<TablesInsert<'notifications'>[]>()
+  const form = ref<Record<string, any>[]>()
 
   const q = useAsyncState(upsertNotificationsDB, undefined, { immediate: false })
 
@@ -17,7 +15,7 @@ export function useUpsertNotificationsDb() {
     }
   }
 
-  const data = computed(() => q.state.value?.rows as Tables<'notifications'>[])
+  const data = computed(() => q.state.value?.rows as Record<string, any>[])
   const error = computed(() => q.error.value)
   const isSuccess = computed(() => q.isReady.value && !error.value)
 

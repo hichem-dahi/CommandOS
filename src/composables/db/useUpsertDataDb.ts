@@ -3,10 +3,9 @@ import { useAsyncState } from '@vueuse/core'
 
 import { upsertDocs, type TablesName } from '@/pouchdb/queries'
 import { syncOnce } from '@/pouchdb/sync'
-import type { TablesInsert } from '@/types/database.types'
 
 export function useUpsertDataDb<T>(tableName: TablesName) {
-  const upsertFn = async (form: TablesInsert<TablesName>[]) => {
+  const upsertFn = async (form: Record<string, any>[]) => {
     // No org_id requirement since organizations are removed
     // Ensure synced and deleted fields are set correctly
     const formWithDefaults = form.map((entry: any) => ({
@@ -28,7 +27,7 @@ export function useUpsertDataDb<T>(tableName: TablesName) {
 
   const q = useAsyncState(upsertFn, undefined, { immediate: false })
 
-  const execute = async (form?: TablesInsert<TablesName>[]) => {
+  const execute = async (form?: Record<string, any>[]) => {
     if (form && tableName) return q.execute(0, form)
   }
 

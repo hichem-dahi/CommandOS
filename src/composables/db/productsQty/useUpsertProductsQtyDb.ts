@@ -3,10 +3,8 @@ import { useAsyncState } from '@vueuse/core'
 
 import { upsertProductQtyDB } from '@/pouchdb/queries/productsQty/upsertProductsQtyDB'
 
-import type { TablesInsert } from '@/types/database.types'
-
 export function useUpsertProductsQtyDb() {
-  const form = ref<TablesInsert<'products_qty'>[]>()
+  const form = ref<Record<string, any>[]>()
 
   const q = useAsyncState(upsertProductQtyDB, undefined, { immediate: false })
 

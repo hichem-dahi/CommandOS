@@ -2,10 +2,8 @@ import { computed, ref } from 'vue'
 import { useAsyncState } from '@vueuse/core'
 import { upsertOrderlinesDB } from '@/pouchdb/queries/orderlines/upsertOrderlinesDB'
 
-import type { Tables, TablesInsert } from '@/types/database.types'
-
 export function useUpsertOrderlinesDb() {
-  const form = ref<TablesInsert<'order_lines'>[]>()
+  const form = ref<Record<string, any>[]>()
 
   const q = useAsyncState(upsertOrderlinesDB, undefined, { immediate: false })
 
@@ -16,7 +14,7 @@ export function useUpsertOrderlinesDb() {
     }
   }
 
-  const data = computed(() => q.state.value?.rows as Tables<'order_lines'>[])
+  const data = computed(() => q.state.value?.rows as Record<string, any>[])
   const error = computed(() => q.error.value)
   const isSuccess = computed(() => q.isReady.value && !error.value)
 

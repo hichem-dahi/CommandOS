@@ -1,7 +1,6 @@
 import { useLiveQuery } from '@/composables/pouchdb/useLiveQuery'
 
 import self from '@/composables/localStore/useSelf'
-import type { Tables } from '@/types/database.types'
 
 export function useGetProductsCategoriesDb() {
   return {

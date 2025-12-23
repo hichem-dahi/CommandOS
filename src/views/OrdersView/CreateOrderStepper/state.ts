@@ -3,7 +3,6 @@ import { computed, reactive, ref } from 'vue'
 import self from '@/composables/localStore/useSelf'
 
 import { ConsumerType, DocumentType, OrderStatus } from '@/models/models'
-import type { Tables, TablesInsert } from '@/types/database.types'
 
 export type RequiredFields<T> = {
   [K in keyof T as K extends '_deleted' | '_synced' | 'updated_at' | 'id' ? K : never]?: T[K] // Keep these optional
@@ -78,13 +77,13 @@ const defaultDeliveryForm = () => ({
   store_id: self.value.current_store?.id || ''
 })
 
-const form = reactive<RequiredFields<TablesInsert<'orders'>>>(defaultOrderForm())
+const form = reactive<RequiredFields<Record<string, any>>>(defaultOrderForm())
 
-const individualForm = ref<RequiredFields<TablesInsert<'individuals'>>>(defaultIndividualForm())
-const clientForm = ref<Tables<'organizations'>>(defaultClientForm())
-const orderlinesForm = ref<RequiredFields<TablesInsert<'order_lines'>>[]>([defaultOrderlineForm()])
-const deliveryForm = ref<RequiredFields<TablesInsert<'deliveries'>>>(defaultDeliveryForm())
-const paymentForm = reactive<RequiredFields<TablesInsert<'payments'>>>(defaultPaymentForm())
+const individualForm = ref<RequiredFields<Record<string, any>>>(defaultIndividualForm())
+const clientForm = ref<Record<string, any>>(defaultClientForm())
+const orderlinesForm = ref<RequiredFields<Record<string, any>>[]>([defaultOrderlineForm()])
+const deliveryForm = ref<RequiredFields<Record<string, any>>>(defaultDeliveryForm())
+const paymentForm = reactive<RequiredFields<Record<string, any>>>(defaultPaymentForm())
 
 const consumerType = ref<ConsumerType>()
 const consumerPicked = computed(() => form.individual_id || form.client_id)

@@ -100,6 +100,18 @@
 import { defineComponent } from "vue";
 import QuantityCounter from "./QuantityCounter.vue";
 
+interface SelectedProduct {
+  id: string | number;
+  product: string;
+  code: string;
+  stock: string;
+  cost: string;
+  discount: string;
+  tax: string;
+  quantity: number;
+  subTotal: string;
+}
+
 export default defineComponent({
   name: "SelectedProducts",
   components: {
@@ -107,7 +119,7 @@ export default defineComponent({
   },
   props: {
     products: {
-      type: Array,
+      type: Array as () => SelectedProduct[],
       default: () => [],
     },
   },

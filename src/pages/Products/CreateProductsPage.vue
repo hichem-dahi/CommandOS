@@ -22,6 +22,7 @@ import MainSidebar from '@/components/Layouts/MainSidebar.vue'
 import MainFooter from '@/components/Layouts/MainFooter.vue'
 
 import { useProductService } from '@/composables/services/useProductService'
+import self from '@/composables/localStore/useSelf'
 
 import type { TablesInsert } from '@/types/database.types'
 
@@ -33,7 +34,7 @@ const productService = useProductService()
 const defaultProductForm = () => ({
   code: '',
   name: '',
-  org_id: '',
+  warehouse_id: self.value.current_warehouse?.id || '',
   category_id: null as string | null,
   init_qty: 0,
   price: 0,
@@ -45,7 +46,7 @@ const form = ref(defaultProductForm())
 
 const categoryForm = ref<TablesInsert<'products_categories'>>({
   name: '',
-  org_id: ''
+  warehouse_id: self.value.current_warehouse?.id || ''
 })
 
 async function submitForm() {

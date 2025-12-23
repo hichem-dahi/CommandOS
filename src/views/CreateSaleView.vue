@@ -220,17 +220,16 @@ import {
 } from './OrdersView/CreateOrderStepper/state'
 
 import { OrderStatus } from '@/models/models'
-import type { Tables, TablesInsert } from '@/types/database.types'
 
 const $v = useVuelidate()
 const savedSales = useLocalStorage('savedSales', [] as any[])
 
-const upsertOrdersDb = useUpsertDataDb<Tables<'orders'>>('orders')
-const upsertOrderlinesDb = useUpsertDataDb<Tables<'order_lines'>>('order_lines')
-const upsertPaymentsDb = useUpsertDataDb<Tables<'payments'>>('payments')
-const upsertStockMovementsDb = useUpsertDataDb<Tables<'stock_movements'>>('stock_movements')
+const upsertOrdersDb = useUpsertDataDb<Record<string, any>>('orders')
+const upsertOrderlinesDb = useUpsertDataDb<Record<string, any>>('order_lines')
+const upsertPaymentsDb = useUpsertDataDb<Record<string, any>>('payments')
+const upsertStockMovementsDb = useUpsertDataDb<Record<string, any>>('stock_movements')
 const updateProductsQtyDb = useUpdateProductsQtyDb()
-const upsertNotificationsDb = useUpsertDataDb<Tables<'notifications'>>('notifications')
+const upsertNotificationsDb = useUpsertDataDb<Record<string, any>>('notifications')
 
 const { q: productsQuery } = useProductsQuery()
 const { q: ordersQuery, isReady, params } = useOrdersQuery()
@@ -265,8 +264,8 @@ const toPay = computed(() => Math.max(0, form.total_price - Number(paymentForm.a
 
 function selectProduct(
   barcode: string,
-  orderlines: RequiredFields<TablesInsert<'order_lines'>>[]
-): RequiredFields<TablesInsert<'order_lines'>>[] {
+  orderlines: RequiredFields<Record<string, any>>[]
+): RequiredFields<Record<string, any>>[] {
   const orderlinesTmp = cloneDeep(orderlines)
 
   // Find the product using the barcode
@@ -356,7 +355,7 @@ function resetClient() {
   form.client_id = null
 }
 
-function insertPayment(payment: TablesInsert<'payments'>) {
+function insertPayment(payment: Record<string, any>) {
   upsertPaymentsDb.execute([
     {
       ...payment,

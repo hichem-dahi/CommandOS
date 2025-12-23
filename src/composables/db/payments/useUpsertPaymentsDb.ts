@@ -3,17 +3,15 @@ import { useAsyncState } from '@vueuse/core'
 
 import { upsertPaymentsDB } from '@/pouchdb/queries/payments/upsertPaymentsDB'
 
-import type { Tables, TablesInsert } from '@/types/database.types'
-
 export function useUpsertPaymentsDb() {
-  const form = ref<TablesInsert<'payments'>[]>()
+  const form = ref<Record<string, any>[]>()
 
   const q = useAsyncState(upsertPaymentsDB, undefined, { immediate: false })
 
   const execute = () => {
     if (form.value) return q.execute(0, form.value)
   }
-  const data = computed(() => q.state.value?.rows as Tables<'payments'>[])
+  const data = computed(() => q.state.value?.rows as Record<string, any>[])
   const error = computed(() => q.error.value)
   const isSuccess = computed(() => q.isReady.value && !error.value)
 

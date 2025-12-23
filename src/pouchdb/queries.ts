@@ -1,5 +1,4 @@
 import { localDB, getDocId, parseDocId, rowToDoc, docToRow } from './pouchdb'
-import type { Tables, TablesInsert } from '@/types/database.types'
 
 export type TablesName =
   | 'deliveries'
@@ -22,11 +21,11 @@ export type TablesName =
 // Helper to get all documents for a table
 export async function getAllDocs<T extends TablesName>(
   tableName: T
-): Promise<Tables<T>[]> {
+): Promise<Record<string, any>[]> {
   const startKey = getDocId(tableName, '')
   const endKey = getDocId(tableName, '\uffff')
 
-  const result = await localDB.allDocs<Tables<T>>({
+  const result = await localDB.allDocs<Record<string, any>>({
     startkey: startKey,
     endkey: endKey,
     include_docs: true
@@ -40,23 +39,23 @@ export async function getAllDocs<T extends TablesName>(
           // Filter out PouchDB's _deleted and our custom deleted flag
           return !docData._deleted && !docData.deleted
         })
-        .map((doc) => docToRow<Tables<T>>(doc as PouchDB.Core.Document<Tables<T>>))
+        .map((doc) => docToRow<Record<string, any>>(doc as PouchDB.Core.Document<Record<string, any>>))
 }
 
 // Helper to get a single document by ID
 export async function getDoc<T extends TablesName>(
   tableName: T,
   id: string
-): Promise<Tables<T> | null> {
+): Promise<Record<string, any> | null> {
   try {
     const docId = getDocId(tableName, id)
-    const doc = await localDB.get<Tables<T>>(docId)
+    const doc = await localDB.get<Record<string, any>>(docId)
     const docData = doc as any
     // Filter out PouchDB's _deleted and our custom deleted flag
     if (docData._deleted || docData.deleted) {
       return null
     }
-    return docToRow<Tables<T>>(doc)
+    return docToRow<Record<string, any>>(doc)
   } catch (error: any) {
     if (error.status === 404) {
       return null
@@ -68,8 +67,8 @@ export async function getDoc<T extends TablesName>(
 // Helper to upsert documents (insert or update)
 export async function upsertDocs<T extends TablesName>(
   tableName: T,
-  rows: TablesInsert<T>[]
-): Promise<Tables<T>[]> {
+  rows: Record<string, any>[]
+): Promise<Record<string, any>[]> {
   if (!rows.length) {
     return []
   }
@@ -87,7 +86,7 @@ export async function upsertDocs<T extends TablesName>(
       })
     : { rows: [] }
 
-  const docsToUpsert: PouchDB.Core.PutDocument<Tables<T>>[] = rows.map((row) => {
+  const docsToUpsert: PouchDB.Core.PutDocument<Record<string, any>>[] = rows.map((row) => {
     // Generate UUID if id is not provided
     const id = row.id || crypto.randomUUID()
     const docId = getDocId(tableName, id)
@@ -130,7 +129,7 @@ export async function upsertDocs<T extends TablesName>(
       throw new Error(`Document missing _id for table ${tableName}`)
     }
 
-    return cleanedDoc as PouchDB.Core.PutDocument<Tables<T>>
+    return cleanedDoc as PouchDB.Core.PutDocument<Record<string, any>>
   })
 
   // Log the documents being sent for debugging (safely)
@@ -212,7 +211,7 @@ export async function upsertDocs<T extends TablesName>(
   }
 
   // Fetch the updated documents
-  const updatedDocs = await localDB.allDocs<Tables<T>>({
+  const updatedDocs = await localDB.allDocs<Record<string, any>>({
     keys: successfulIds,
     include_docs: true
   })
@@ -220,7 +219,7 @@ export async function upsertDocs<T extends TablesName>(
   return updatedDocs.rows
     .map((row) => row.doc)
     .filter((doc) => doc !== undefined)
-    .map((doc) => docToRow<Tables<T>>(doc as PouchDB.Core.Document<Tables<T>>))
+    .map((doc) => docToRow<Record<string, any>>(doc as PouchDB.Core.Document<Record<string, any>>))
 }
 
 // Helper to delete documents (soft delete by default)
@@ -245,8 +244,8 @@ export async function deleteDocs<T extends TablesName>(
       .map((row) => row.doc)
       .filter((doc) => doc !== undefined)
       .map((doc) => ({
-        _id: (doc as PouchDB.Core.Document<Tables<T>>)._id,
-        _rev: (doc as PouchDB.Core.Document<Tables<T>>)._rev,
+        _id: (doc as PouchDB.Core.Document<Record<string, any>>)._id,
+        _rev: (doc as PouchDB.Core.Document<Record<string, any>>)._rev,
         _deleted: true
       }))
 
@@ -266,7 +265,7 @@ export async function deleteDocs<T extends TablesName>(
           ...rest,
           deleted: true,
           synced: false
-        } as PouchDB.Core.PutDocument<Tables<T>>
+        } as PouchDB.Core.PutDocument<Record<string, any>>
       })
 
     if (docsToUpdate.length) {
@@ -284,7 +283,7 @@ export async function queryDocs<T extends TablesName>(
     limit?: number
     skip?: number
   } = {}
-): Promise<Tables<T>[]> {
+): Promise<Record<string, any>[]> {
   const { selector = {}, sort, limit, skip } = options
 
   // Ensure indexes exist if sorting is used
@@ -331,7 +330,7 @@ export async function queryDocs<T extends TablesName>(
         // Filter out PouchDB's _deleted and our custom deleted flag
         return !docData._deleted && !docData.deleted
       })
-      .map((doc) => docToRow<Tables<T>>(doc))
+      .map((doc) => docToRow<Record<string, any>>(doc))
   } catch (error: any) {
     // If index error, try to create index and retry
     if (error.message?.includes('Cannot sort on field') || error.message?.includes('index')) {
@@ -364,7 +363,7 @@ export async function queryDocs<T extends TablesName>(
             const docData = doc as any
             return !docData._deleted && !docData.deleted
           })
-          .map((doc) => docToRow<Tables<T>>(doc))
+          .map((doc) => docToRow<Record<string, any>>(doc))
       } catch (retryError: any) {
         console.error(`Failed to create index and retry for ${tableName}:`, retryError)
         // If still failing, try without sort as fallback
@@ -382,7 +381,7 @@ export async function queryDocs<T extends TablesName>(
                 const docData = doc as any
                 return !docData._deleted && !docData.deleted
               })
-              .map((doc) => docToRow<Tables<T>>(doc))
+              .map((doc) => docToRow<Record<string, any>>(doc))
             
             // Sort in memory
             return docs.sort((a: any, b: any) => {
@@ -421,7 +420,7 @@ export async function queryDocs<T extends TablesName>(
 export async function getDocsByOrgId<T extends TablesName>(
   tableName: T,
   orgId: string
-): Promise<Tables<T>[]> {
+): Promise<Record<string, any>[]> {
   return queryDocs(tableName, {
     selector: {
       org_id: orgId

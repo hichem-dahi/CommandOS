@@ -1,5 +1,4 @@
 import { queryDocs, upsertDocs, getDoc } from '../../queries'
-import type { Tables, TablesInsert } from '@/types/database.types'
 
 /**
  * Updates product quantities based on stock movements
@@ -32,7 +31,7 @@ export async function updateProductsQtyDB(stockMovementsIds: string[]) {
   )
 
   // Update quantities
-  const updates: TablesInsert<'products_qty'>[] = []
+  const updates: Record<string, any>[] = []
   const now = new Date().toISOString()
 
   for (const productId of productIds) {

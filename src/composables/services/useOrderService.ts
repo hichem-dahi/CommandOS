@@ -1,5 +1,4 @@
 import { computed, ref } from 'vue'
-import type { Tables, TablesInsert } from '@/types/database.types'
 import { useUpsertDataDb } from '@/composables/db/useUpsertDataDb'
 import { useSoftDeleteOrdersDb } from '@/composables/db/orders/useSoftDeleteOrdersDb'
 import { useUpdateProductsQtyDb } from '@/composables/db/products/useUpdateProductsQtyDb'
@@ -31,10 +30,10 @@ export interface CreateSaleData {
  * Handles order creation, updates, deletion, and orderline management
  */
 export function useOrderService() {
-  const upsertOrdersDb = useUpsertDataDb<Tables<'orders'>>('orders')
-  const upsertOrderlinesDb = useUpsertDataDb<Tables<'order_lines'>>('order_lines')
-  const upsertStockMovementsDb = useUpsertDataDb<Tables<'stock_movements'>>('stock_movements')
-  const upsertNotificationsDb = useUpsertDataDb<Tables<'notifications'>>('notifications')
+  const upsertOrdersDb = useUpsertDataDb<Record<string, any>>('orders')
+  const upsertOrderlinesDb = useUpsertDataDb<Record<string, any>>('order_lines')
+  const upsertStockMovementsDb = useUpsertDataDb<Record<string, any>>('stock_movements')
+  const upsertNotificationsDb = useUpsertDataDb<Record<string, any>>('notifications')
   const updateProductsQtyDb = useUpdateProductsQtyDb()
   const softDeleteOrdersDb = useSoftDeleteOrdersDb()
   const { q: productsQuery } = useProductsQuery()
@@ -61,7 +60,7 @@ export function useOrderService() {
     currentSaleData.value = saleData
 
     // Create the order
-    const orderForm: TablesInsert<'orders'> = {
+    const orderForm: Record<string, any> = {
       org_id: '', // Placeholder - will be removed in future migration
       date: new Date().toISOString(),
       document_type: DocumentType.Voucher,
@@ -105,7 +104,7 @@ export function useOrderService() {
     }
 
     // Create orderlines
-    const orderlinesData: TablesInsert<'order_lines'>[] = currentSaleData.value.lines.map(
+    const orderlinesData: Record<string, any>[] = currentSaleData.value.lines.map(
       (line) => ({
         order_id: orderId,
         org_id: '', // Placeholder - will be removed in future migration

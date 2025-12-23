@@ -4,9 +4,7 @@ import { queryDocs, getDoc } from '@/pouchdb/queries'
 
 import self from '@/composables/localStore/useSelf'
 
-import type { Tables } from '@/types/database.types'
-
-export interface StockMovementData extends Tables<'stock_movements'> {
+export interface StockMovementData extends Record<string, any> {
   product_name?: string
   order_index?: number
 }
@@ -38,8 +36,8 @@ export function useStockMovementsQuery(product_id?: string) {
     const productIds = [...new Set(movements.map((m) => m.product_id))]
     const orderIds = [...new Set(movements.map((m) => m.order_id).filter(Boolean))]
 
-    const productsMap = new Map<string, Tables<'products'>>()
-    const ordersMap = new Map<string, Tables<'orders'>>()
+    const productsMap = new Map<string, Record<string, any>>()
+    const ordersMap = new Map<string, Record<string, any>>()
 
     // Fetch products
     for (const productId of productIds) {

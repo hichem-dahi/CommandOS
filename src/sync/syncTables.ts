@@ -3,7 +3,6 @@
 
 // For backward compatibility, we export a function that uses PouchDB sync
 import { syncOnce, getSyncStatus } from '@/pouchdb/sync'
-import type { Tables, TablesInsert } from '@/types/database.types'
 
 const TABLES = [
   'deliveries',
@@ -30,8 +29,8 @@ interface QueryResponse<T> {
 export async function syncTables(
   _db?: any, // Keep for backward compatibility but not used
   selectedTables: TablesName[] = [...TABLES]
-): Promise<Record<TablesName, QueryResponse<Tables<TablesName>>>> {
-  const results: Partial<Record<TablesName, QueryResponse<Tables<TablesName>>>> = {}
+): Promise<Record<TablesName, QueryResponse<Record<string, any>>>> {
+  const results: Partial<Record<TablesName, QueryResponse<Record<string, any>>>> = {}
 
   try {
     // Use PouchDB's built-in sync mechanism
@@ -45,7 +44,7 @@ export async function syncTables(
       }
     }
 
-    return results as Record<TablesName, QueryResponse<Tables<TablesName>>>
+    return results as Record<TablesName, QueryResponse<Record<string, any>>>
   } catch (error) {
     console.error('Sync error:', error)
     // Mark all tables with error
@@ -55,14 +54,14 @@ export async function syncTables(
         error: error as Error
       }
     }
-    return results as Record<TablesName, QueryResponse<Tables<TablesName>>>
+    return results as Record<TablesName, QueryResponse<Record<string, any>>>
   }
 }
 
 // Helper function to check if data is synced
 export async function upsertDataDB(
   _db: any,
-  _data: TablesInsert<TablesName>[],
+  _data: Record<string, any>[],
   _tableName: TablesName
 ) {
   // This function is no longer needed with PouchDB

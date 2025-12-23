@@ -1,14 +1,13 @@
 import { computed, ref } from 'vue'
-import type { Tables, TablesInsert } from '@/types/database.types'
 import { useUpsertProductsDb } from '@/composables/db/products/useUpsertProductsDb'
 import { useSoftDeleteProductsDB } from '@/composables/db/products/useSoftDeleteProductsDb'
 import { useUpsertDataDb } from '@/composables/db/useUpsertDataDb'
 import { useCategoryService } from './useCategoryService'
 import self from '@/composables/localStore/useSelf'
 
-export interface ProductFormData extends Omit<TablesInsert<'products'>, 'category_id'> {
+export interface ProductFormData extends Omit<Record<string, any>, 'category_id'> {
   category_id: string | null
-  category?: TablesInsert<'products_categories'> | null
+  category?: Record<string, any> | null
 }
 
 /**
@@ -26,7 +25,7 @@ export function useProductService() {
    */
   async function upsertProduct(
     productData: ProductFormData,
-    categoryData?: TablesInsert<'products_categories'> | null
+    categoryData?: Record<string, any> | null
   ) {
     let categoryId = productData.category_id
 
@@ -39,7 +38,7 @@ export function useProductService() {
     }
 
     // Prepare product data
-    const productPayload: TablesInsert<'products'> = {
+    const productPayload: Record<string, any> = {
       ...productData,
       category_id: categoryId,
       org_id: productData.org_id || self.value.current_org?.id || '',
