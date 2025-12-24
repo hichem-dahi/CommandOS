@@ -80,19 +80,106 @@ export async function createUser(userData: {
 
 /**
  * Authenticate user with phone and password
+ * 
+ * This function handles authentication on new devices by:
+ * 1. First trying local PouchDB (fast, works offline)
+ * 2. If not found, syncing metadata from CouchDB (for new devices)
+ * 3. Retrying local PouchDB after sync
+ * 4. If still not found and CouchDB is available, querying CouchDB directly as fallback
  */
 export async function authenticateUser(phone: string, password: string): Promise<User | null> {
-  const users = await queryDocs('users' as any, {
+  // Step 1: Try local PouchDB first (fast, works offline)
+  let users = await queryDocs('users' as any, {
     selector: {
       phone: phone,
       deleted: { $ne: true }
     } as any
   })
 
+  // Step 2: If not found locally, sync metadata from CouchDB (for new devices)
   if (users.length === 0) {
+    const couchdbUrl = import.meta.env.VITE_COUCHDB_URL
+    if (couchdbUrl) {
+      try {
+        // Import syncMetadataOnce to sync metadata before retrying
+        const { syncMetadataOnce } = await import('../syncMetadata')
+        console.log('User not found locally, syncing metadata from CouchDB...')
+        await syncMetadataOnce()
+        
+        // Step 3: Retry local PouchDB after sync
+        users = await queryDocs('users' as any, {
+          selector: {
+            phone: phone,
+            deleted: { $ne: true }
+          } as any
+        })
+      } catch (error) {
+        console.warn('Failed to sync metadata during authentication:', error)
+        // Continue to fallback: try querying CouchDB directly
+      }
+    }
+  }
+
+  // Step 4: If still not found and CouchDB is available, try querying CouchDB directly
+  if (users.length === 0) {
+    const couchdbUrl = import.meta.env.VITE_COUCHDB_URL
+    if (couchdbUrl) {
+      try {
+        const { createSharedMetadataDB, ensureSharedMetadataDB } = await import('../pouchdb')
+        const sharedDB = await ensureSharedMetadataDB(true) // Silent mode
+        
+        if (sharedDB) {
+          console.log('Querying CouchDB directly for user authentication...')
+          // Query CouchDB directly using allDocs with a filter
+          // We need to get all user documents and filter by phone
+          const { getDocId } = await import('../pouchdb')
+          const startKey = getDocId('users', '')
+          const endKey = getDocId('users', '\uffff')
+          
+          const result = await sharedDB.allDocs({
+            startkey: startKey,
+            endkey: endKey,
+            include_docs: true
+          })
+          
+          // Filter by phone and not deleted
+          const userDocs = result.rows
+            .map(row => row.doc)
+            .filter(doc => {
+              if (!doc) return false
+              const docData = doc as any
+              return !docData._deleted && 
+                     !docData.deleted && 
+                     docData.phone === phone
+            })
+          
+          if (userDocs.length > 0) {
+            // Convert CouchDB doc to user format
+            const { docToRow } = await import('../pouchdb')
+            const userDoc = userDocs[0] as any
+            const user = docToRow(userDoc) as any as User
+            
+            // Verify password
+            const isValid = await verifyPassword(password, user.password_hash)
+            if (isValid) {
+              // Save user to local PouchDB for future logins
+              const { upsertDocs } = await import('../queries')
+              await upsertDocs('users' as any, [user as any])
+              return user
+            }
+          }
+        }
+      } catch (error) {
+        console.warn('Failed to query CouchDB directly during authentication:', error)
+        // Authentication fails if all methods fail
+      }
+    }
+    
+    // User not found after all attempts
     return null
   }
 
+  // User found in local PouchDB, verify password
   const user = users[0] as any as User
   const isValid = await verifyPassword(password, user.password_hash)
 
