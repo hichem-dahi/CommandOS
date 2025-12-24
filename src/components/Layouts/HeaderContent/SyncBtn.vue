@@ -29,6 +29,14 @@ const isSyncLoading = ref(false)
 let syncInterval: ReturnType<typeof setInterval> | null = null
 
 async function callSyncTables(manual = false) {
+  // Check if warehouse is selected before syncing
+  const { default: self } = await import('@/composables/localStore/useSelf')
+  if (!self.value.current_warehouse) {
+    // Don't try to sync if warehouse is not selected
+    // This prevents errors during app initialization
+    return
+  }
+  
   isSyncLoading.value = true
   try {
     // Silent mode for automatic syncs (every 5 minutes)

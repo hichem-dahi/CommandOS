@@ -34,7 +34,8 @@ export async function syncTables(
 
   try {
     // Use PouchDB's built-in sync mechanism
-    await syncOnce()
+    // Silent mode - this is a background sync, don't show warnings if warehouse not selected
+    await syncOnce({ silent: true })
 
     // Mark all tables as synced (PouchDB handles this automatically)
     for (const tableName of selectedTables) {

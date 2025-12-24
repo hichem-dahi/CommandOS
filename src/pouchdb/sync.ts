@@ -115,9 +115,11 @@ export function stopSync() {
 export async function syncOnce(options?: SyncOptions & { silent?: boolean }): Promise<PouchDB.Replication.SyncResult<{}>> {
   // Use warehouse ID instead of user ID so all users in the same warehouse share one database
   const warehouseId = self.value.current_warehouse?.id
-  const silent = options?.silent ?? false
+  // Default to silent when warehouse is not selected (common case during app initialization)
+  const silent = options?.silent ?? (!warehouseId)
   
   if (!warehouseId) {
+    // Only warn if explicitly requested (manual sync) and not silent
     if (!silent) {
       console.warn('Cannot sync: Warehouse must be selected. Please select a warehouse first.')
     }
