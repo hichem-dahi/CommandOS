@@ -1,15 +1,9 @@
 <template>
-  <v-btn
-    class="mt-3 no-print"
-    size="small"
-    color="grey"
-    variant="text"
-    :prepend-icon="mdiChevronLeft"
-    @click="$router.go(-1)"
-    :text="$t('back')"
-  />
+  <button type="button" class="btn style-four mt-3 no-print" @click="$router.go(-1)">
+    ‹ {{ $t('back') }}
+  </button>
   <div class="invoice-wrapper">
-    <div v-if="order" ref="invoice" class="invoice">
+    <div v-if="order" class="invoice">
       <div class="row-1">
         <div v-for="(value, key) in selfInfo" :key="key">
           <div v-if="key == 'name'">
@@ -20,13 +14,13 @@
           </div>
           <div v-else>{{ key }}: {{ value }}</div>
         </div>
-        <h3 class="type pa-4">
+        <h3 class="type p-4">
           {{ title }}
           <span v-if="order.doc_index">
             N°: {{ padStart(order.doc_index.toString(), 4, '0') }}/2024
           </span>
         </h3>
-        <div class="d-flex justify-space-between align-center ga-4">
+        <div class="d-flex justify-content-between align-items-center ga-4">
           <div>
             <div v-for="(value, key) in consumer" :key="key">{{ key }}: {{ value }}</div>
           </div>
@@ -71,10 +65,7 @@
           Arréter la préforma a la somme de: <b>{{ totalWords }}</b>
         </div>
       </div>
-      <div
-        class="delivery-info row-2"
-        v-if="($route.query.type as any) == DocumentType.DeliveryNote"
-      >
+      <div class="delivery-info row-2" v-if="order.document_type == DocumentType.DeliveryNote">
         <div class="d-flex align-center" v-for="(value, key) in deliveryInfo" :key="key">
           <span class="font-weight-bold">{{ key }}:</span>
           <span>&nbsp;{{ value }}</span>
@@ -82,8 +73,12 @@
       </div>
     </div>
     <div class="actions no-print">
-      <v-btn class="mr-5" @click="print()">print</v-btn>
-      <v-btn @click="downloadInvoice()">download</v-btn>
+      <button type="button" class="btn style-one mr-5" @click="print()">
+        {{ $t('print') }}
+      </button>
+      <button type="button" class="btn style-five" @click="downloadInvoice()">
+        {{ $t('download') }}
+      </button>
     </div>
   </div>
 </template>
@@ -96,7 +91,6 @@ import html2pdf from 'html2pdf.js'
 import n2words from 'n2words'
 import { format } from 'date-fns'
 import { useLiveQuery } from '@electric-sql/pglite-vue'
-import { mdiChevronLeft } from '@mdi/js'
 
 import self from '@/composables/localStore/useSelf'
 
@@ -104,7 +98,6 @@ import { ConsumerType, DocumentType } from '@/models/models'
 import type { OrderData } from '@/composables/db/orders/useGetOrdersDb'
 
 const route = useRoute()
-const invoice = ref()
 
 const orderQuery = useLiveQuery<OrderData>(
   `SELECT
@@ -300,6 +293,10 @@ function downloadInvoice() {
   white-space: nowrap;
   transform: scale(0.7); /* Scale down for screen display */
   transform-origin: top; /* Ensure scaling happens from the top */
+  color: black;
+
+  border: 1px solid gray;
+  padding: 1rem;
 
   @media (min-width: 1024px) {
     max-width: 50%;
@@ -352,10 +349,12 @@ function downloadInvoice() {
     transform: none; /* Remove scaling for print */
     max-width: none;
     page-break-inside: avoid; /* Prevent breaking inside the invoice */
+    border: none;
+    padding: 0;
   }
 
   .no-print {
-    display: none;
+    display: none !important;
   }
 }
 

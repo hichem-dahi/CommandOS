@@ -12,6 +12,11 @@ import PosPage from '../pages/Sales/PosPage.vue'
 
 import CustomerListPage from '../pages/People/CustomerListPage.vue'
 
+import InvoiceView from '../pages/Sales/DocumentTemplates/Organization/InvoiceView.vue'
+import VoucherView from '../pages/Sales/DocumentTemplates/Individual/VoucherView.vue'
+import ProformaView from '../pages/Sales/DocumentTemplates/Organization/ProformaView.vue'
+import PaymentVoucher from '../pages/Sales/DocumentTemplates/PaymentVoucher.vue'
+
 import ContactPage from '../pages/BestElectronicsShop/ContactPage.vue'
 import OrganizationsView from '@/views/OrganizationsView.vue'
 import AuthView from '@/views/AuthView.vue'
@@ -79,7 +84,26 @@ const routes: Array<RouteRecordRaw> = [
     name: 'CustomerListPage',
     component: CustomerListPage
   },
-
+  {
+    path: '/invoice/:order_id',
+    name: 'invoice',
+    component: InvoiceView
+  },
+  {
+    path: '/voucher/:order_id',
+    name: 'voucher',
+    component: VoucherView
+  },
+  {
+    path: '/proforma/:proforma_id',
+    name: 'proforma',
+    component: ProformaView
+  },
+  {
+    path: '/payment/:payment_id',
+    name: 'payment',
+    component: PaymentVoucher
+  },
   { path: '/contact', name: 'ContactPage', component: ContactPage }
 ]
 

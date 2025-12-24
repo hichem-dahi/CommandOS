@@ -1,5 +1,6 @@
 <template>
-  <div class="simple-pos-container rounded p-4">
+  <div class="simple-pos-container rounded">
+    <slot name="top"></slot>
     <!-- Search Bar -->
     <div class="mb-4">
       <div class="form-group d-flex align-items-end gap-2 mb-3">
@@ -36,6 +37,7 @@
       <label class="d-block fs-16 fw-semibold mb-3">Scan / Search Product</label>
       <div class="position-relative">
         <UInput
+          class="bg-white"
           v-model="searchQuery"
           type="text"
           placeholder="Scan barcode or search product by name/code..."
@@ -126,12 +128,13 @@
         </div>
       </div>
     </div>
-    <div class="row mb-40 mt-4">
-      <div class="col-xxl-10 col-lg-8 pe-xxl-8">
+    <div class="row mt-4">
+      <div class="col-xxl-10 col-lg-8 pe-xxl-8 align-self-end">
         <div class="row">
           <div class="col-md-6">
-            <div class="form-group mb-25">
+            <div class="form-group">
               <UInput
+                class="bg-white"
                 label="Paye"
                 v-model.number="order.paid_price"
                 type="number"
@@ -148,8 +151,9 @@
             </span>
           </div>
           <div class="col-md-6">
-            <div class="form-group mb-25">
+            <div class="form-group">
               <UInput
+                class="bg-white"
                 label="Reduction"
                 v-model.number="order.reduction"
                 type="number"
@@ -169,7 +173,7 @@
       </div>
       <div class="col-xxl-2 col-lg-4">
         <div class="card border-0 rounded-1 w-xxl-5 pt-4">
-          <table class="table style-two">
+          <table class="table style-one">
             <tbody>
               <tr>
                 <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-normal">REDUCTION:</th>
@@ -192,8 +196,8 @@
                 </td>
               </tr>
               <tr>
-                <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-semibold">TOTAL:</th>
-                <td class="fs-14 fw-bold lh-1 text-purple text-end">
+                <th scope="row" class="fs-16 text-title lh-1 ls-1 fw-semibold">TOTAL:</th>
+                <td class="fs-16 fw-bold lh-1 text-purple text-end">
                   {{ formatMoney(order.total_price) }} DA
                 </td>
               </tr>
@@ -219,11 +223,7 @@ import QuantityCounter from './QuantityCounter.vue'
 import UInput from '@/components/UI/UInput.vue'
 import AddClientModal from './AddClientModal.vue'
 
-import {
-  defaultOrderForm,
-  clientForm,
-  orderlinesForm
-} from '@/views/OrdersView/CreateOrderStepper/state'
+import { defaultOrderForm, clientForm } from '@/views/OrdersView/CreateOrderStepper/state'
 
 import self from '@/composables/localStore/useSelf'
 
@@ -390,12 +390,7 @@ watch(
     order.value.paid_price = Number(order.value.paid_price) + Number(newVal) - Number(oldVal)
   }
 )
-watch(
-  () => order.value.reduction,
-  (newVal) => {
-    order.value.paid_price = order.value.total_price - Number(newVal)
-  }
-)
+
 watch(clientForm, (newVal) => {
   order.value.client_id = newVal.id
 })
@@ -404,7 +399,6 @@ watch(clientForm, (newVal) => {
 <style scoped>
 .simple-pos-container {
   max-width: 1400px;
-  margin: 0 auto;
 }
 
 .suggestions-dropdown {

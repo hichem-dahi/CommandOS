@@ -3,15 +3,16 @@
   <MainSidebar />
   <div class="main-content bg_gray d-flex flex-column transition overflow-hidden">
     <BreadcrumbMenu pageTitle="Edit Sales" />
-    <div class="pos-content p-4" style="overflow-y: auto">
+    <div class="pos-content d-flex align-items-end gap-5 p-4" style="overflow-y: auto">
       <SimplePosContent
+        class="flex-grow-1"
         v-if="formOrder"
         v-model:order="formOrder"
         v-model:orderlines="formOrderlines"
       >
         <template #action="{ v }">
           <button
-            class="btn btn-primary me-3"
+            class="btn btn-primary"
             :disabled="!isModifiable || !isSaveble"
             @click="confirmEdit(v)"
           >
@@ -19,6 +20,16 @@
           </button>
         </template>
       </SimplePosContent>
+      <button class="btn style-one" type="button" :disabled="!isConfirmed" @click="printOrder">
+        Print
+        {{
+          formOrder?.document_type === DocumentType.Invoice
+            ? 'Invoice'
+            : formOrder?.document_type === DocumentType.Voucher
+              ? 'Voucher'
+              : 'Delivery Note'
+        }}
+      </button>
     </div>
     <div class="flex-grow-1"></div>
     <MainFooter />
@@ -36,8 +47,8 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { cloneDeep, isEqual, isString, sum } from 'lodash'
+import { useRoute, useRouter } from 'vue-router'
+import { cloneDeep, isEqual, isString } from 'lodash'
 import { type Validation } from '@vuelidate/core'
 
 import {
@@ -59,9 +70,10 @@ import MainFooter from '../../components/Layouts/MainFooter.vue'
 import SimplePosContent from '@/components/Sales/Pos/SimplePosContent.vue'
 
 import type { Tables } from '@/types/database.types'
-import { OrderStatus } from '@/models/models'
+import { OrderStatus, DocumentType } from '@/models/models'
 
 const route = useRoute()
+const router = useRouter()
 
 const softDeleteOrderlinesDb = useSoftDeleteOrderlinesDb()
 const upsertOrderlinesDb = useUpsertOrderlinesDb()
@@ -116,6 +128,7 @@ const isSaveble = computed(() => isModified.value && isValidOrderlines.value)
 const isValidOrderlines = computed(() =>
   formOrderlines.value?.every((o) => o.product !== null && o.qte <= (o.product.qty || 0))
 )
+
 const stop = watch(
   oldOrder,
   (newVal) => {
@@ -206,6 +219,23 @@ function upsertStockMovements(orderlines: Tables<'order_lines'>[]) {
       })
     )
     upsertStockMovementsDb.execute()
+  }
+}
+
+function printOrder() {
+  if (!formOrder.value?.id) return
+
+  const orderId = formOrder.value.id
+  const type = formOrder.value.document_type
+
+  if (type === DocumentType.Invoice) {
+    router.push({ name: 'invoice', params: { order_id: orderId } })
+  } else if (type === DocumentType.Voucher) {
+    router.push({ name: 'voucher', params: { order_id: orderId } })
+  } else if (type === DocumentType.DeliveryNote) {
+    if (formOrder.value.client?.rc) {
+      router.push({ name: 'invoice', params: { order_id: orderId } })
+    } else router.push({ name: 'voucher', params: { order_id: orderId } })
   }
 }
 

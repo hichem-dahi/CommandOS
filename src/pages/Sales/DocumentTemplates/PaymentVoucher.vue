@@ -279,7 +279,6 @@ function print() {
 
   .delivery-info {
     max-width: min-content;
-    font-size: 0.6rem;
     white-space: nowrap;
   }
 }

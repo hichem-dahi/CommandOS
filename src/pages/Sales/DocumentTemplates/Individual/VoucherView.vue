@@ -1,21 +1,18 @@
 <template>
-  <v-btn
-    class="mt-3 no-print"
-    size="small"
-    color="grey"
-    variant="text"
-    :prepend-icon="mdiChevronLeft"
-    @click="$router.go(-1)"
-    :text="$t('back')"
-  />
+  <button type="button" class="btn style-four mt-3 no-print" @click="$router.go(-1)">
+    ‹ {{ $t('back') }}
+  </button>
   <div class="voucher-wrapper" v-if="order">
     <div class="voucher">
-      <div class="d-flex justify-space-between align-center">
-        <div class="col-1 w-25">
+      <h5 class="type text-center">
+        {{ title }} N°: {{ padStart(order.doc_index?.toString(), 4, '0') }}/2024
+      </h5>
+      <div class="d-flex justify-content-between align-center w-100">
+        <div class="col-1">
           <div v-for="(value, key) in selfInfo" :key="key">
             <div v-if="value">
               <div v-if="key == 'name'">
-                <h3>{{ value }}</h3>
+                <h5>{{ value }}</h5>
               </div>
               <div v-else-if="key == 'activity'">
                 <div>{{ value }}</div>
@@ -24,24 +21,12 @@
             </div>
           </div>
         </div>
-        <h3 class="col-2 flex-grow-1 type">
-          {{ title }} N°: {{ padStart(order.doc_index?.toString(), 4, '0') }}/2024
-        </h3>
-        <div
-          class="col-3 w-25 d-flex flex-column justify-space-between align-end align-self-stretch"
-        >
-          <div class="delivery-info" v-if="($route.query.type as any) == DocumentType.DeliveryNote">
-            <div v-for="(value, key) in deliveryInfo" :key="key">
-              <span>
-                <b>{{ key }}:</b> {{ value }}
-              </span>
-            </div>
-          </div>
-          <div></div>
-          <div class="individual-info">
-            <div v-for="(value, key) in individualInfo" :key="key">
-              <span v-if="value">{{ key }}: {{ value }}</span>
-            </div>
+
+        <div class="delivery-info" v-if="order?.document_type == DocumentType.DeliveryNote">
+          <div v-for="(value, key) in deliveryInfo" :key="key">
+            <span>
+              <b>{{ key }}:</b> {{ value }}
+            </span>
           </div>
         </div>
       </div>
@@ -77,9 +62,16 @@
         </tfoot>
       </table>
       <div class="total-words">{{ totalWords }}</div>
+      <div class="client-info">
+        <div v-for="(value, key) in clientInfo" :key="key">
+          <span v-if="value">{{ key }}: {{ value }}</span>
+        </div>
+      </div>
     </div>
     <div class="actions no-print">
-      <v-btn class="mr-5" @click="print()">{{ $t('print') }}</v-btn>
+      <button type="button" class="btn style-one mr-5" @click="print()">
+        {{ $t('print') }}
+      </button>
     </div>
   </div>
 </template>
@@ -91,7 +83,6 @@ import { pick, padStart } from 'lodash'
 import n2words from 'n2words'
 import { format } from 'date-fns'
 import { useLiveQuery } from '@electric-sql/pglite-vue'
-import { mdiChevronLeft } from '@mdi/js'
 
 import self from '@/composables/localStore/useSelf'
 
@@ -189,14 +180,14 @@ const selfInfo = computed(() => {
   return pick(selfInfo, desiredOrder)
 })
 
-const individualInfo = computed(() => {
-  const individualInfoKeys = ['date', 'name', 'N°tel']
-  let individual = {
+const clientInfo = computed(() => {
+  const clientInfoKeys = ['date', 'name', 'N°tel']
+  let client = {
     date: format(order.value?.date || '', 'dd-MM-yyyy'),
-    name: order.value?.individual?.name,
-    'N°tel': order.value?.individual?.phone
+    name: order.value?.client?.name,
+    'N°tel': order.value?.client?.phone
   }
-  return pick(individual, individualInfoKeys)
+  return pick(client, clientInfoKeys)
 })
 
 const deliveryInfo = computed(() => {
@@ -239,6 +230,9 @@ function print() {
   margin: auto;
   transform-origin: top; /* Ensure scaling happens from the top */
   max-height: calc(100% / 3);
+  color: black;
+  border: 1px solid gray;
+  padding: 1rem;
 
   @media (min-width: 1024px) {
     /* Target screens larger than 1024px (typical desktop size) */
@@ -273,7 +267,6 @@ function print() {
 
   .delivery-info {
     max-width: min-content;
-    font-size: 0.6rem;
     white-space: nowrap;
   }
 }
@@ -289,10 +282,12 @@ function print() {
     margin: 0;
     page-break-inside: avoid; /* Prevent breaking inside voucher */
     max-height: calc(100vh / 3);
+    border: none;
+    padding: 0;
   }
 
   .no-print {
-    display: none;
+    display: none !important;
   }
 }
 

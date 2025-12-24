@@ -1,12 +1,14 @@
 import { computed, ref } from 'vue'
-import type { Tables, TablesInsert } from '@/types/database.types'
+
 import { useUpsertDataDb } from '@/composables/db/useUpsertDataDb'
 import { useSoftDeleteOrdersDb } from '@/composables/db/orders/useSoftDeleteOrdersDb'
 import { useUpdateProductsQtyDb } from '@/composables/db/products/useUpdateProductsQtyDb'
 import { useProductsQuery } from '@/composables/db/products/useGetProductsDb'
-import { OrderStatus, DocumentType } from '@/models/models'
 import self from '@/composables/localStore/useSelf'
 import { processStockMovementsForOrder } from '@/composables/useStockManage'
+
+import { OrderStatus, DocumentType } from '@/models/models'
+import type { Tables, TablesInsert } from '@/types/database.types'
 
 export interface OrderLineItem {
   product_id: string
@@ -24,6 +26,8 @@ export interface CreateSaleData {
   payment_method?: string
   client_id?: string | null
   individual_id?: string | null
+  delivery_id?: string | null
+  document_type?: DocumentType
 }
 
 /**
@@ -64,7 +68,7 @@ export function useOrderService() {
     const orderForm: TablesInsert<'orders'> = {
       org_id: self.value.current_org?.id || '',
       date: new Date().toISOString(),
-      document_type: DocumentType.Voucher,
+      document_type: saleData.document_type || DocumentType.Voucher,
       status: OrderStatus.Confirmed,
       payment_method: saleData.payment_method || 'cash',
       type: 'sale',
@@ -74,7 +78,7 @@ export function useOrderService() {
       ttc: saleData.total,
       reduction: saleData.reduction || 0,
       client_id: saleData.client_id || null,
-      delivery_id: null,
+      delivery_id: saleData.delivery_id || null,
       individual_id: saleData.individual_id || null,
       index: null,
       doc_index: null,
