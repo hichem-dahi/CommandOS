@@ -1,5 +1,6 @@
 import { localDB, getDocId, parseDocId, rowToDoc, docToRow } from './pouchdb'
 import PouchDB from 'pouchdb'
+import { retry } from './utils/retry'
 
 export type TablesName =
   | 'deliveries'
@@ -24,24 +25,26 @@ export type TablesName =
 export async function getAllDocs<T extends TablesName>(
   tableName: T
 ): Promise<Record<string, any>[]> {
-  const startKey = getDocId(tableName, '')
-  const endKey = getDocId(tableName, '\uffff')
+  return retry(async () => {
+    const startKey = getDocId(tableName, '')
+    const endKey = getDocId(tableName, '\uffff')
 
-  const result = await localDB.allDocs<Record<string, any>>({
-    startkey: startKey,
-    endkey: endKey,
-    include_docs: true
+    const result = await localDB.allDocs<Record<string, any>>({
+      startkey: startKey,
+      endkey: endKey,
+      include_docs: true
+    })
+
+    return result.rows
+      .map((row) => row.doc)
+      .filter((doc) => {
+        if (!doc) return false
+        const docData = doc as any
+        // Filter out PouchDB's _deleted and our custom deleted flag
+        return !docData._deleted && !docData.deleted
+      })
+      .map((doc) => docToRow<Record<string, any>>(doc as PouchDB.Core.Document<Record<string, any>>))
   })
-
-      return result.rows
-        .map((row) => row.doc)
-        .filter((doc) => {
-          if (!doc) return false
-          const docData = doc as any
-          // Filter out PouchDB's _deleted and our custom deleted flag
-          return !docData._deleted && !docData.deleted
-        })
-        .map((doc) => docToRow<Record<string, any>>(doc as PouchDB.Core.Document<Record<string, any>>))
 }
 
 // Helper to get a single document by ID
@@ -49,21 +52,23 @@ export async function getDoc<T extends TablesName>(
   tableName: T,
   id: string
 ): Promise<Record<string, any> | null> {
-  try {
-    const docId = getDocId(tableName, id)
-    const doc = await localDB.get<Record<string, any>>(docId)
-    const docData = doc as any
-    // Filter out PouchDB's _deleted and our custom deleted flag
-    if (docData._deleted || docData.deleted) {
-      return null
+  return retry(async () => {
+    try {
+      const docId = getDocId(tableName, id)
+      const doc = await localDB.get<Record<string, any>>(docId)
+      const docData = doc as any
+      // Filter out PouchDB's _deleted and our custom deleted flag
+      if (docData._deleted || docData.deleted) {
+        return null
+      }
+      return docToRow<Record<string, any>>(doc)
+    } catch (error: any) {
+      if (error.status === 404) {
+        return null
+      }
+      throw error
     }
-    return docToRow<Record<string, any>>(doc)
-  } catch (error: any) {
-    if (error.status === 404) {
-      return null
-    }
-    throw error
-  }
+  })
 }
 
 // Helper to upsert documents (insert or update)
@@ -82,10 +87,10 @@ export async function upsertDocs<T extends TablesName>(
   const rowsWithIds = rows.filter((row) => row.id)
   const docIds = rowsWithIds.map((row) => getDocId(tableName, row.id!))
   const existingDocs = docIds.length
-    ? await localDB.allDocs({
+    ? await retry(() => localDB.allDocs({
         keys: docIds,
         include_docs: true
-      })
+      }))
     : { rows: [] as PouchDB.Core.AllDocsResponse<Record<string, any>>['rows'] }
 
   const docsToUpsert: PouchDB.Core.PutDocument<Record<string, any>>[] = rows.map((row) => {
@@ -144,7 +149,7 @@ export async function upsertDocs<T extends TablesName>(
   
   let result
   try {
-    result = await localDB.bulkDocs(docsToUpsert)
+    result = await retry(() => localDB.bulkDocs(docsToUpsert))
     console.log('✅ PouchDB bulkDocs result:', result)
   } catch (bulkError: any) {
     console.error('❌ PouchDB bulkDocs threw an exception:', bulkError)
@@ -215,10 +220,10 @@ export async function upsertDocs<T extends TablesName>(
   }
 
   // Fetch the updated documents
-  const updatedDocs = await localDB.allDocs<Record<string, any>>({
+  const updatedDocs = await retry(() => localDB.allDocs<Record<string, any>>({
     keys: successfulIds,
     include_docs: true
-  })
+  }))
 
   return updatedDocs.rows
     .map((row: any) => 'doc' in row ? row.doc : null)
@@ -237,10 +242,10 @@ export async function deleteDocs<T extends TablesName>(
   }
 
   const docIds = ids.map((id) => getDocId(tableName, id))
-  const existingDocs = await localDB.allDocs({
+  const existingDocs = await retry(() => localDB.allDocs({
     keys: docIds,
     include_docs: true
-  })
+  }))
 
   if (hardDelete) {
     // Hard delete - remove documents completely
@@ -273,7 +278,7 @@ export async function deleteDocs<T extends TablesName>(
       })
 
     if (docsToUpdate.length) {
-      await localDB.bulkDocs(docsToUpdate)
+      await retry(() => localDB.bulkDocs(docsToUpdate))
     }
   }
 }
@@ -321,12 +326,12 @@ export async function queryDocs<T extends TablesName>(
   }
 
   try {
-    const result = await localDB.find({
+    const result = await retry(() => localDB.find({
       selector: tableSelector,
       sort: sort || [{ _id: 'asc' }],
       limit: limit || 1000,
       skip: skip || 0
-    })
+    }))
 
     return result.docs
       .filter((doc) => {
@@ -356,12 +361,12 @@ export async function queryDocs<T extends TablesName>(
         await new Promise((resolve) => setTimeout(resolve, 200))
         
         // Retry the query
-        const result = await localDB.find({
+        const result = await retry(() => localDB.find({
           selector: tableSelector,
           sort: sort || [{ _id: 'asc' }],
           limit: limit || 1000,
           skip: skip || 0
-        })
+        }))
         return result.docs
           .filter((doc) => {
             const docData = doc as any
@@ -374,11 +379,11 @@ export async function queryDocs<T extends TablesName>(
         if (sort && sort.length > 0) {
           console.warn(`Falling back to query without sort for ${tableName}`)
           try {
-            const result = await localDB.find({
+            const result = await retry(() => localDB.find({
               selector: tableSelector,
               limit: limit || 1000,
               skip: skip || 0
-            })
+            }))
             // Sort in memory as fallback
             const docs = result.docs
               .filter((doc) => {
