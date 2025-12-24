@@ -5,8 +5,8 @@
         <div class="col-xl-6 col-lg-5 col-md-5 col-sm-4">
           <div class="header-left d-flex align-items-center">
             <router-link to="/" class="logo">
-              <img class="logo-light" src="../../assets/img/logo.webp" alt="Image" />
-              <img class="logo-dark" src="../../assets/img/logo-white.webp" alt="Image" />
+              <img class="logo-light" src="/public/logo-cropped.png" alt="Image" width="100" />
+              <img class="logo-dark" src="/public/logo-light-cropped.png" alt="Image" width="100" />
             </router-link>
             <button
               class="header-burger-menu transition position-relative lh-1 bg-transparent p-0 border-0"
