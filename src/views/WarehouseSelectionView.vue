@@ -17,14 +17,22 @@
           <p class="mt-4">Loading warehouses...</p>
         </div>
 
-        <div v-else-if="accessibleWarehouses.length === 0" class="text-center py-8">
-          <v-icon size="64" color="warning" class="mb-4">mdi-alert-circle</v-icon>
-          <h5 class="mb-2">No Warehouse Access</h5>
-          <p class="text-muted mb-4">You don't have access to any warehouses yet.</p>
-          <p class="text-muted small">Please contact an administrator to grant you access to a warehouse.</p>
-          <v-btn color="primary" @click="logout" class="mt-4">
-            Logout
-          </v-btn>
+        <div v-else-if="accessibleWarehouses.length === 0 && !isLoading" class="text-center py-8">
+          <!-- Only show this message for non-admin users -->
+          <template v-if="self.current_user?.role !== 'admin'">
+            <v-icon size="64" color="warning" class="mb-4">mdi-alert-circle</v-icon>
+            <h5 class="mb-2">No Warehouse Access</h5>
+            <p class="text-muted mb-4">You don't have access to any warehouses yet.</p>
+            <p class="text-muted small">Please contact an administrator to grant you access to a warehouse.</p>
+            <v-btn color="primary" @click="logout" class="mt-4">
+              Logout
+            </v-btn>
+          </template>
+          <!-- For admins, show loading while warehouse is being created -->
+          <template v-else>
+            <v-progress-circular indeterminate color="primary"></v-progress-circular>
+            <p class="mt-4">Setting up your warehouse...</p>
+          </template>
         </div>
 
         <div v-else>
@@ -128,18 +136,13 @@ async function loadWarehouses() {
     })
     warehouses.value = wResults
 
-    // If admin has no warehouse access and no warehouses exist, create default warehouse
-    if (self.value.current_user.role === 'admin' && accessibleWarehouses.value.length === 0) {
-      const allWarehouses = await queryDocs('warehouses', {
-        selector: {
-          _deleted: { $ne: true }
-        }
-      })
-      
-      // Only create default warehouse if no warehouses exist at all
-      if (allWarehouses.length === 0) {
-        console.log('Creating default warehouse for admin...')
+    // If admin has no warehouse assignments, create default warehouse
+    // Check directly on userWarehouses array, not computed property
+    if (self.value.current_user.role === 'admin' && userWarehouses.value.length === 0) {
+      console.log('Admin has no warehouse access, creating default warehouse...')
+      try {
         const createdWarehouseId = await createDefaultWarehouseForAdmin()
+        console.log('Default warehouse created with ID:', createdWarehouseId)
         
         // Reload warehouses after creation
         const uwResultsAfter = await queryDocs('user_warehouses', {
@@ -149,6 +152,7 @@ async function loadWarehouses() {
           }
         })
         userWarehouses.value = uwResultsAfter
+        console.log('User warehouses after creation:', uwResultsAfter)
         
         const wResultsAfter = await queryDocs('warehouses', {
           selector: {
@@ -156,12 +160,19 @@ async function loadWarehouses() {
           }
         })
         warehouses.value = wResultsAfter
+        console.log('Warehouses after creation:', wResultsAfter)
         
         // Auto-select the newly created warehouse
         const newWarehouse = warehouses.value.find(w => w.id === createdWarehouseId)
         if (newWarehouse) {
           selectedWarehouse.value = newWarehouse
+          console.log('Auto-selected warehouse:', newWarehouse)
+        } else {
+          console.error('Created warehouse not found in list!', createdWarehouseId)
         }
+      } catch (error) {
+        console.error('Failed to create default warehouse:', error)
+        // Don't throw - let the user see the error message
       }
     }
 
