@@ -52,13 +52,12 @@ const upsertOrganisationDb = useUpsertDataDb<Tables<'organizations'>>('organizat
 function submit(v: Validation) {
   v.$touch()
   if (v.$invalid) {
-    debugger
     alert('Please fill in all fields')
     return
   }
 
   // Remove empty string id to let DB generate a proper uuid
-  const { id, ...rest } = clientForm.value as any
+  const { id, ...rest } = clientForm.value
 
   upsertOrganisationDb.execute([rest])
 }
