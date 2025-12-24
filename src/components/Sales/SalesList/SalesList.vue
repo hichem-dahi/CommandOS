@@ -89,8 +89,8 @@
                 {{ formatMoney(sale.reduction) }}
               </td>
               <td
-                class="shadow-none lh-1 fs-14 fw-normal text-paragraph text-warning"
-                :class="{ 'text-warning': getRemainingAmount(sale) > 0 }"
+                class="shadow-none lh-1 fs-14 fw-normal text-paragraph"
+                :class="{ 'text-red': getRemainingAmount(sale) > 0 }"
               >
                 {{ formatMoney(getRemainingAmount(sale)) }}
               </td>
