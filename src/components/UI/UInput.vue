@@ -7,7 +7,7 @@
     <input
       v-bind="$attrs"
       :value="modelValue"
-      class="w-100 d-block shadow-none fs-14 bg-white rounded-1 text-title"
+      class="w-100 d-block shadow-none fs-14 rounded-1 text-title"
       @input="onInput"
       @focus="emits('focus')"
     />

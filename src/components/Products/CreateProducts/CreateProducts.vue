@@ -5,6 +5,7 @@
         <div class="row gx-xxl-6 gy-4">
           <div class="col-lg-6">
             <UInput
+              class="bg-white"
               v-model="proxyForm.name"
               label="Product Name"
               placeholder="Enter Product Name"
@@ -13,6 +14,7 @@
           </div>
           <div class="col-lg-6">
             <UInput
+              class="bg-white"
               v-model="proxyForm.code"
               label="Code"
               placeholder="Enter product code"
@@ -21,11 +23,16 @@
           </div>
 
           <div class="col-lg-6">
-            <UInput v-model="proxyForm.bar_code" label="Code Product" placeholder="Scan Code" />
+            <UInput
+              class="bg-white"
+              v-model="proxyForm.bar_code"
+              label="Code Product"
+              placeholder="Scan Code"
+            />
           </div>
 
           <div class="col-lg-6">
-            <div class="form-group mb-25">
+            <div class="form-group">
               <label class="d-block fs-14 text-black mb-2">Category</label>
               <input
                 list="categories"
@@ -41,6 +48,7 @@
 
           <div class="col-lg-6">
             <UInput
+              class="bg-white"
               v-model="proxyForm.cost_price"
               label="Product Cost"
               placeholder="Enter Product Cost"
@@ -50,6 +58,7 @@
 
           <div class="col-lg-6">
             <UInput
+              class="bg-white"
               v-model="proxyForm.price"
               label="Product Price"
               placeholder="Enter Product Price"
@@ -59,6 +68,7 @@
 
           <div class="col-lg-6">
             <UInput
+              class="bg-white"
               v-model="proxyForm.init_qty"
               label="Product Quantity"
               placeholder="01"
@@ -67,7 +77,7 @@
           </div>
 
           <div class="col-lg-6">
-            <UInput label="Stock Alert" placeholder="0" type="number" />
+            <UInput class="bg-white" label="Stock Alert" placeholder="0" type="number" />
           </div>
 
           <div class="col-12">

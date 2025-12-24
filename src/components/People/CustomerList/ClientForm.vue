@@ -4,14 +4,13 @@
       <!-- Name -->
       <div class="col-lg-6">
         <div class="form-group mb-15">
-          <label class="d-block fs-14 text-black mb-10">Client Name</label>
-          <input
+          <UInput
+            class="bg_ash"
+            label="Client Name"
             v-model="client.name"
-            type="text"
-            class="w-100 d-block shadow-none fs-14 bg_ash rounded-1 border-0"
-            :class="{ 'border-danger': $v.name.$error }"
             placeholder="Enter client name"
-            required
+            size="sm"
+            :color="$v.name.$error ? 'red' : 'primary'"
           />
           <span v-if="$v.name.$error" class="text-danger fs-12 d-block mt-1">
             {{ $v.name.$errors.map((e) => e.$message).join(', ') }}
@@ -22,28 +21,30 @@
       <!-- Phone -->
       <div class="col-lg-6">
         <div class="form-group mb-15">
-          <label class="d-block fs-14 text-black mb-10">Phone</label>
-          <input
-            v-model.number="client.phone"
-            type="number"
-            class="w-100 d-block shadow-none fs-14 bg_ash rounded-1 border-0"
-            :class="{ 'border-danger': $v.phone.$error }"
+          <UInput
+            class="bg_ash"
+            label="Phone"
+            v-model="client.phone"
             placeholder="Phone number"
+            size="sm"
+            :color="$v.phone.$error ? 'red' : 'primary'"
           />
           <span v-if="$v.phone.$error" class="text-danger fs-12 d-block mt-1">
             {{ $v.phone.$errors.map((e) => e.$message).join(', ') }}
           </span>
         </div>
       </div>
+
+      <!-- Address -->
       <div class="col-lg-12">
         <div class="form-group mb-15">
-          <label class="d-block fs-14 text-black mb-10">Address</label>
-          <input
+          <UInput
+            class="bg_ash"
+            label="Address"
             v-model="client.address"
-            type="text"
-            class="w-100 d-block shadow-none fs-14 bg_ash rounded-1 border-0"
-            :class="{ 'border-danger': $v.address.$error }"
             placeholder="Client address"
+            size="sm"
+            :color="$v.address.$error ? 'red' : 'primary'"
           />
           <span v-if="$v.address.$error" class="text-danger fs-12 d-block mt-1">
             {{ $v.address.$errors.map((e) => e.$message).join(', ') }}
@@ -51,73 +52,31 @@
         </div>
       </div>
 
-      <!-- ➕ More info toggle -->
+      <!-- Toggle -->
       <button
         type="button"
-        class="btn btn-link p-0 fs-14 text-primary mx-auto mb-6 d-block"
+        class="btn btn-link p-0 fs-14 text-primary mx-auto mb-4 d-block"
         @click="showMore = !showMore"
       >
-        <span v-if="!showMore">+ More information</span>
-        <span v-else>− Less information</span>
+        {{ showMore ? '− Less information' : '+ More information' }}
       </button>
+
       <!-- Extra fields -->
       <template v-if="showMore">
-        <div class="col-lg-6">
+        <div class="col-lg-6" v-for="field in extraFields" :key="field.key">
           <div class="form-group mb-15">
-            <label class="d-block fs-14 text-black mb-10">Activity</label>
-            <input
-              v-model="client.activity"
-              type="text"
-              class="w-100 d-block shadow-none fs-14 bg_ash rounded-1 border-0"
+            <UInput
+              class="bg_ash"
+              :label="field.label"
+              v-model="client[field.key] as any"
+              :type="field.type || 'text'"
+              size="sm"
             />
           </div>
         </div>
-
-        <div class="col-lg-6">
-          <div class="form-group mb-15">
-            <label class="d-block fs-14 text-black mb-10">NIF</label>
-            <input
-              v-model="client.nif"
-              type="number"
-              class="w-100 d-block shadow-none fs-14 bg_ash rounded-1 border-0"
-            />
-          </div>
-        </div>
-        <div class="col-lg-6">
-          <div class="form-group mb-15">
-            <label class="d-block fs-14 text-black mb-10">NIF</label>
-            <input
-              v-model="client.nif"
-              type="number"
-              class="w-100 d-block shadow-none fs-14 bg_ash rounded-1 border-0"
-            />
-          </div>
-        </div>
-
-        <div class="col-lg-6">
-          <div class="form-group mb-15">
-            <label class="d-block fs-14 text-black mb-10">RC</label>
-            <input
-              v-model="client.rc"
-              type="text"
-              class="w-100 d-block shadow-none fs-14 bg_ash rounded-1 border-0"
-            />
-          </div>
-        </div>
-
-        <div class="col-lg-6">
-          <div class="form-group mb-15">
-            <label class="d-block fs-14 text-black mb-10">ART</label>
-            <input
-              v-model="client.art"
-              type="text"
-              class="w-100 d-block shadow-none fs-14 bg_ash rounded-1 border-0"
-            />
-          </div>
-        </div>
-        <div class="col-lg-6"></div>
       </template>
     </div>
+
     <!-- Actions -->
     <div class="row mt-6">
       <slot name="actions" :v="$v"></slot>
@@ -130,11 +89,21 @@ import { ref, toRef, watch } from 'vue'
 import useVuelidate from '@vuelidate/core'
 import { minLength, numeric, required } from '@vuelidate/validators'
 
+import UInput from '@/components/UI/UInput.vue'
+
 import { defaultClientForm } from '@/views/OrdersView/CreateOrderStepper/state'
 
 import type { TablesInsert } from '@/types/database.types'
 
 const showMore = ref(false)
+
+const extraFields = [
+  { key: 'activity' as keyof TablesInsert<'organizations'>, label: 'Activity' },
+  { key: 'nis' as keyof TablesInsert<'organizations'>, label: 'NIS', type: 'number' },
+  { key: 'nif' as keyof TablesInsert<'organizations'>, label: 'NIF', type: 'number' },
+  { key: 'rc' as keyof TablesInsert<'organizations'>, label: 'RC' },
+  { key: 'art' as keyof TablesInsert<'organizations'>, label: 'ART' }
+]
 
 const client = defineModel<TablesInsert<'organizations'>>({ default: defaultClientForm })
 
@@ -147,7 +116,7 @@ const rules = {
 const clientForm = toRef(() => ({
   name: client.value.name,
   phone: client.value.phone,
-  address: client.value.address || '' // Provide a default if optional
+  address: client.value.address
 }))
 
 const $v = useVuelidate(rules, clientForm)
