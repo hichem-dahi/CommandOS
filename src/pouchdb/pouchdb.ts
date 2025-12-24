@@ -10,9 +10,13 @@ export const localDB = new PouchDB('commandos-local', {
 })
 
 // Remote CouchDB connection
-export function createRemoteDB(userId: string) {
+// Use warehouse ID instead of user ID so all users in the same warehouse share one database
+export function createRemoteDB(warehouseId?: string) {
   const couchdbUrl = import.meta.env.VITE_COUCHDB_URL || 'http://localhost:5984'
-  const dbName = `commandos-${userId}`
+  
+  // If no warehouse ID provided, use a default database name
+  // This allows the system to work even if warehouse is not selected yet
+  const dbName = warehouseId ? `commandos-${warehouseId}` : 'commandos-default'
   
   return new PouchDB(`${couchdbUrl}/${dbName}`, {
     auth: {
@@ -30,7 +34,8 @@ let hasWarnedAboutConfig = false
 // Ensure remote database exists (create if it doesn't)
 // PouchDB will automatically create the database on first write,
 // but this function helps ensure it exists before syncing
-export async function ensureRemoteDB(userId: string, silent = false): Promise<PouchDB.Database | null> {
+// Uses warehouse ID instead of user ID so all users in the same warehouse share one database
+export async function ensureRemoteDB(warehouseId?: string, silent = false): Promise<PouchDB.Database | null> {
   const couchdbUrl = import.meta.env.VITE_COUCHDB_URL
   if (!couchdbUrl) {
     if (!silent && !hasWarnedAboutConfig) {
@@ -40,7 +45,7 @@ export async function ensureRemoteDB(userId: string, silent = false): Promise<Po
     return null
   }
 
-  const remoteDB = createRemoteDB(userId)
+  const remoteDB = createRemoteDB(warehouseId)
   
   try {
     // Try to get database info - this will fail if database doesn't exist

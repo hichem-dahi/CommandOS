@@ -110,14 +110,14 @@
               />
               <v-text-field
                 v-model="signupForm.adminCode"
-                :label="$t('admin-code') + ' *'"
+                :label="$t('admin-code')"
                 density="compact"
                 variant="outlined"
                 class="mb-4"
                 prepend-inner-icon="mdi-key"
-                hint="Admin code is required to create an account"
+                hint="Optional: Provide admin code to register as admin, or use a phone number added by an admin"
                 persistent-hint
-                :rules="[rules.required, rules.adminCode]"
+                :rules="[rules.adminCode]"
                 type="password"
               />
               <v-alert
@@ -135,7 +135,7 @@
                 block
                 color="primary"
                 :loading="isSigningUp"
-                :disabled="isSigningUp || !signupForm.name || !signupForm.phone || !signupForm.password || !signupForm.confirmPassword || !signupForm.adminCode"
+                :disabled="isSigningUp || !signupForm.name || !signupForm.phone || !signupForm.password || !signupForm.confirmPassword"
               >
                 {{ $t('signup') }}
               </v-btn>
@@ -151,6 +151,7 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { createUser, authenticateUser } from '@/pouchdb/auth/users'
+import { isPhoneAllowed } from '@/pouchdb/auth/allowedPhones'
 import self, { resetLocalAuth } from '@/composables/localStore/useSelf'
 
 const router = useRouter()
@@ -197,7 +198,7 @@ const rules = {
     return value === signupForm.password || 'Passwords do not match'
   },
   adminCode: (value: string) => {
-    if (!value) return 'Admin code is required'
+    if (!value) return true // Admin code is optional
     return value === 'ADMIN2024' || 'Invalid admin code' // Change this to a secure code
   }
 }
@@ -281,21 +282,32 @@ async function handleSignup() {
       return
     }
 
-    // Admin code is mandatory - verify it
+    // Check if this is the first user (no users exist yet)
+    const { queryDocs } = await import('@/pouchdb/queries')
+    const allUsers = await queryDocs('users' as any, {
+      selector: { deleted: { $ne: true } }
+    })
+    const isFirstUser = allUsers.length === 0
+
+    // Check if phone is allowed OR if admin code is provided OR if this is the first user
+    const phoneIsAllowed = await isPhoneAllowed(signupForm.phone.trim())
     const isAdminCode = signupForm.adminCode === 'ADMIN2024' // Change this to a secure code
     
-    if (!isAdminCode) {
-      signupError.value = 'Invalid admin code. Only admins can create accounts through signup.'
+    if (!phoneIsAllowed && !isAdminCode && !isFirstUser) {
+      signupError.value = 'This phone number is not authorized to register. Please contact an admin to add your phone number, or provide a valid admin code.'
       isSigningUp.value = false
       return
     }
 
-    // Create admin user (only admins can sign up)
+    // Determine user role: admin if admin code provided or first user, otherwise employee
+    const userRole = (isAdminCode || isFirstUser) ? 'admin' : 'employee'
+
+    // Create user with appropriate role
     const user = await createUser({
       name: signupForm.name.trim(),
       phone: signupForm.phone.trim(),
       password: signupForm.password,
-      role: 'admin'
+      role: userRole
     })
 
     // Set user in self

@@ -154,3 +154,29 @@ export async function updateUserPassword(userId: string, newPassword: string): P
   } as any])
 }
 
+/**
+ * Delete a user (soft delete)
+ * Only allows deleting employee users, not admins
+ */
+export async function deleteUser(userId: string): Promise<void> {
+  const user = await getUserById(userId)
+  if (!user) {
+    throw new Error('User not found')
+  }
+
+  // Prevent deleting admin users
+  if (user.role === 'admin') {
+    throw new Error('Cannot delete admin users')
+  }
+
+  const now = new Date().toISOString()
+
+  // Soft delete the user
+  await upsertDocs('users' as any, [{
+    ...user,
+    deleted: true,
+    updated_at: now,
+    synced: false
+  } as any])
+}
+

@@ -28,3 +28,51 @@ export default defineComponent({
   }
 })
 </script>
+
+<style scoped>
+.pos-content {
+  font-size: 18px;
+}
+
+.pos-content :deep(*) {
+  font-size: inherit;
+}
+
+.pos-content :deep(.fs-12) {
+  font-size: 14px !important;
+}
+
+.pos-content :deep(.fs-13) {
+  font-size: 15px !important;
+}
+
+.pos-content :deep(.fs-14) {
+  font-size: 16px !important;
+}
+
+.pos-content :deep(.fs-16) {
+  font-size: 18px !important;
+}
+
+.pos-content :deep(.fs-18) {
+  font-size: 20px !important;
+}
+
+.pos-content :deep(.fs-20) {
+  font-size: 22px !important;
+}
+
+.pos-content :deep(.fs-24) {
+  font-size: 26px !important;
+}
+
+.pos-content :deep(.fs-30) {
+  font-size: 32px !important;
+}
+
+.pos-content :deep(input),
+.pos-content :deep(button),
+.pos-content :deep(select) {
+  font-size: 16px !important;
+}
+</style>

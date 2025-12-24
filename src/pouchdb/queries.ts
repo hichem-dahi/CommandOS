@@ -18,6 +18,7 @@ export type TablesName =
   | 'organizations'
   | 'user_warehouses'
   | 'user_stores'
+  | 'allowed_phone_numbers'
 
 // Helper to get all documents for a table
 export async function getAllDocs<T extends TablesName>(

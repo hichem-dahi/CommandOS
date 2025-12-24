@@ -144,12 +144,22 @@
                     </span>
                   </td>
                   <td>
-                    <button
-                      class="btn btn-sm btn-outline-primary"
-                      @click="openUserAssignDialog(user)"
-                    >
-                      <i class="ri-user-settings-line me-1"></i>Assign
-                    </button>
+                    <div class="d-flex gap-2">
+                      <button
+                        class="btn btn-sm btn-outline-primary"
+                        @click="openUserAssignDialog(user)"
+                      >
+                        <i class="ri-user-settings-line me-1"></i>Assign
+                      </button>
+                      <button
+                        v-if="user.role !== 'admin'"
+                        class="btn btn-sm btn-outline-danger"
+                        @click="deleteEmployeeUser(user)"
+                        title="Delete Employee"
+                      >
+                        <i class="ri-delete-bin-line"></i>
+                      </button>
+                    </div>
                   </td>
                 </tr>
               </tbody>
@@ -487,7 +497,8 @@
 import { ref, computed, onMounted } from 'vue'
 import { useLiveQueryCustom } from '@/composables/pouchdb/useLiveQuery'
 import { queryDocs, getDoc, upsertDocs, deleteDocs } from '@/pouchdb/queries'
-import { getUserByPhone } from '@/pouchdb/auth/users'
+import { getUserByPhone, deleteUser } from '@/pouchdb/auth/users'
+import { addAllowedPhone, removeAllowedPhone } from '@/pouchdb/auth/allowedPhones'
 import { upsertProductsDB } from '@/pouchdb/queries/products/upsertProductsDB'
 import self from '@/composables/localStore/useSelf'
 import type { UserRole } from '@/pouchdb/auth/users'
@@ -814,8 +825,14 @@ async function addUserToStore() {
 
   try {
     const user = await getUserByPhone(newUserPhone.value)
+    
     if (!user) {
-      alert('User not found. Please create the employee user first using "Create Employee" button in Users tab.')
+      // User doesn't exist yet - add phone to allowed list so they can register
+      const adminId = self.value.current_user?.id
+      await addAllowedPhone(newUserPhone.value.trim(), adminId)
+      alert(`Phone number ${newUserPhone.value} has been added to the allowed list. The user can now register with this phone number.`)
+      newUserPhone.value = ''
+      newUserRole.value = 'employee'
       return
     }
 
@@ -891,6 +908,10 @@ async function createEmployee() {
     // Import createUser
     const { createUser } = await import('@/pouchdb/auth/users')
 
+    // Add phone to allowed list (in case user needs to re-register or for consistency)
+    const adminId = self.value.current_user?.id
+    await addAllowedPhone(employeeForm.value.phone.trim(), adminId)
+
     // Create employee user
     const user = await createUser({
       name: employeeForm.value.name.trim(),
@@ -950,6 +971,59 @@ async function removeUserFromStore(relationshipId: string) {
   } catch (error) {
     console.error('Error removing user:', error)
     alert('Failed to remove user')
+  }
+}
+
+async function deleteEmployeeUser(user: any) {
+  if (!confirm(`Are you sure you want to delete employee "${user.name}"? This action cannot be undone.`)) {
+    return
+  }
+
+  try {
+    // Prevent deleting admin users (shouldn't happen due to UI, but double-check)
+    if (user.role === 'admin') {
+      alert('Cannot delete admin users')
+      return
+    }
+
+    // Delete the user (soft delete)
+    await deleteUser(user.id)
+
+    // Remove phone from allowed list
+    try {
+      await removeAllowedPhone(user.phone)
+    } catch (error) {
+      console.warn('Could not remove phone from allowed list:', error)
+      // Continue even if this fails
+    }
+
+    // Remove user from all warehouse/store relationships
+    const userWarehouses = await queryDocs('user_warehouses', {
+      selector: {
+        user_id: user.id,
+        _deleted: { $ne: true }
+      }
+    })
+
+    if (userWarehouses.length > 0) {
+      await upsertDocs('user_warehouses', userWarehouses.map(uw => ({
+        ...uw,
+        _deleted: true,
+        _synced: false,
+        updated_at: new Date().toISOString()
+      })))
+    }
+
+    // Refresh users list
+    const users = await queryDocs('users' as any, {
+      selector: { deleted: { $ne: true } }
+    })
+    allUsers.value = users as any[]
+
+    alert('Employee deleted successfully')
+  } catch (error: any) {
+    console.error('Error deleting employee:', error)
+    alert(error.message || 'Failed to delete employee')
   }
 }
 

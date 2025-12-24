@@ -26,10 +26,11 @@ const syncStatus: SyncStatus = {
 }
 
 export async function startSync(options?: SyncOptions) {
-  const userId = self.value.current_user?.id
+  // Use warehouse ID instead of user ID so all users in the same warehouse share one database
+  const warehouseId = self.value.current_warehouse?.id
   
-  if (!userId) {
-    console.warn('Cannot start sync: User ID is required')
+  if (!warehouseId) {
+    console.warn('Cannot start sync: Warehouse must be selected. Please select a warehouse first.')
     return null
   }
 
@@ -48,7 +49,8 @@ export async function startSync(options?: SyncOptions) {
 
   try {
     // Ensure database exists (will be created automatically if it doesn't)
-    const remoteDB = await ensureRemoteDB(userId)
+    // Uses warehouse ID so all users in the same warehouse sync to the same database
+    const remoteDB = await ensureRemoteDB(warehouseId)
     
     if (!remoteDB) {
       console.warn('⚠️ Cannot start sync: CouchDB is not available. App will work in offline mode.')
@@ -111,11 +113,15 @@ export function stopSync() {
 }
 
 export async function syncOnce(options?: SyncOptions & { silent?: boolean }): Promise<PouchDB.Replication.SyncResult<{}>> {
-  const userId = self.value.current_user?.id
+  // Use warehouse ID instead of user ID so all users in the same warehouse share one database
+  const warehouseId = self.value.current_warehouse?.id
   const silent = options?.silent ?? false
   
-  if (!userId) {
-    return Promise.reject(new Error('User ID is required'))
+  if (!warehouseId) {
+    if (!silent) {
+      console.warn('Cannot sync: Warehouse must be selected. Please select a warehouse first.')
+    }
+    return Promise.resolve({} as PouchDB.Replication.SyncResult<{}>)
   }
 
   // Check if CouchDB is configured
@@ -129,7 +135,8 @@ export async function syncOnce(options?: SyncOptions & { silent?: boolean }): Pr
 
   try {
     // Ensure database exists (will be created automatically if it doesn't)
-    const remoteDB = await ensureRemoteDB(userId, silent)
+    // Uses warehouse ID so all users in the same warehouse sync to the same database
+    const remoteDB = await ensureRemoteDB(warehouseId, silent)
     
     if (!remoteDB) {
       if (!silent) {
