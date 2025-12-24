@@ -38,12 +38,7 @@
           <p class="mb-3">What would you like to print for this sale?</p>
 
           <div class="d-flex flex-column gap-2">
-            <button
-              type="button"
-              class="btn style-one w-100"
-              :disabled="printDisabled"
-              @click="handlePrint()"
-            >
+            <button type="button" class="btn style-one w-100" @click="handlePrint()">
               Print {{ currentDocLabel }}
             </button>
           </div>
