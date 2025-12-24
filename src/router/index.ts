@@ -14,6 +14,7 @@ import CustomerListPage from '../pages/People/CustomerListPage.vue'
 
 import ContactPage from '../pages/BestElectronicsShop/ContactPage.vue'
 import AuthView from '@/views/AuthView.vue'
+import WarehouseSelectionView from '@/views/WarehouseSelectionView.vue'
 import AdminSettingsPage from '@/pages/Settings/AdminSettingsPage.vue'
 
 const routes: Array<RouteRecordRaw> = [
@@ -28,6 +29,12 @@ const routes: Array<RouteRecordRaw> = [
     name: 'auth-alt',
     component: AuthView,
     meta: { requiresAuth: false }
+  },
+  {
+    path: '/select-warehouse',
+    name: 'WarehouseSelection',
+    component: WarehouseSelectionView,
+    meta: { requiresAuth: true, requiresWarehouse: false }
   },
   {
     path: '/dashboard',

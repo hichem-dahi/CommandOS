@@ -9,8 +9,22 @@ export const localDB = new PouchDB('commandos-local', {
   auto_compaction: true
 })
 
-// Remote CouchDB connection
-// Use warehouse ID instead of user ID so all users in the same warehouse share one database
+// Shared metadata database - contains users, user_warehouses, warehouses, stores
+// This is synced FIRST on login to enable warehouse selection on new devices
+export function createSharedMetadataDB() {
+  const couchdbUrl = import.meta.env.VITE_COUCHDB_URL || 'http://localhost:5984'
+  const dbName = 'commandos-shared'
+  
+  return new PouchDB(`${couchdbUrl}/${dbName}`, {
+    auth: {
+      username: import.meta.env.VITE_COUCHDB_USER || '',
+      password: import.meta.env.VITE_COUCHDB_PASS || ''
+    }
+  })
+}
+
+// Remote CouchDB connection for warehouse-specific business data
+// Use warehouse ID so all users in the same warehouse share one database
 export function createRemoteDB(warehouseId?: string) {
   const couchdbUrl = import.meta.env.VITE_COUCHDB_URL || 'http://localhost:5984'
   
@@ -30,6 +44,55 @@ export function createRemoteDB(warehouseId?: string) {
 let hasWarnedAboutConnection = false
 let hasWarnedAboutAuth = false
 let hasWarnedAboutConfig = false
+
+// Ensure shared metadata database exists and is accessible
+export async function ensureSharedMetadataDB(silent = false): Promise<PouchDB.Database | null> {
+  const couchdbUrl = import.meta.env.VITE_COUCHDB_URL
+  if (!couchdbUrl) {
+    if (!silent && !hasWarnedAboutConfig) {
+      console.warn('CouchDB URL not configured. Metadata sync disabled. Set VITE_COUCHDB_URL in .env to enable sync.')
+      hasWarnedAboutConfig = true
+    }
+    return null
+  }
+
+  const sharedDB = createSharedMetadataDB()
+  
+  try {
+    await sharedDB.info()
+    hasWarnedAboutConnection = false
+    hasWarnedAboutAuth = false
+    return sharedDB
+  } catch (error: any) {
+    if (error.status === 404 || error.name === 'not_found' || error.message?.includes('does not exist')) {
+      if (!silent) {
+        console.log(`Shared metadata database ${sharedDB.name} does not exist yet. It will be created automatically on first sync.`)
+      }
+      return sharedDB
+    }
+    
+    if (error.name === 'TypeError' && error.message?.includes('Failed to fetch')) {
+      if (!silent && !hasWarnedAboutConnection) {
+        console.warn('⚠️ Cannot connect to CouchDB for metadata sync. App will work in offline mode.')
+        hasWarnedAboutConnection = true
+      }
+      return null
+    }
+    
+    if (error.status === 401 || error.status === 403) {
+      if (!silent && !hasWarnedAboutAuth) {
+        console.error('❌ CouchDB authentication failed for metadata sync. Check VITE_COUCHDB_USER and VITE_COUCHDB_PASS in .env')
+        hasWarnedAboutAuth = true
+      }
+      return null
+    }
+    
+    if (!silent) {
+      console.warn('⚠️ Error connecting to shared metadata database:', error.message || error)
+    }
+    return null
+  }
+}
 
 // Ensure remote database exists (create if it doesn't)
 // PouchDB will automatically create the database on first write,

@@ -239,8 +239,8 @@ async function handleLogin() {
       subscription: undefined
     }
 
-    // Redirect to POS (main page)
-    router.push({ name: 'PosPage' })
+    // Redirect to warehouse selection (user needs to select warehouse before accessing app)
+    router.push({ name: 'WarehouseSelection' })
   } catch (error: any) {
     loginError.value = error.message || 'Login failed. Please try again.'
     console.error('Login error:', error)
@@ -321,8 +321,8 @@ async function handleSignup() {
       subscription: undefined
     }
 
-    // Redirect to POS (main page)
-    router.push({ name: 'PosPage' })
+    // Redirect to warehouse selection (user needs to select warehouse before accessing app)
+    router.push({ name: 'WarehouseSelection' })
   } catch (error: any) {
     signupError.value = error.message || 'Signup failed. Please try again.'
     console.error('Signup error:', error)

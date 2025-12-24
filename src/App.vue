@@ -8,6 +8,7 @@ import { watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { providePouchDB } from './composables/pouchdb/usePouchDB'
 import { startSync } from './pouchdb/sync'
+import { startMetadataSync } from './pouchdb/syncMetadata'
 import { initializeIndexes } from './pouchdb/indexes'
 
 import self, { Subscription } from './composables/localStore/useSelf'
@@ -29,20 +30,48 @@ onMounted(async () => {
 
 const router = useRouter()
 
-// Watch for user authentication to start sync
+// Watch for user authentication to start metadata sync
+// Metadata sync should run continuously to keep user-warehouse relationships in sync
 watch(
   () => self.value.current_user,
   async (user) => {
     if (user) {
-      // Start PouchDB sync when user is authenticated
+      // Start metadata sync (users, user_warehouses, warehouses, stores)
+      // This runs continuously to keep metadata in sync across devices
+      try {
+        await startMetadataSync()
+      } catch (error) {
+        console.warn('Metadata sync initialization failed:', error)
+      }
+    }
+  },
+  { immediate: true }
+)
+
+// Watch for warehouse selection to start warehouse data sync
+// Sync only starts AFTER warehouse is selected (we need warehouse ID for database name)
+watch(
+  () => self.value.current_warehouse,
+  async (warehouse) => {
+    if (warehouse && self.value.current_user) {
+      // Start warehouse-specific data sync when warehouse is selected
       // Sync will fail gracefully if CouchDB is not available
       try {
         await startSync()
       } catch (error) {
         // Sync errors are handled internally, app continues in offline mode
-        console.warn('Sync initialization failed, continuing in offline mode:', error)
+        console.warn('Warehouse sync initialization failed, continuing in offline mode:', error)
       }
-    } else {
+    }
+  },
+  { immediate: true }
+)
+
+// Watch for user authentication
+watch(
+  () => self.value.current_user,
+  async (user) => {
+    if (!user) {
       // Redirect to auth if not authenticated
       if (router.currentRoute.value.name !== 'auth' && router.currentRoute.value.name !== 'auth-alt') {
         router.push({ name: 'auth' })
@@ -52,10 +81,13 @@ watch(
   { immediate: true }
 )
 
-// Check authentication on route changes
+// Check authentication and warehouse selection on route changes
 router.beforeEach((to, from, next) => {
   const isAuthenticated = !!self.value.current_user
+  const hasWarehouse = !!self.value.current_warehouse
   const isAuthRoute = to.name === 'auth' || to.name === 'auth-alt'
+  const isWarehouseSelectionRoute = to.name === 'WarehouseSelection'
+  const requiresWarehouse = to.meta.requiresWarehouse !== false // Default to true unless explicitly false
   const requiresAdmin = to.meta.requiresAdmin === true
   const isAdmin = self.value.current_user?.role === 'admin'
 
@@ -63,7 +95,13 @@ router.beforeEach((to, from, next) => {
     // Redirect to auth if not authenticated
     next({ name: 'auth' })
   } else if (isAuthenticated && isAuthRoute) {
-    // Redirect to POS (main page) if already authenticated
+    // Redirect to warehouse selection if already authenticated
+    next({ name: 'WarehouseSelection' })
+  } else if (isAuthenticated && !hasWarehouse && !isWarehouseSelectionRoute && requiresWarehouse) {
+    // Redirect to warehouse selection if authenticated but no warehouse selected
+    next({ name: 'WarehouseSelection' })
+  } else if (isAuthenticated && hasWarehouse && isWarehouseSelectionRoute) {
+    // Redirect to POS if warehouse already selected
     next({ name: 'PosPage' })
   } else if (requiresAdmin && !isAdmin) {
     // Redirect if admin access required but user is not admin
