@@ -128,6 +128,43 @@ async function loadWarehouses() {
     })
     warehouses.value = wResults
 
+    // If admin has no warehouse access and no warehouses exist, create default warehouse
+    if (self.value.current_user.role === 'admin' && accessibleWarehouses.value.length === 0) {
+      const allWarehouses = await queryDocs('warehouses', {
+        selector: {
+          _deleted: { $ne: true }
+        }
+      })
+      
+      // Only create default warehouse if no warehouses exist at all
+      if (allWarehouses.length === 0) {
+        console.log('Creating default warehouse for admin...')
+        const createdWarehouseId = await createDefaultWarehouseForAdmin()
+        
+        // Reload warehouses after creation
+        const uwResultsAfter = await queryDocs('user_warehouses', {
+          selector: {
+            user_id: self.value.current_user.id,
+            _deleted: { $ne: true }
+          }
+        })
+        userWarehouses.value = uwResultsAfter
+        
+        const wResultsAfter = await queryDocs('warehouses', {
+          selector: {
+            _deleted: { $ne: true }
+          }
+        })
+        warehouses.value = wResultsAfter
+        
+        // Auto-select the newly created warehouse
+        const newWarehouse = warehouses.value.find(w => w.id === createdWarehouseId)
+        if (newWarehouse) {
+          selectedWarehouse.value = newWarehouse
+        }
+      }
+    }
+
     // If user has only one warehouse, auto-select it
     if (accessibleWarehouses.value.length === 1) {
       selectedWarehouse.value = accessibleWarehouses.value[0]
@@ -146,6 +183,57 @@ async function loadWarehouses() {
     console.error('Error loading warehouses:', error)
   } finally {
     isLoading.value = false
+  }
+}
+
+async function createDefaultWarehouseForAdmin(): Promise<string> {
+  if (!self.value.current_user || self.value.current_user.role !== 'admin') {
+    throw new Error('Only admins can create default warehouses')
+  }
+
+  try {
+    const { upsertDocs } = await import('@/pouchdb/queries')
+    
+    // Create default warehouse
+    const newWarehouse = await upsertDocs('warehouses', [{
+      name: 'Main Warehouse',
+      address: null,
+      phone: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      synced: false,
+      deleted: false
+    }])
+    const warehouseId = newWarehouse[0].id
+
+    // Assign admin to warehouse
+    await upsertDocs('user_warehouses', [{
+      user_id: self.value.current_user.id,
+      warehouse_id: warehouseId,
+      role: 'admin',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      synced: false,
+      deleted: false
+    }])
+
+    // Create default store for the warehouse
+    await upsertDocs('stores', [{
+      warehouse_id: warehouseId,
+      name: 'Main Store',
+      address: null,
+      phone: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      synced: false,
+      deleted: false
+    }])
+
+    console.log('Default warehouse and store created successfully')
+    return warehouseId
+  } catch (error) {
+    console.error('Error creating default warehouse:', error)
+    throw error
   }
 }
 
