@@ -19,10 +19,50 @@
     <div class="flex-grow-1"></div>
     <MainFooter />
   </div>
+  <!-- Print choice modal -->
+  <div
+    v-if="showPrintModal"
+    class="modal fade show d-block"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title text-title">Print Document</h5>
+          <button type="button" class="btn-close" @click="closePrintModal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-3">Sale created successfully.</p>
+          <p class="mb-3">What would you like to print for this sale?</p>
+
+          <div class="d-flex flex-column gap-2">
+            <button
+              type="button"
+              class="btn style-one w-100"
+              :disabled="printDisabled"
+              @click="handlePrint()"
+            >
+              Print {{ currentDocLabel }}
+            </button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn style-four" @click="closePrintModal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backdrop -->
+  <div v-if="showPrintModal" class="modal-backdrop fade show"></div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+
 import { type Validation } from '@vuelidate/core'
 
 import { useOrderService } from '@/composables/services/useOrderService'
@@ -32,14 +72,28 @@ import MainSidebar from '../../components/Layouts/MainSidebar.vue'
 import SimplePosContent from '../../components/Sales/Pos/SimplePosContent.vue'
 import MainFooter from '../../components/Layouts/MainFooter.vue'
 
-import { defaultOrderForm } from '@/views/OrdersView/CreateOrderStepper/state'
+import { clientForm, defaultOrderForm } from '@/views/OrdersView/CreateOrderStepper/state'
 
 import type { TablesInsert } from '@/types/database.types'
+import { DocumentType } from '@/models/models'
 
+const documentTypes = [
+  { label: 'Voucher', value: DocumentType.Voucher },
+  { label: 'Delivery Note', value: DocumentType.DeliveryNote },
+  { label: 'Invoice', value: DocumentType.Invoice }
+]
+
+const router = useRouter()
 const orderService = useOrderService()
 
+const showPrintModal = ref(false)
 const orderlines = ref<TablesInsert<'order_lines'>[]>([])
 const order = ref<TablesInsert<'orders'>>(defaultOrderForm())
+
+const currentDocLabel = computed(() => {
+  const doc = documentTypes.find((d) => d.value === order.value.document_type)
+  return doc?.label || 'Voucher'
+})
 
 const handleSubmit = (v: Validation) => {
   v.order.$touch()
@@ -71,6 +125,31 @@ const handleSubmit = (v: Validation) => {
   })
 }
 
+function handlePrint() {
+  const order = orderService.upsertOrdersDb.data.value?.[0]
+  const orderId = order?.id as string | undefined
+
+  if (!orderId) {
+    showPrintModal.value = false
+    return
+  }
+
+  if (order.document_type === DocumentType.Invoice) {
+    router.push({ name: 'invoice', params: { order_id: orderId } })
+  } else if (order.document_type === DocumentType.Voucher) {
+    router.push({ name: 'voucher', params: { order_id: orderId } })
+  } else if (order.document_type === DocumentType.DeliveryNote) {
+    if (clientForm.value.rc) {
+      router.push({ name: 'invoice', params: { order_id: orderId } })
+    } else router.push({ name: 'voucher', params: { order_id: orderId } })
+  }
+  showPrintModal.value = false
+}
+
+function closePrintModal() {
+  showPrintModal.value = false
+}
+
 watch(
   () => orderService.upsertOrderlinesDb.isSuccess.value,
   (isSuccess: boolean) => {
@@ -78,7 +157,7 @@ watch(
       // Clear cart and reset
       orderlines.value = []
       order.value = defaultOrderForm()
-      alert('Sale completed successfully!')
+      showPrintModal.value = true
     }
   }
 )
