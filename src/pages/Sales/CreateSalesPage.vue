@@ -40,7 +40,6 @@
               </label>
             </div>
           </div>
-          {{ order.document_type }}
           <!-- Delivery form, required for Delivery Note -->
           <div v-if="order.document_type === DocumentType.DeliveryNote" class="mt-4">
             <DeliveryForm v-model:delivery="deliveryForm" />
