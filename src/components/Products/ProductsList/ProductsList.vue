@@ -30,6 +30,9 @@
                 <template v-if="column.key === 'price' || column.key === 'cost_price'">
                   {{ formatCurrency(product[column.key]) }}
                 </template>
+                <template v-else-if="column.key === 'stock_alert'">
+                  {{ getStockAlertValue(product) }}
+                </template>
                 <template v-else>
                   {{ product[column.key] ?? '-' }}
                 </template>
@@ -116,7 +119,7 @@ import { computed } from 'vue'
 import type { ProductData } from '@/composables/db/products/useGetProductsDb'
 import { useProductService } from '@/composables/services/useProductService'
 
-type ColumnKey = keyof ProductData | 'actions'
+type ColumnKey = keyof ProductData | 'actions' | 'stock_alert'
 
 interface Column {
   key: ColumnKey
@@ -135,16 +138,16 @@ const icons = {
 const columns: Column[] = [
   { key: 'name', label: 'NAME', sortable: true },
   { key: 'code', label: 'CODE', sortable: true },
-  { key: 'category', label: 'CATEGORY', sortable: true },
   { key: 'price', label: 'PRICE', sortable: true },
   { key: 'cost_price', label: 'COST PRICE', sortable: true },
   { key: 'qty', label: 'QUANTITY', sortable: true },
+  { key: 'stock_alert', label: 'STOCK ALERT', sortable: true },
   { key: 'actions', label: 'ACTION', align: 'start' }
 ]
 
-// Columns that map directly to product fields
+// Columns that map directly to product fields (including computed fields like stock_alert)
 const dataColumns = computed(() =>
-  columns.filter((c): c is Column & { key: keyof ProductData } => c.key !== 'actions')
+  columns.filter((c) => c.key !== 'actions')
 )
 
 const props = defineProps<{
@@ -158,6 +161,13 @@ const products = computed(() => props.products || [])
 function formatCurrency(value: number | null | undefined): string {
   if (value === null || value === undefined) return '-'
   return Number(value).toFixed(2)
+}
+
+// Get stock alert value - default to 10 if not set
+function getStockAlertValue(product: ProductData): string {
+  // If product has alert_qty field, use it, otherwise default to 10
+  const alertQty = product.alert_qty ?? product.stock_alert ?? 10
+  return String(alertQty)
 }
 
 async function deleteProduct(id: string) {

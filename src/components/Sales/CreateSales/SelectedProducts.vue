@@ -49,7 +49,7 @@
                 {{ product.code }}
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $ {{ product.cost }}
+                {{ product.cost }} DA
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
                 <span class="badge badge-success fw-semibold fs-14">
@@ -63,13 +63,33 @@
                 />
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $ {{ product.discount }}
+                <input
+                  type="number"
+                  :value="product.discount"
+                  @input="updateDiscount(product.id, ($event.target as HTMLInputElement).value)"
+                  step="0.01"
+                  min="0"
+                  class="form-control form-control-sm"
+                  style="width: 80px; display: inline-block;"
+                  placeholder="0.00"
+                />
+                <span class="ms-1">DA</span>
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $ {{ product.tax }}
+                <input
+                  type="number"
+                  :value="product.tax"
+                  @input="updateTax(product.id, ($event.target as HTMLInputElement).value)"
+                  step="0.01"
+                  min="0"
+                  class="form-control form-control-sm"
+                  style="width: 80px; display: inline-block;"
+                  placeholder="0.00"
+                />
+                <span class="ms-1">DA</span>
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                $ {{ product.subTotal }}
+                {{ product.subTotal }} DA
               </td>
               <td class="shadow-none lh-1 text-end pe-0">
                 <div
@@ -123,13 +143,21 @@ export default defineComponent({
       default: () => [],
     },
   },
-  emits: ["remove-product", "update-quantity"],
+  emits: ["remove-product", "update-quantity", "update-discount", "update-tax"],
   methods: {
     removeProduct(productId: number | string) {
       this.$emit("remove-product", productId);
     },
     updateQuantity(productId: number | string, quantity: number) {
       this.$emit("update-quantity", productId, quantity);
+    },
+    updateDiscount(productId: number | string, value: string) {
+      const discount = parseFloat(value) || 0;
+      this.$emit("update-discount", productId, discount);
+    },
+    updateTax(productId: number | string, value: string) {
+      const tax = parseFloat(value) || 0;
+      this.$emit("update-tax", productId, tax);
     },
   },
 });

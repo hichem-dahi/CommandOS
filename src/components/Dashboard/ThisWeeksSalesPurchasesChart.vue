@@ -12,6 +12,7 @@ import { computed } from 'vue'
 import { useOrdersQuery } from '@/composables/db/orders/useGetOrdersDb'
 import { OrderStatus } from '@/models/models'
 import { format, startOfWeek, eachDayOfInterval } from 'date-fns'
+import self from '@/composables/localStore/useSelf'
 
 const { q: ordersQuery } = useOrdersQuery()
 
@@ -24,14 +25,16 @@ const weekDays = computed(() =>
   })
 )
 
-// Get sales and purchases from this week
+// Get sales and purchases from this week (filtered by store)
 const thisWeekOrders = computed(() => {
   const orders = ordersQuery.rows.value || []
   const weekStartDate = weekStart.value
+  const store_id = self.value.current_store?.id
   
   return orders.filter((order: any) => {
     const orderDate = new Date(order.date)
     return orderDate >= weekStartDate && 
+           order.store_id === store_id &&
            (order.status === OrderStatus.Confirmed || order.status === OrderStatus.Pending)
   })
 })
@@ -60,38 +63,10 @@ const dailySales = computed(() => {
   })
 })
 
-// Group purchases by day of week
-const dailyPurchases = computed(() => {
-  const purchasesByDay = new Map<string, number>()
-  
-  // Initialize all days with 0
-  weekDays.value.forEach(day => {
-    purchasesByDay.set(format(day, 'yyyy-MM-dd'), 0)
-  })
-  
-  // Add actual purchases
-  thisWeekOrders.value
-    .filter((order: any) => order.type === 'order')
-    .forEach((order: any) => {
-      const dayKey = format(new Date(order.date), 'yyyy-MM-dd')
-      const current = purchasesByDay.get(dayKey) || 0
-      purchasesByDay.set(dayKey, current + (order.total_price || 0))
-    })
-  
-  return weekDays.value.map(day => {
-    const dayKey = format(day, 'yyyy-MM-dd')
-    return purchasesByDay.get(dayKey) || 0
-  })
-})
-
 const series = computed(() => [
   {
     name: "Sales",
     data: dailySales.value.map(val => Number(val.toFixed(2)))
-  },
-  {
-    name: "Purchases",
-    data: dailyPurchases.value.map(val => Number(val.toFixed(2)))
   }
 ])
 
@@ -103,7 +78,7 @@ const chartOptions = computed(() => ({
       show: false
     }
   },
-  colors: ["#4F46E5", "#BBBCF1"],
+  colors: ["#4F46E5"],
   plotOptions: {
     bar: {
       horizontal: false,
@@ -129,7 +104,7 @@ const chartOptions = computed(() => ({
   },
   yaxis: {
     title: {
-      text: "Revenue ($)",
+      text: "Revenue (DA)",
       style: {
         color: "#838A95"
       }
@@ -138,7 +113,7 @@ const chartOptions = computed(() => ({
       style: {
         colors: "#838A95"
       },
-      formatter: (val: number) => `$${val.toFixed(0)}`
+      formatter: (val: number) => `${val.toFixed(0)} DA`
     }
   },
   grid: {
@@ -170,7 +145,7 @@ const chartOptions = computed(() => ({
   },
   tooltip: {
     y: {
-      formatter: (val: number) => `$${val.toFixed(2)}`
+      formatter: (val: number) => `${val.toFixed(2)} DA`
     }
   }
 }))

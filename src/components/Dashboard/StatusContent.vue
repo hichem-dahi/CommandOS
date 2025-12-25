@@ -11,7 +11,7 @@
             <span class="d-block fs-14 fw-medium">
               {{ state.title }}
             </span>
-            <h4 class="fw-black mb-0 lh-1">${{ formatCurrency(state.value) }}</h4>
+            <h4 class="fw-black mb-0 lh-1">{{ formatCurrency(state.value) }} DA</h4>
           </div>
         </div>
       </div>
@@ -29,14 +29,8 @@ import self from '@/composables/localStore/useSelf'
 import walletMoneyBlur from '@/assets/img/icons/wallet-money-2.svg'
 import walletMoney from '@/assets/img/icons/wallet-money.svg'
 
-import walletAddBlur from '@/assets/img/icons/wallet-add-2.svg'
-import walletAdd from '@/assets/img/icons/wallet-add.svg'
-
 import moneySendBlur from '@/assets/img/icons/money-send-2.svg'
 import moneySend from '@/assets/img/icons/money-send.svg'
-
-import moneyChangeBlur from '@/assets/img/icons/money-change-2.svg'
-import moneyChange from '@/assets/img/icons/money-change.svg'
 
 const { q: ordersQuery } = useOrdersQuery()
 
@@ -57,23 +51,12 @@ const sales = computed(() => {
   )
 })
 
-// Get purchases (type === 'order' and status === Confirmed)
-const purchases = computed(() => {
-  return storeOrders.value.filter((order: any) => 
-    order.type === 'order' && order.status === OrderStatus.Confirmed
-  )
-})
-
 // Calculate totals
 const totalSales = computed(() => {
   return sales.value.reduce((sum: number, order: any) => sum + (order.total_price || 0), 0)
 })
 
-const totalPurchases = computed(() => {
-  return purchases.value.reduce((sum: number, order: any) => sum + (order.total_price || 0), 0)
-})
-
-// Sales returns (cancelled sales)
+// Sales returns (cancelled sales) - calculate using product cost prices
 const salesReturns = computed(() => {
   return storeOrders.value.filter((order: any) => 
     order.type === 'sale' && order.status === OrderStatus.Cancelled
@@ -81,18 +64,26 @@ const salesReturns = computed(() => {
 })
 
 const totalSalesReturns = computed(() => {
-  return salesReturns.value.reduce((sum: number, order: any) => sum + (order.total_price || 0), 0)
-})
-
-// Purchase returns (cancelled orders)
-const purchaseReturns = computed(() => {
-  return storeOrders.value.filter((order: any) => 
-    order.type === 'order' && order.status === OrderStatus.Cancelled
-  )
-})
-
-const totalPurchaseReturns = computed(() => {
-  return purchaseReturns.value.reduce((sum: number, order: any) => sum + (order.total_price || 0), 0)
+  return salesReturns.value.reduce((sum: number, order: any) => {
+    // For sales returns, calculate from order lines using cost prices
+    if (order.order_lines && order.order_lines.length > 0) {
+      const orderTotal = order.order_lines.reduce((lineSum: number, line: any) => {
+        // Use unit_cost_price if available
+        if (line.unit_cost_price != null && line.unit_cost_price !== undefined) {
+          return lineSum + (Number(line.unit_cost_price) * (line.qte || 0))
+        }
+        // Fallback to product cost_price
+        if (line.product?.cost_price != null && line.product.cost_price !== undefined) {
+          return lineSum + (Number(line.product.cost_price) * (line.qte || 0))
+        }
+        // Last resort: use unit_price
+        return lineSum + (Number(line.unit_price || 0) * (line.qte || 0))
+      }, 0)
+      return sum + orderTotal
+    }
+    // Fallback to total_price if no order lines
+    return sum + (Number(order.total_price) || 0)
+  }, 0)
 })
 
 const status = computed(() => [
@@ -105,24 +96,10 @@ const status = computed(() => [
   },
   {
     id: 2,
-    imgBlurIcon: walletAddBlur,
-    imgIcon: walletAdd,
-    title: 'PURCHASES',
-    value: totalPurchases.value
-  },
-  {
-    id: 3,
     imgBlurIcon: moneySendBlur,
     imgIcon: moneySend,
     title: 'SALES RETURN',
     value: totalSalesReturns.value
-  },
-  {
-    id: 4,
-    imgBlurIcon: moneyChangeBlur,
-    imgIcon: moneyChange,
-    title: 'PURCHASES RETURN',
-    value: totalPurchaseReturns.value
   }
 ])
 

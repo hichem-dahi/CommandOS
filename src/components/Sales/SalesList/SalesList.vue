@@ -19,10 +19,17 @@
                 </div>
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
+                ORDER #
+                <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
+              </th>
+              <th scope="col" class="text-title fw-normal fs-14 pt-0">
                 CUSTOMER
                 <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">ORDER DETAILS</th>
+              <th scope="col" class="text-title fw-normal fs-14 pt-0">
+                DOC TYPE
+              </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
                 STATUS
                 <img class="ms-2" src="../../../assets/img/icons/up-down-aroow.svg" alt="Image" />
@@ -44,7 +51,7 @@
           </thead>
           <tbody>
             <tr v-if="sales.length === 0">
-              <td colspan="8" class="text-center py-4">
+              <td colspan="9" class="text-center py-4">
                 <span class="text-optional fs-14">No sales found</span>
               </td>
             </tr>
@@ -66,6 +73,11 @@
                 </div>
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
+                <div class="order-number">
+                  {{ getOrderNumber(sale) }}
+                </div>
+              </td>
+              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
                 {{ getCustomerName(sale) }}
               </td>
               <td class="shadow-none fs-14 fw-normal text-paragraph">
@@ -76,17 +88,33 @@
                   </div>
                 </div>
                 <span v-else class="text-muted">No items</span>
+                <div v-if="sale.notes" class="notes-indicator mt-1" :title="sale.notes">
+                  <span class="text-muted fs-12">
+                    <img src="../../../assets/img/icons/edit.svg" alt="Notes" class="notes-icon" />
+                    Notes
+                  </span>
+                </div>
+              </td>
+              <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
+                <span :class="`badge ${getDocumentTypeBadge(sale.document_type).class} fs-12 fw-normal`" :title="`Type: ${sale.document_type} (${typeof sale.document_type})`">
+                  {{ getDocumentTypeBadge(sale.document_type).label }}
+                </span>
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
                 <span :class="`badge ${getStatusBadge(sale.status).class} fs-14 fw-normal`">
                   {{ getStatusBadge(sale.status).label }}
                 </span>
+                <div class="payment-status mt-1">
+                  <span :class="getPaymentStatusClass(sale)" class="fs-12">
+                    {{ getPaymentStatus(sale) }}
+                  </span>
+                </div>
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
                 {{ formatMoney(sale.total_price) }}
               </td>
               <td class="shadow-none lh-1 fs-14 fw-normal text-paragraph">
-                {{ formatMoney(sale.reduction) }}
+                {{ formatMoney(sale.paid_price) }}
               </td>
               <td
                 class="shadow-none lh-1 fs-14 fw-normal text-paragraph text-warning"
@@ -99,14 +127,25 @@
                   <a
                     href="javascript:void(0)"
                     title="View"
-                    data-bs-toggle="modal"
-                    data-bs-target="#detailsModal"
+                    @click="openSaleDetails(sale)"
                   >
                     <img src="../../../assets/img/icons/eye.svg" alt="Image" />
                   </a>
-                  <router-link :to="`/edit-sales/${sale.id}`" title="Edit">
+                  <router-link 
+                    v-if="sale.status === OrderStatus.Pending"
+                    :to="`/edit-sales/${sale.id}`" 
+                    title="Edit"
+                  >
                     <img src="../../../assets/img/icons/edit.svg" alt="Image" />
                   </router-link>
+                  <button
+                    v-if="sale.status === OrderStatus.Pending"
+                    class="btn btn-sm btn-success ms-2"
+                    title="Confirm Order"
+                    @click="confirmOrder(sale.id)"
+                  >
+                    Confirm
+                  </button>
                   <a
                     class="delete-btn"
                     href="javascript:void(0)"
@@ -155,17 +194,51 @@
       </ul>
     </div>
   </div>
+
+  <!-- Sales Details Modal -->
+  <SalesDetails :sale="selectedSale" @close="selectedSale = null" />
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref, nextTick } from 'vue'
 import { format } from 'date-fns'
 import { useOrdersQuery, type OrderData } from '@/composables/db/orders/useGetOrdersDb'
-import { OrderStatus } from '@/models/models'
+import { OrderStatus, DocumentType } from '@/models/models'
 import { useSoftDeleteOrdersDb } from '@/composables/db/orders/useSoftDeleteOrdersDb'
+import { useOrderService } from '@/composables/services/useOrderService'
+import SalesDetails from './SalesDetails.vue'
 
 const { q: ordersQuery, isReady, params } = useOrdersQuery()
 const softDeleteOrdersDb = useSoftDeleteOrdersDb()
+const orderService = useOrderService()
+
+// Selected sale for details modal
+const selectedSale = ref<any>(null)
+
+// Function to open sale details modal
+const openSaleDetails = (sale: any) => {
+  selectedSale.value = sale
+  // Use nextTick to ensure DOM is updated, then open modal
+  nextTick(() => {
+    const modalElement = document.getElementById('detailsModal')
+    if (modalElement) {
+      // Check if Bootstrap is available
+      if ((window as any).bootstrap) {
+        const modal = new (window as any).bootstrap.Modal(modalElement)
+        modal.show()
+      } else {
+        // Fallback: use data attributes if Bootstrap isn't loaded yet
+        modalElement.classList.add('show')
+        modalElement.style.display = 'block'
+        document.body.classList.add('modal-open')
+        const backdrop = document.createElement('div')
+        backdrop.className = 'modal-backdrop fade show'
+        backdrop.id = 'modalBackdrop'
+        document.body.appendChild(backdrop)
+      }
+    }
+  })
+}
 
 // Set filters for sales only
 onMounted(() => {
@@ -204,10 +277,121 @@ const getCustomerName = (order: any) => {
   return order.individual?.name || order.client?.name || 'Walk-in'
 }
 
+const getOrderNumber = (order: any) => {
+  if (order.id) {
+    return `#${order.id.substring(0, 8).toUpperCase()}`
+  }
+  if (order.index) {
+    return `#${order.index}`
+  }
+  return 'N/A'
+}
+
+const getDocumentTypeBadge = (docType?: DocumentType | number | string) => {
+  // Handle enum, numeric, and string values
+  // Convert to number if it's a string
+  let type: number
+  
+  // Debug: log the incoming value
+  if (docType !== undefined && docType !== null) {
+    console.log('Document type received:', docType, 'Type:', typeof docType)
+  }
+  
+  if (typeof docType === 'string') {
+    type = parseInt(docType, 10)
+    if (isNaN(type)) {
+      // Try to match string values
+      const lower = docType.toLowerCase()
+      if (lower.includes('invoice') && !lower.includes('proforma')) {
+        type = 1
+      } else if (lower.includes('proforma')) {
+        type = 4
+      } else if (lower.includes('voucher') || lower.includes('receipt')) {
+        type = 3
+      } else if (lower.includes('delivery')) {
+        type = 2
+      }
+    }
+  } else if (typeof docType === 'number') {
+    type = docType
+  } else if (docType !== undefined && docType !== null) {
+    type = docType as number
+  } else {
+    return { label: 'N/A', class: 'badge-secondary' }
+  }
+
+  // Handle NaN case
+  if (isNaN(type)) {
+    console.warn('Invalid document type:', docType, 'Type:', typeof docType)
+    return { label: 'N/A', class: 'badge-secondary' }
+  }
+
+  switch (type) {
+    case DocumentType.Invoice:
+    case 1:
+      return { label: 'Invoice', class: 'badge-primary' }
+    case DocumentType.DeliveryNote:
+    case 2:
+      return { label: 'Delivery', class: 'badge-warning' }
+    case DocumentType.Voucher:
+    case 3:
+      return { label: 'Receipt', class: 'badge-success' }
+    case DocumentType.Proforma:
+    case 4:
+      return { label: 'Proforma', class: 'badge-info' }
+    default:
+      console.warn('Unknown document type:', type, 'Original:', docType, 'Type:', typeof docType)
+      return { label: `Type ${type}`, class: 'badge-secondary' }
+  }
+}
+
+const getPaymentStatus = (sale: any) => {
+  const total = sale.total_price ?? 0
+  const paid = sale.paid_price ?? 0
+  const remaining = total - paid
+
+  if (remaining <= 0) {
+    return 'Paid'
+  } else if (paid > 0) {
+    return 'Partial'
+  } else {
+    return 'Unpaid'
+  }
+}
+
+const getPaymentStatusClass = (sale: any) => {
+  const status = getPaymentStatus(sale)
+  switch (status) {
+    case 'Paid':
+      return 'text-success'
+    case 'Partial':
+      return 'text-warning'
+    case 'Unpaid':
+      return 'text-danger'
+    default:
+      return 'text-muted'
+  }
+}
+
 async function deleteSale(id: string) {
   if (!confirm('Are you sure you want to delete this sale?')) return
   softDeleteOrdersDb.ids.value = [id]
   await softDeleteOrdersDb.execute()
+}
+
+async function confirmOrder(orderId: string) {
+  if (!confirm('Are you sure you want to confirm this order? Stock will be deducted.')) return
+  const result = await orderService.confirmOrder(orderId)
+  if (result.success) {
+    alert('Order confirmed successfully! Stock has been deducted.')
+    // Refresh the list
+    isReady.value = false
+    setTimeout(() => {
+      isReady.value = true
+    }, 100)
+  } else {
+    alert(`Failed to confirm order: ${result.error || 'Unknown error'}`)
+  }
 }
 </script>
 
@@ -229,5 +413,27 @@ async function deleteSale(id: string) {
 
 .order-details::-webkit-scrollbar-thumb:hover {
   background: #a0aec0;
+}
+
+.order-number {
+  font-weight: 600;
+  color: #6366f1;
+  font-family: monospace;
+}
+
+.notes-indicator {
+  cursor: help;
+}
+
+.notes-icon {
+  width: 12px;
+  height: 12px;
+  opacity: 0.6;
+  margin-right: 2px;
+}
+
+.payment-status {
+  display: block;
+  margin-top: 4px;
 }
 </style>

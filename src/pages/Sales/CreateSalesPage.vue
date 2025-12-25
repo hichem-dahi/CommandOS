@@ -8,9 +8,9 @@
     <div class="row mb-40">
       <div class="col-lg-4">
         <div class="form-group mb-25">
-          <label class="d-block fs-14 text-black mb-2">Date</label>
+          <label class="d-block fs-14 text-black mb-2">Date & Time</label>
           <input
-            type="date"
+            type="datetime-local"
             v-model="saleDate"
             class="w-100 h-55 bg_ash border-0 rounded-1 fs-14 text-black bg-white"
           />
@@ -56,17 +56,6 @@
                 v-model="newCustomer.phone"
                 class="w-100 h-45 bg_ash border-0 rounded-1 fs-14 text-black bg-white"
                 placeholder="Phone"
-              />
-            </div>
-          </div>
-          <div class="col-md-4">
-            <div class="form-group mb-15">
-              <label class="d-block fs-14 text-black mb-2">Address</label>
-              <input
-                type="text"
-                v-model="newCustomer.address"
-                class="w-100 h-45 bg_ash border-0 rounded-1 fs-14 text-black bg-white"
-                placeholder="Address"
               />
             </div>
           </div>
@@ -144,14 +133,68 @@
           :products="selectedProducts"
           @remove-product="removeProduct"
           @update-quantity="updateProductQuantity"
+          @update-discount="updateProductDiscount"
+          @update-tax="updateProductTax"
         />
       </div>
     </div>
     <SubmitPurchase
+      :subtotal="subtotal"
+      :order-discount="orderDiscount"
+      :tax-rate="taxRate"
+      :tax-amount="taxAmount"
       :grand-total="grandTotal"
       :is-submitting="orderService.isCreatingSale.value"
+      :payment-method="paymentMethod"
+      :paid-amount="paidAmount"
+      :document-type="documentType"
+      :notes="notes"
+      :shipping-cost="shippingCost"
+      :delivery-address="deliveryAddress"
+      :delivery-city="deliveryCity"
+      :delivery-postal-code="deliveryPostalCode"
+      :delivery-country="deliveryCountry"
+      :delivery-notes="deliveryNotes"
       @submit="handleSubmitSale"
+      @save-draft="handleSaveDraft"
+      @update:payment-method="paymentMethod = $event"
+      @update:paid-amount="paidAmount = $event"
+      @update:document-type="documentType = $event"
+      @update:notes="notes = $event"
+      @update:order-discount="orderDiscount = $event"
+      @update:tax-rate="taxRate = $event"
+      @update:shipping-cost="shippingCost = $event"
+      @update:delivery-address="deliveryAddress = $event"
+      @update:delivery-city="deliveryCity = $event"
+      @update:delivery-postal-code="deliveryPostalCode = $event"
+      @update:delivery-country="deliveryCountry = $event"
+      @update:delivery-notes="deliveryNotes = $event"
     />
+
+    <!-- Success Message Modal -->
+    <div v-if="showSuccessMessage" class="success-modal-overlay" @click.self="closeSuccessMessage">
+      <div class="success-modal">
+        <div class="success-icon">✓</div>
+        <h2 class="success-title">Sale Completed Successfully!</h2>
+        <div class="success-info">
+          <p><strong>Order Number:</strong> {{ createdOrderNumber }}</p>
+          <p><strong>Document Type:</strong> {{ createdDocumentType }}</p>
+          <p><strong>Total:</strong> {{ formatMoney(createdOrderTotal) }} DA</p>
+          <p><strong>Paid:</strong> {{ formatMoney(createdOrderPaid) }} DA</p>
+          <p v-if="createdOrderRemaining > 0" class="remaining-amount">
+            <strong>Remaining:</strong> {{ formatMoney(createdOrderRemaining) }} DA
+          </p>
+        </div>
+        <div class="success-actions">
+          <button @click="printDocument" class="btn-print">
+            Print {{ createdDocumentType }}
+          </button>
+          <button @click="closeSuccessMessage" class="btn-close">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
 
     <div class="flex-grow-1"></div>
     <MainFooter />
@@ -160,6 +203,9 @@
 
 <script lang="ts">
 import { defineComponent } from "vue";
+import { printDocument } from "@/utils/printDocument";
+import { DocumentType, OrderStatus } from "@/models/models";
+import { getDoc } from "@/pouchdb/queries";
 import { computed, ref, watch } from "vue";
 
 import MainHeader from "../../components/Layouts/MainHeader.vue";
@@ -295,10 +341,9 @@ export default defineComponent({
 
       if (existingIndex >= 0) {
         // Increment quantity if product already exists
-        selectedProducts.value[existingIndex].quantity += 1;
-        selectedProducts.value[existingIndex].subTotal =
-          selectedProducts.value[existingIndex].quantity *
-          selectedProducts.value[existingIndex].cost;
+        const existing = selectedProducts.value[existingIndex];
+        existing.quantity += 1;
+        recalculateProductSubtotal(existing);
       } else {
         // Add new product to selected products
         selectedProducts.value.push({
@@ -307,8 +352,8 @@ export default defineComponent({
           code: product.code || product.bar_code || "",
           stock: "0", // TODO: Get actual stock from product_qty
           cost: product.price.toFixed(2),
-          discount: "00.00",
-          tax: "00.00",
+          discount: "0.00",
+          tax: "0.00",
           quantity: 1,
           subTotal: product.price.toFixed(2),
         });
@@ -328,27 +373,234 @@ export default defineComponent({
       const product = selectedProducts.value.find((p) => p.id === productId);
       if (product) {
         product.quantity = Math.max(1, quantity);
-        product.subTotal = (product.quantity * parseFloat(product.cost)).toFixed(2);
+        recalculateProductSubtotal(product);
       }
     }
 
-    const grandTotal = computed(() =>
+    function updateProductDiscount(productId: number | string, discount: number) {
+      const product = selectedProducts.value.find((p) => p.id === productId);
+      if (product) {
+        product.discount = Math.max(0, discount).toFixed(2);
+        recalculateProductSubtotal(product);
+      }
+    }
+
+    function updateProductTax(productId: number | string, tax: number) {
+      const product = selectedProducts.value.find((p) => p.id === productId);
+      if (product) {
+        product.tax = Math.max(0, tax).toFixed(2);
+        recalculateProductSubtotal(product);
+      }
+    }
+
+    function recalculateProductSubtotal(product: any) {
+      const cost = parseFloat(product.cost) || 0;
+      const discount = parseFloat(product.discount) || 0;
+      const tax = parseFloat(product.tax) || 0;
+      // Calculate subtotal: (cost * quantity) - discount + tax
+      product.subTotal = ((cost * product.quantity) - discount + tax).toFixed(2);
+    }
+
+    // Calculate subtotal (sum of all product subtotals)
+    const subtotal = computed(() =>
       selectedProducts.value.reduce(
         (sum, p) => sum + parseFloat(p.subTotal || "0"),
         0
       )
     );
 
-    // Clear cart and notify on successful sale
+    // Order-level discount (will be added as prop)
+    const orderDiscount = ref(0);
+    
+    // Tax rate (percentage, e.g., 19 for 19%)
+    const taxRate = ref(19); // Default 19% VAT
+
+    // Shipping information
+    const shippingCost = ref(0);
+    const deliveryAddress = ref("");
+    const deliveryCity = ref("");
+    const deliveryPostalCode = ref("");
+    const deliveryCountry = ref("");
+    const deliveryNotes = ref("");
+    
+    // Calculate tax amount (on subtotal after discount)
+    const taxAmount = computed(() => {
+      const baseAmount = subtotal.value - orderDiscount.value;
+      return (baseAmount * taxRate.value) / 100;
+    });
+
+    // Calculate grand total (subtotal - discount + tax + shipping)
+    const grandTotal = computed(() => {
+      return subtotal.value - orderDiscount.value + taxAmount.value + shippingCost.value;
+    });
+
+    // Store created order data for printing
+    const createdOrderData = ref<{
+      orderId?: string
+      orderDate?: string
+      documentType?: DocumentType
+      total: number
+      paid: number
+      lines: Array<{
+        name: string
+        qte: number
+        unit_price: number
+        total_price: number
+      }>
+      customerName?: string
+      customerPhone?: string
+      paymentMethod?: string
+      notes?: string
+    } | null>(null);
+
+    const showSuccessMessage = ref(false);
+    const createdOrderNumber = ref("");
+    const createdDocumentType = ref("");
+    const createdOrderTotal = ref(0);
+    const createdOrderPaid = ref(0);
+    const createdOrderRemaining = computed(() => createdOrderTotal.value - createdOrderPaid.value);
+
+    // Watch for successful sale creation
     watch(
       () => orderService.upsertOrderlinesDb.isSuccess.value,
-      (isSuccess: boolean) => {
+      async (isSuccess: boolean) => {
         if (isSuccess) {
+          // Get the created order information
+          const order = orderService.upsertOrdersDb.data.value?.[0];
+          const orderId = order?.id;
+          const orderDate = order?.date;
+          const documentType = order?.document_type || DocumentType.Voucher;
+          const total = order?.total_price || 0;
+          const paid = order?.paid_price || 0;
+          const paymentMethod = order?.payment_method || "cash";
+          const notes = order?.notes || undefined;
+
+          // Get customer info if individual_id exists
+          let customerName: string | undefined;
+          let customerPhone: string | undefined;
+          if (order?.individual_id) {
+            try {
+              const customer = await getDoc("individuals", order.individual_id);
+              if (customer) {
+                customerName = customer.name;
+                customerPhone = customer.phone;
+              }
+            } catch (error) {
+              console.error("Error fetching customer:", error);
+            }
+          }
+
+          // Get order lines from the original selected products (we have product names already)
+          // Use the order lines data if available, otherwise fall back to selectedProducts
+          const orderLines = orderService.upsertOrderlinesDb.data.value || [];
+          const lines = orderLines.length > 0
+            ? await Promise.all(
+                orderLines.map(async (line: any) => {
+                  let productName = "Unknown Product";
+                  // Try to find in selectedProducts first (faster)
+                  const selectedProduct = selectedProducts.value.find((p: any) => p.id === line.product_id);
+                  if (selectedProduct) {
+                    productName = selectedProduct.product || selectedProduct.name || productName;
+                  } else if (line.product_id) {
+                    // Fallback to database lookup
+                    try {
+                      const product = await getDoc("products", line.product_id);
+                      if (product) {
+                        productName = product.name || productName;
+                      }
+                    } catch (error) {
+                      console.error("Error fetching product:", error);
+                    }
+                  }
+                  return {
+                    name: productName,
+                    qte: line.qte || 0,
+                    unit_price: line.unit_price || 0,
+                    total_price: line.total_price || 0,
+                  };
+                })
+              )
+            : selectedProducts.value.map((p: any) => ({
+                name: p.product || p.name || "Unknown Product",
+                qte: p.quantity || 0,
+                unit_price: parseFloat(p.cost) || 0,
+                total_price: parseFloat(p.subTotal) || 0,
+              }));
+
+          // Store order data for printing
+          createdOrderData.value = {
+            orderId,
+            orderDate,
+            documentType,
+            total,
+            paid,
+            lines,
+            customerName,
+            customerPhone,
+            paymentMethod,
+            notes,
+          };
+
+          // Set display values
+          createdOrderNumber.value = orderId
+            ? `#${orderId.substring(0, 8).toUpperCase()}`
+            : `#${Date.now().toString().substring(5)}`;
+          
+          const docTypeNames: Record<number, string> = {
+            [DocumentType.Invoice]: "Invoice",
+            [DocumentType.Voucher]: "Receipt",
+            [DocumentType.Proforma]: "Proforma Invoice",
+            [DocumentType.DeliveryNote]: "Delivery Note",
+          };
+          createdDocumentType.value = docTypeNames[documentType] || "Document";
+          createdOrderTotal.value = total;
+          createdOrderPaid.value = paid;
+
+          // Clear form - only clear products (other fields are in data() and can't be accessed from setup())
           selectedProducts.value = [];
-          alert("Sale completed successfully!");
+
+          // Show success message only for confirmed orders
+          if (order.status === OrderStatus.Confirmed) {
+            showSuccessMessage.value = true;
+          } else {
+            // For draft orders, show different message
+            alert(`Draft order saved successfully!\nOrder Number: ${createdOrderNumber.value}\nStatus: Pending\n\nYou can confirm this order later from the sales list.`);
+            showSuccessMessage.value = false;
+          }
+        }
+      },
+      { immediate: false }
+    );
+
+    // Watch for errors
+    watch(
+      () => orderService.error.value,
+      (error) => {
+        if (error && orderService.isCreatingSale.value) {
+          console.error('Sale creation error:', error);
+          // Error is already handled in useOrderService, but we can add additional handling here if needed
         }
       }
     );
+
+    async function handlePrintDocument() {
+      if (!createdOrderData.value) return;
+      
+      await printDocument(createdOrderData.value);
+    }
+
+    function closeSuccessMessage() {
+      showSuccessMessage.value = false;
+      createdOrderData.value = null;
+      // Reset form fields when closing success message
+      // These will be accessed via the component instance
+    }
+
+    // Function to reset form (will be called from methods)
+    function resetFormFields() {
+      // This will be called from handleSubmitSale and handleSaveDraft after success
+      // We'll use a different approach - reset in the methods themselves
+    }
 
     return {
       warehouseId,
@@ -358,7 +610,17 @@ export default defineComponent({
       showProductSuggestions,
       filteredProducts,
       selectedProducts,
+      subtotal,
+      orderDiscount,
+      taxRate,
+      taxAmount,
       grandTotal,
+      shippingCost,
+      deliveryAddress,
+      deliveryCity,
+      deliveryPostalCode,
+      deliveryCountry,
+      deliveryNotes,
       orderService,
       formatMoney,
       onProductSearchInput,
@@ -366,21 +628,62 @@ export default defineComponent({
       selectProduct,
       removeProduct,
       updateProductQuantity,
+      updateProductDiscount,
+      updateProductTax,
+      showSuccessMessage,
+      createdOrderNumber,
+      createdDocumentType,
+      createdOrderTotal,
+      createdOrderPaid,
+      createdOrderRemaining,
+          printDocument: handlePrintDocument,
+          closeSuccessMessage,
     };
   },
   data() {
     return {
-      saleDate: new Date().toISOString().slice(0, 10),
+      saleDate: (() => {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        return `${year}-${month}-${day}T${hours}:${minutes}`;
+      })(),
       selectedCustomerId: "",
       isAddingCustomer: false,
       newCustomer: {
         name: "",
         phone: "",
-        address: "",
       },
+      // Payment fields
+      paymentMethod: "cash",
+      paidAmount: 0, // Will be set to grandTotal via watch
+      documentType: 3, // DocumentType.Voucher
+      notes: "",
     };
   },
+  watch: {
+    grandTotal(newTotal: number) {
+      // Auto-set paid amount to total when total changes (if not already set or if it exceeds new total)
+      if (this.paidAmount === 0 || this.paidAmount > newTotal) {
+        this.paidAmount = newTotal;
+      }
+    },
+  },
   methods: {
+    // Helper method to get current datetime in local format (YYYY-MM-DDTHH:mm)
+    getCurrentDateTimeLocal() {
+      const now = new Date();
+      // Get local datetime string in format YYYY-MM-DDTHH:mm
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      return `${year}-${month}-${day}T${hours}:${minutes}`;
+    },
     handleSubmitSale() {
       if (!this.selectedCustomerId) {
         alert("Please select a customer before submitting the sale.");
@@ -394,21 +697,136 @@ export default defineComponent({
 
       if (this.orderService.isCreatingSale.value) return;
 
-      const lines = this.selectedProducts.map((p: any) => ({
-        product_id: p.id,
-        qte: p.quantity,
-        unit_price: parseFloat(p.cost),
-        total_price: p.quantity * parseFloat(p.cost),
-        unit_cost_price: null,
-      }));
+      // Validate payment method
+      if (!this.paymentMethod) {
+        alert("Please select a payment method.");
+        return;
+      }
+
+      // Validate payment amount
+      if (this.paidAmount < 0) {
+        alert("Payment amount cannot be negative.");
+        return;
+      }
+
+      if (this.paidAmount > this.grandTotal) {
+        alert("Payment amount cannot exceed total amount.");
+        return;
+      }
+
+      // Warn if partial payment and document type is Voucher
+      if (this.paidAmount < this.grandTotal && this.documentType === 3) {
+        const remaining = (this.grandTotal - this.paidAmount).toFixed(2);
+        if (!confirm(`Partial payment detected. Remaining: ${remaining} DA. Continue with Voucher?`)) {
+          return;
+        }
+      }
+
+      const lines = this.selectedProducts.map((p: any) => {
+        const cost = parseFloat(p.cost) || 0;
+        const discount = parseFloat(p.discount) || 0;
+        const tax = parseFloat(p.tax) || 0;
+        const lineTotal = (cost * p.quantity) - discount + tax;
+        
+        return {
+          product_id: p.id,
+          qte: p.quantity,
+          unit_price: cost,
+          total_price: Math.max(0, lineTotal), // Ensure non-negative
+          unit_cost_price: null,
+        };
+      });
+
+      // Convert datetime-local format to ISO string for the order
+      const orderDate = this.saleDate 
+        ? new Date(this.saleDate).toISOString()
+        : new Date().toISOString();
+
+      // Calculate total tax from all product taxes + order tax
+      const totalProductTax = this.selectedProducts.reduce(
+        (sum, p) => sum + (parseFloat(p.tax) || 0),
+        0
+      );
+      const totalTax = totalProductTax + this.taxAmount;
 
       this.orderService.createSale({
         lines,
         total: this.grandTotal,
-        paid: this.grandTotal,
-        reduction: 0,
-        payment_method: "cash",
+        paid: this.paidAmount,
+        reduction: this.orderDiscount, // Order-level discount
+        payment_method: this.paymentMethod,
+        date: orderDate,
         individual_id: this.selectedCustomerId,
+        document_type: this.documentType,
+        notes: this.notes || undefined,
+        tva: totalTax, // Total tax amount
+        status: OrderStatus.Confirmed, // Regular sale is confirmed
+        shipping_cost: this.shippingCost || 0,
+        delivery_address: this.deliveryAddress || undefined,
+        delivery_city: this.deliveryCity || undefined,
+        delivery_postal_code: this.deliveryPostalCode || undefined,
+        delivery_country: this.deliveryCountry || undefined,
+        delivery_notes: this.deliveryNotes || undefined,
+      });
+    },
+    handleSaveDraft() {
+      if (!this.selectedCustomerId) {
+        alert("Please select a customer before saving the draft.");
+        return;
+      }
+
+      if (!this.selectedProducts.length) {
+        alert("Please add at least one product before saving the draft.");
+        return;
+      }
+
+      if (this.orderService.isCreatingSale.value) return;
+
+      const lines = this.selectedProducts.map((p: any) => {
+        const cost = parseFloat(p.cost) || 0;
+        const discount = parseFloat(p.discount) || 0;
+        const tax = parseFloat(p.tax) || 0;
+        const lineTotal = (cost * p.quantity) - discount + tax;
+        
+        return {
+          product_id: p.id,
+          qte: p.quantity,
+          unit_price: cost,
+          total_price: Math.max(0, lineTotal),
+          unit_cost_price: null,
+        };
+      });
+
+      // Convert datetime-local format to ISO string for the order
+      const orderDate = this.saleDate 
+        ? new Date(this.saleDate).toISOString()
+        : new Date().toISOString();
+
+      // Calculate total tax from all product taxes + order tax
+      const totalProductTax = this.selectedProducts.reduce(
+        (sum, p) => sum + (parseFloat(p.tax) || 0),
+        0
+      );
+      const totalTax = totalProductTax + this.taxAmount;
+
+      this.orderService.createSale({
+        lines,
+        total: this.grandTotal,
+        paid: 0, // Draft orders have no payment yet
+        reduction: this.orderDiscount,
+        payment_method: this.paymentMethod,
+        date: orderDate,
+        individual_id: this.selectedCustomerId,
+        document_type: this.documentType,
+        notes: this.notes || undefined,
+        tva: totalTax,
+        status: OrderStatus.Pending, // Draft order is pending
+        shipping_cost: this.shippingCost || 0,
+        delivery_address: this.deliveryAddress || undefined,
+        delivery_city: this.deliveryCity || undefined,
+        delivery_postal_code: this.deliveryPostalCode || undefined,
+        delivery_country: this.deliveryCountry || undefined,
+        delivery_notes: this.deliveryNotes || undefined,
       });
     },
     onCustomerChange() {
@@ -431,7 +849,7 @@ export default defineComponent({
         this.selectedCustomerId = created.id;
       }
 
-      this.newCustomer = { name: "", phone: "", address: "" };
+      this.newCustomer = { name: "", phone: "" };
       this.isAddingCustomer = false;
     },
     cancelNewCustomer() {
@@ -439,7 +857,7 @@ export default defineComponent({
       if (this.selectedCustomerId === "__new__") {
         this.selectedCustomerId = "";
       }
-      this.newCustomer = { name: "", phone: "", address: "" };
+      this.newCustomer = { name: "", phone: "" };
     },
   },
 });
@@ -472,5 +890,123 @@ export default defineComponent({
 
 .suggestion-item:hover {
   background-color: #f8f9fa;
+}
+
+/* Success Modal Styles */
+.success-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.success-modal {
+  background: white;
+  border-radius: 12px;
+  padding: 30px;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.success-icon {
+  width: 60px;
+  height: 60px;
+  background-color: #4caf50;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 36px;
+  font-weight: bold;
+  margin: 0 auto 20px;
+}
+
+.success-title {
+  text-align: center;
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.success-info {
+  margin: 20px 0;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+}
+
+.success-info p {
+  margin: 8px 0;
+  font-size: 14px;
+  color: #555;
+}
+
+.success-info strong {
+  color: #333;
+}
+
+.remaining-amount {
+  color: #d32f2f !important;
+  font-weight: bold;
+}
+
+.success-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  justify-content: center;
+}
+
+.btn-print {
+  background-color: #2196f3;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-print:hover {
+  background-color: #1976d2;
+}
+
+.btn-close {
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-close:hover {
+  background-color: #5a6268;
 }
 </style>

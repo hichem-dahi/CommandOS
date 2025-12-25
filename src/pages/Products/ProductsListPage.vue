@@ -52,20 +52,20 @@ const filteredProducts = computed(() => {
 const exportColumns = [
   { key: 'name', label: 'Name' },
   { key: 'code', label: 'Code' },
-  { key: 'category', label: 'Category' },
   { key: 'price', label: 'Price' },
   { key: 'cost_price', label: 'Cost Price' },
-  { key: 'qty', label: 'Quantity' }
+  { key: 'qty', label: 'Quantity' },
+  { key: 'stock_alert', label: 'Stock Alert' }
 ]
 
 const exportData = computed(() => {
   return products.value.map((p) => ({
     name: p.name || '',
     code: p.code || '',
-    category: p.category || '',
     price: Number(p.price || 0).toFixed(2),
     cost_price: p.cost_price ? Number(p.cost_price).toFixed(2) : '',
-    qty: p.qty || 0
+    qty: p.qty || 0,
+    stock_alert: p.alert_qty ?? p.stock_alert ?? 10
   }))
 })
 </script>

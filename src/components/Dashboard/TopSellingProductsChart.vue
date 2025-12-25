@@ -11,15 +11,19 @@
 import { computed } from 'vue'
 import { useOrdersQuery } from '@/composables/db/orders/useGetOrdersDb'
 import { OrderStatus } from '@/models/models'
+import self from '@/composables/localStore/useSelf'
 
 const { q: ordersQuery } = useOrdersQuery()
 
-// Get all confirmed sales with their order lines
+// Get all confirmed sales with their order lines (filtered by store)
 const salesWithOrderLines = computed(() => {
   const orders = ordersQuery.rows.value || []
+  const store_id = self.value.current_store?.id
+  
   return orders.filter((order: any) => 
     order.type === 'sale' && 
     order.status === OrderStatus.Confirmed &&
+    order.store_id === store_id &&
     order.order_lines &&
     order.order_lines.length > 0
   )
@@ -115,7 +119,7 @@ const chartOptions = computed(() => ({
       formatter: (val: number, opts: any) => {
         const index = opts.seriesIndex
         const item = productSales.value[index]
-        return `${item.quantity} units ($${item.revenue.toFixed(2)})`
+        return `${item.quantity} units (${item.revenue.toFixed(2)} DA)`
       }
     }
   }

@@ -474,6 +474,13 @@
               <i class="ri-download-line me-2"></i>Generate & Import Fake Products
             </button>
             <button 
+              class="btn btn-warning" 
+              @click="generateFakeSales"
+              :disabled="isProcessing"
+            >
+              <i class="ri-shopping-cart-line me-2"></i>Generate Fake Sales (1 Month)
+            </button>
+            <button 
               class="btn btn-primary" 
               @click="clearAndAddProducts"
               :disabled="isProcessing || !newProductsJson.trim()"
@@ -1132,6 +1139,185 @@ async function generateAndImportFakeProducts() {
     productOperationResult.value = {
       success: false,
       message: `Failed to import products: ${error instanceof Error ? error.message : 'Unknown error'}`
+    }
+  } finally {
+    isProcessing.value = false
+  }
+}
+
+async function generateFakeSales() {
+  if (!confirm('This will generate fake sales for the past 1 month. Continue?')) return
+
+  const warehouseId = adminWarehouse.value?.id
+  if (!warehouseId) {
+    productOperationResult.value = {
+      success: false,
+      message: 'No warehouse found. Please ensure you are assigned to a warehouse.'
+    }
+    return
+  }
+
+  const storeId = self.value.current_store?.id
+  if (!storeId) {
+    productOperationResult.value = {
+      success: false,
+      message: 'No store selected. Please select a store first.'
+    }
+    return
+  }
+
+  isProcessing.value = true
+  productOperationResult.value = null
+
+  try {
+    // Get all products for this warehouse
+    const products = await queryDocs('products', {
+      selector: {
+        warehouse_id: warehouseId,
+        deleted: { $ne: true }
+      } as any
+    })
+
+    if (products.length === 0) {
+      productOperationResult.value = {
+        success: false,
+        message: 'No products found. Please create products first.'
+      }
+      return
+    }
+
+    // Get existing orders to determine next index
+    const existingOrders = await queryDocs('orders', {
+      selector: {
+        deleted: { $ne: true }
+      } as any
+    })
+    let nextIndex = existingOrders.length > 0 
+      ? Math.max(...existingOrders.map((o: any) => o.index || 0)) + 1
+      : 1
+
+    // Generate sales for the past 30 days
+    const sales: any[] = []
+    const orderLines: any[] = []
+    const today = new Date()
+    
+    // Payment methods
+    const paymentMethods = ['cash', 'card', 'mobile_payment']
+    
+    // Generate 2-8 sales per day for 30 days
+    for (let day = 0; day < 30; day++) {
+      const saleDate = new Date(today)
+      saleDate.setDate(saleDate.getDate() - day)
+      
+      // Random number of sales per day (2-8)
+      const salesPerDay = Math.floor(Math.random() * 7) + 2
+      
+      for (let sale = 0; sale < salesPerDay; sale++) {
+        // Random time during the day
+        const saleTime = new Date(saleDate)
+        saleTime.setHours(Math.floor(Math.random() * 12) + 8) // 8 AM to 8 PM
+        saleTime.setMinutes(Math.floor(Math.random() * 60))
+        
+        // Random number of items (1-5)
+        const numItems = Math.floor(Math.random() * 5) + 1
+        const selectedProducts = []
+        const usedProductIds = new Set()
+        
+        // Select random products
+        for (let i = 0; i < numItems; i++) {
+          let product
+          let attempts = 0
+          do {
+            product = products[Math.floor(Math.random() * products.length)]
+            attempts++
+          } while (usedProductIds.has(product.id) && attempts < 10)
+          
+          if (product) {
+            usedProductIds.add(product.id)
+            const quantity = Math.floor(Math.random() * 3) + 1 // 1-3 items
+            const unitPrice = product.price || 0
+            const totalPrice = unitPrice * quantity
+            
+            selectedProducts.push({
+              product_id: product.id,
+              qte: quantity,
+              unit_price: unitPrice,
+              total_price: totalPrice,
+              unit_cost_price: product.cost_price || null
+            })
+          }
+        }
+        
+        if (selectedProducts.length === 0) continue
+        
+        const totalPrice = selectedProducts.reduce((sum, item) => sum + item.total_price, 0)
+        const paymentMethod = paymentMethods[Math.floor(Math.random() * paymentMethods.length)]
+        
+        // Create order
+        const orderId = crypto.randomUUID()
+        const order = {
+          id: orderId,
+          index: nextIndex++,
+          date: saleTime.toISOString(),
+          document_type: 3, // Voucher
+          status: 1, // Confirmed
+          payment_method: paymentMethod,
+          type: 'sale',
+          paid_price: totalPrice,
+          total_price: totalPrice,
+          tva: 0,
+          ttc: totalPrice,
+          reduction: 0,
+          client_id: null,
+          individual_id: null,
+          delivery_id: null,
+          doc_index: null,
+          org_id: '', // Placeholder
+          store_id: storeId,
+          user_id: self.value.current_user?.id || null,
+          updated_at: saleTime.toISOString(),
+          synced: false,
+          deleted: false
+        }
+        
+        sales.push(order)
+        
+        // Create order lines
+        selectedProducts.forEach((item) => {
+          orderLines.push({
+            id: crypto.randomUUID(),
+            order_id: orderId,
+            product_id: item.product_id,
+            qte: item.qte,
+            unit_price: item.unit_price,
+            unit_cost_price: item.unit_cost_price,
+            total_price: item.total_price,
+            org_id: '', // Placeholder
+            store_id: storeId,
+            updated_at: saleTime.toISOString(),
+            synced: false,
+            deleted: false
+          })
+        })
+      }
+    }
+
+    // Insert orders
+    const { upsertDocs } = await import('@/pouchdb/queries')
+    await upsertDocs('orders', sales)
+    
+    // Insert order lines
+    await upsertDocs('order_lines', orderLines)
+
+    productOperationResult.value = {
+      success: true,
+      message: `Successfully generated ${sales.length} fake sales with ${orderLines.length} order lines for the past 30 days!`
+    }
+  } catch (error) {
+    console.error('Error generating fake sales:', error)
+    productOperationResult.value = {
+      success: false,
+      message: `Failed to generate sales: ${error instanceof Error ? error.message : 'Unknown error'}`
     }
   } finally {
     isProcessing.value = false

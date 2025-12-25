@@ -14,16 +14,8 @@
       </div>
       <div class="card border-0 rounded-1 mb-20">
         <div class="card-body p-xl-40">
-          <h6 class="card-title fw-semiBold fs-18 mb-30">This Week's Sales & Purchases</h6>
+          <h6 class="card-title fw-semiBold fs-18 mb-30">This Week's Sales</h6>
           <ThisWeeksSalesPurchasesChart />
-        </div>
-      </div>
-    </div>
-    <div class="chart-wrapper style-one d-flex">
-      <div class="card border-0 rounded-1 mb-20">
-        <div class="card-body p-xl-40">
-          <h6 class="card-title fw-semiBold fs-18 mb-30">Daily Sales Revenue (Last 30 Days)</h6>
-          <DailySalesRevenueChart />
         </div>
       </div>
     </div>
@@ -60,7 +52,6 @@ import MainSidebar from '../../components/Layouts/MainSidebar.vue'
 import StatusContent from '../../components/Dashboard/StatusContent.vue'
 import TopSellingProductsChart from '../../components/Dashboard/TopSellingProductsChart.vue'
 import ThisWeeksSalesPurchasesChart from '../../components/Dashboard/ThisWeeksSalesPurchasesChart.vue'
-import DailySalesRevenueChart from '../../components/Dashboard/DailySalesRevenueChart.vue'
 import StockAlert from '../../components/Dashboard/StockAlert.vue'
 import TopCustomerChart from '../../components/Dashboard/TopCustomerChart.vue'
 import RecentInvoices from '../../components/Dashboard/RecentInvoices.vue'
