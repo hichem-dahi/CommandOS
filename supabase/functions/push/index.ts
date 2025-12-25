@@ -58,7 +58,7 @@ const fetchSubscriptions = async (orgId: string) => {
     .eq('org_id', orgId)
 
   if (error) {
-    console.error('Error fetching subscriptions:', error)
+    console.error('Error fetching subscripts:', error)
     throw new Error('Failed to fetch subscriptions')
   }
   return data || []
@@ -71,6 +71,12 @@ const sendNotification = async (subscription, record) => {
     await subscriber.pushTextMessage(JSON.stringify(record), {})
   } catch (err) {
     console.error('Error sending notification:', err)
+
+    // If subscription is invalid (410 Gone or 404 Not Found), delete it
+    if (err.response && (err.response.status === 410 || err.response.status === 404)) {
+      console.log('Deleting invalid subscription:', subscription.endpoint)
+      await supabase.from('push_subscriptions').delete().eq('endpoint', subscription.endpoint)
+    }
   }
 }
 
