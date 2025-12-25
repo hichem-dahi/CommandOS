@@ -294,12 +294,13 @@ function downloadInvoice() {
   flex-direction: column;
   justify-content: space-between;
   text-transform: capitalize;
-  width: 210mm; /* A4 paper width */
-  height: calc(297mm - 20mm); /* A4 height minus top and bottom margins (10mm each) */
-  margin: 10mm auto; /* Add 10mm margin on top and bottom, auto for centering */
-  white-space: nowrap;
+  margin: 0 auto; /* Add 10mm margin on top and bottom, auto for centering */
   transform: scale(0.7); /* Scale down for screen display */
   transform-origin: top; /* Ensure scaling happens from the top */
+  white-space: nowrap;
+  border: 1px solid;
+  padding: 1rem;
+  aspect-ratio: 1 / 1.414;
 
   @media (min-width: 1024px) {
     max-width: 50%;
@@ -346,12 +347,12 @@ function downloadInvoice() {
 
 @media print {
   .invoice {
-    width: 210mm; /* A4 width */
-    height: calc(297mm - 10mm); /* A4 height minus margins for print */
     margin: auto; /* Keep margins on print */
     transform: none; /* Remove scaling for print */
     max-width: none;
     page-break-inside: avoid; /* Prevent breaking inside the invoice */
+    border: none;
+    padding: none;
   }
 
   .no-print {

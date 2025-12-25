@@ -239,6 +239,8 @@ function print() {
   margin: auto;
   transform-origin: top; /* Ensure scaling happens from the top */
   max-height: calc(100% / 3);
+  border: 1px solid;
+  padding: 1rem;
 
   @media (min-width: 1024px) {
     /* Target screens larger than 1024px (typical desktop size) */
@@ -289,6 +291,8 @@ function print() {
     margin: 0;
     page-break-inside: avoid; /* Prevent breaking inside voucher */
     max-height: calc(100vh / 3);
+    border: none;
+    padding: none;
   }
 
   .no-print {
