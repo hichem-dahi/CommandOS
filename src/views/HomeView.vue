@@ -20,10 +20,9 @@
 import { computed, onMounted, ref } from 'vue'
 import { injectPGlite } from '@electric-sql/pglite-vue'
 import { useTitle } from '@vueuse/core'
+import { useRoute, useRouter } from 'vue-router'
 
 import { useInsertPushSubscriptionsApi } from '@/composables/api/pushSubscriptions/useInsertPushSubscriptionsApi'
-
-import { upsertOrganizationDB } from '@/pglite/queries/organizations/upsertOrganizationDB'
 
 import self from '@/composables/localStore/useSelf'
 
@@ -33,6 +32,9 @@ import BannerBar from './HomeView/BannerBar.vue'
 
 import { fetchVapidPublicKey } from '@/supabase/api/fetchVapidPublicKey'
 import { urlBase64ToUint8Array } from '@/helpers/helpers'
+
+const route = useRoute()
+const router = useRouter()
 
 const title = computed(() => `CommandOS: ${self.value.current_org?.name}`)
 
@@ -47,7 +49,10 @@ const drawer = ref(true)
 onMounted(async () => {
   await db?.waitReady
 
-  await registerPushSubscription()
+  // Fire-and-forget push registration
+  registerPushSubscription().catch((err) => console.warn('Push subscription failed:', err))
+
+  if (route.path === '/') router.push({ name: 'create-sale' })
 })
 
 async function registerPushSubscription() {
