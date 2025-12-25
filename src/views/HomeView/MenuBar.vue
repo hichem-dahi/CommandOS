@@ -12,7 +12,7 @@
       <template v-slot:prepend>
         <v-icon size="small" :icon="item.icon" />
       </template>
-      <v-list-item-subtitle class="font-weight-bold">{{ item.label }}</v-list-item-subtitle>
+      <v-list-item-title class="font-weight-bold">{{ item.label }}</v-list-item-title>
     </v-list-item>
   </v-list>
 </template>
