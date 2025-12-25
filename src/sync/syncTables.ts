@@ -123,7 +123,6 @@ function buildUpsertQuery<T extends TablesName>(
   }).join(', ')
 
   const updateSetClauses = keys.map((key) => `${key} = EXCLUDED.${key}`)
-  if (tableName === 'order_lines') debugger
   return `
     INSERT INTO public.${tableName} (${keys.join(', ')})
     VALUES ${valueGroups}

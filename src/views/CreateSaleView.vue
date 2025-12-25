@@ -212,7 +212,6 @@ import {
   clientForm,
   consumerPicked,
   form,
-  individualForm,
   orderlinesForm,
   paymentForm,
   resetOrderForm,
@@ -306,7 +305,6 @@ function selectProduct(
 function saveSale() {
   const order = {
     ...form,
-    individual: individualForm.value,
     client: clientForm.value,
     order_lines: orderlinesForm.value,
     _synced: false
@@ -318,9 +316,6 @@ function saveSale() {
 function restoreSale(i: number) {
   const { individual, client, order_lines, ...sale } = savedSales.value[i]
   if (sale) {
-    if (individual) {
-      individualForm.value = { ...individual }
-    }
     if (client) {
       clientForm.value = { ...client }
     }

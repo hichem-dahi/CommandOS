@@ -37,14 +37,7 @@ const defaultPaymentForm = () => ({
   org_id: self.value.current_org?.id || ''
 })
 
-const defaultIndividualForm = () => ({
-  id: undefined as string | undefined,
-  name: '',
-  phone: '',
-  org_id: self.value.current_org?.id || ''
-})
 const defaultClientForm = () => ({
-  id: '',
   name: '',
   phone: '',
   rc: '',
@@ -80,8 +73,7 @@ const defaultDeliveryForm = () => ({
 
 const form = reactive<RequiredFields<TablesInsert<'orders'>>>(defaultOrderForm())
 
-const individualForm = ref<RequiredFields<TablesInsert<'individuals'>>>(defaultIndividualForm())
-const clientForm = ref<Tables<'organizations'>>(defaultClientForm())
+const clientForm = ref<TablesInsert<'organizations'>>(defaultClientForm())
 const orderlinesForm = ref<RequiredFields<TablesInsert<'order_lines'>>[]>([defaultOrderlineForm()])
 const deliveryForm = ref<RequiredFields<TablesInsert<'deliveries'>>>(defaultDeliveryForm())
 const paymentForm = reactive<RequiredFields<TablesInsert<'payments'>>>(defaultPaymentForm())
@@ -95,7 +87,6 @@ const consumerPicked = computed(() => form.client_id)
 function resetOrderForm() {
   Object.assign(form, defaultOrderForm())
   deliveryForm.value = defaultDeliveryForm()
-  individualForm.value = defaultIndividualForm()
   Object.assign(paymentForm, defaultPaymentForm())
   orderlinesForm.value = [defaultOrderlineForm()]
 }
@@ -104,12 +95,10 @@ export {
   form,
   orderlinesForm,
   deliveryForm,
-  individualForm,
   clientForm,
   paymentForm,
   consumerType,
   consumerPicked,
   resetOrderForm,
-  defaultIndividualForm,
   defaultClientForm
 }
