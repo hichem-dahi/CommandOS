@@ -86,8 +86,11 @@ const orderlinesForm = ref<RequiredFields<TablesInsert<'order_lines'>>[]>([defau
 const deliveryForm = ref<RequiredFields<TablesInsert<'deliveries'>>>(defaultDeliveryForm())
 const paymentForm = reactive<RequiredFields<TablesInsert<'payments'>>>(defaultPaymentForm())
 
-const consumerType = ref<ConsumerType>()
-const consumerPicked = computed(() => form.individual_id || form.client_id)
+const consumerType = computed<ConsumerType>(() => {
+  return clientForm.value?.rc ? ConsumerType.Organization : ConsumerType.Individual
+})
+
+const consumerPicked = computed(() => form.client_id)
 
 function resetOrderForm() {
   Object.assign(form, defaultOrderForm())

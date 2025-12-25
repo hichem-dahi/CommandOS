@@ -1,61 +1,94 @@
 <template>
   <div class="pa-4">
-    <v-radio-group v-model="consumerType">
-      <v-radio :label="$t('company')" :value="ConsumerType.Organization" />
-      <v-radio :label="$t('individual')" :value="ConsumerType.Individual" />
-    </v-radio-group>
-
-    <div v-if="consumerType == ConsumerType.Individual && individualForm">
-      <v-combobox
-        :label="$t('name')"
-        :items="individuals"
-        :error="!v2$.name.$pending && v2$.name.$error"
-        v-model="individualForm.name"
-        :item-props="itemProps"
-        @update:model-value="handleCustomerChange"
-      />
-      <v-text-field
-        :label="$t('phone')"
-        :error="!v2$.phone.$pending && v2$.phone.$error"
-        v-model="individualForm.phone"
-      />
-    </div>
-    <v-select
-      v-else-if="consumerType == ConsumerType.Organization"
-      :label="$t('client')"
+    <v-combobox
+      :label="$t('name')"
       :items="clients"
-      :error="!v1$.$pending && v1$.$error"
-      item-title="name"
-      return-object
-      v-model="clientForm"
+      :error="!v$.name.$pending && v$.name.$error"
+      v-model="clientForm.name"
+      :item-props="itemProps"
+      @update:model-value="handleCustomerChange"
     />
+
+    <v-text-field
+      :label="$t('phone')"
+      :error="!v$.phone.$pending && v$.phone.$error"
+      :readonly="!!clientForm.id"
+      v-model="clientForm.phone"
+    />
+
+    <!-- Show more info toggle -->
+    <v-btn variant="text" size="small" block class="mt-2" @click="showMoreInfo = !showMoreInfo">
+      {{ showMoreInfo ? $t('show-less') : $t('show-more-info') }}
+    </v-btn>
+
+    <!-- Extra info -->
+    <v-expand-transition>
+      <div v-if="showMoreInfo">
+        <v-row dense>
+          <v-col cols="12">
+            <v-text-field
+              :label="$t('address')"
+              v-model="clientForm.address"
+              :readonly="!!clientForm.id"
+            />
+          </v-col>
+
+          <v-col cols="12" md="6">
+            <v-text-field
+              :label="$t('activity')"
+              v-model="clientForm.activity"
+              :readonly="!!clientForm.id"
+            />
+          </v-col>
+
+          <v-col cols="12" md="6">
+            <v-text-field
+              :label="$t('NIS')"
+              v-model.number="clientForm.nis"
+              :readonly="!!clientForm.id"
+            />
+          </v-col>
+
+          <v-col cols="12" md="6">
+            <v-text-field
+              :label="$t('NIF')"
+              v-model.number="clientForm.nif"
+              :readonly="!!clientForm.id"
+            />
+          </v-col>
+
+          <v-col cols="12" md="6">
+            <v-text-field :label="$t('RC')" v-model="clientForm.rc" :readonly="!!clientForm.id" />
+          </v-col>
+
+          <v-col cols="12" md="6">
+            <v-text-field :label="$t('ART')" v-model="clientForm.art" :readonly="!!clientForm.id" />
+          </v-col>
+        </v-row>
+      </div>
+    </v-expand-transition>
   </div>
+
   <slot name="actions" :v="v$"></slot>
 </template>
 
 <script setup lang="ts">
-import { computed, toRef } from 'vue'
+import { ref, toRef } from 'vue'
 import { isString } from 'lodash'
 import useVuelidate from '@vuelidate/core'
 import { minLength, numeric, required } from '@vuelidate/validators'
 
-import { consumerType, individualForm, defaultIndividualForm, clientForm } from './state'
+import { clientForm, defaultClientForm } from './state'
 
-import { ConsumerType } from '@/models/models'
 import type { Tables } from '@/types/database.types'
 
+const showMoreInfo = ref(false)
+
 const props = defineProps<{
-  readonly individuals: ReadonlyArray<Tables<'individuals'>>
   readonly clients: ReadonlyArray<Tables<'organizations'>>
 }>()
 
-const rules1 = {
-  name: {
-    required
-  }
-}
-
-const rules2 = {
+const rules = {
   name: {
     required
   },
@@ -66,21 +99,12 @@ const rules2 = {
 }
 
 // Initialize the Vuelidate validation instance
-const v1$ = useVuelidate(
-  rules1,
+const v$ = useVuelidate(
+  rules,
   toRef(() => clientForm.value)
 )
 
-const v2$ = useVuelidate(
-  rules2,
-  toRef(() => individualForm.value)
-)
-
-const v$ = computed(() =>
-  consumerType.value === ConsumerType.Organization ? v1$.value : v2$.value
-)
-
-const itemProps = (item: Tables<'individuals'>) => {
+const itemProps = (item: Tables<'organizations'>) => {
   if (isString(item)) return item
   return {
     title: item.name,
@@ -89,19 +113,17 @@ const itemProps = (item: Tables<'individuals'>) => {
 }
 
 function handleCustomerChange(item: any) {
-  if (!individualForm.value) return
+  if (!clientForm.value) return
 
-  individualForm.value.name = ''
-  individualForm.value.phone = ''
+  clientForm.value.name = ''
+  clientForm.value.phone = ''
 
-  const existingIndividual = item?.id
-    ? props.individuals.find((individual) => individual.id === item.id)
-    : null
+  const existingClient = item?.id ? props.clients.find((c) => item.id === c.id) : null
 
-  if (existingIndividual) {
-    individualForm.value = { ...existingIndividual }
+  if (existingClient) {
+    clientForm.value = { ...existingClient }
   } else if (isString(item)) {
-    individualForm.value = { ...defaultIndividualForm(), name: item }
+    clientForm.value = { ...defaultClientForm(), name: item }
   }
 }
 </script>

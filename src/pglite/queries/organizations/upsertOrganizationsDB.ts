@@ -1,4 +1,4 @@
-import type { TablesInsert } from '@/types/database.types'
+import type { Tables, TablesInsert } from '@/types/database.types'
 import type { PGliteWithLive } from '@electric-sql/pglite/live'
 
 export async function upsertOrganizationsDB(
@@ -64,7 +64,7 @@ export async function upsertOrganizationsDB(
   ])
 
   try {
-    return db.query(query, values)
+    return db.query<Tables<'organizations'>>(query, values)
   } catch (error) {
     console.error('Error upserting organizations:', error)
   }

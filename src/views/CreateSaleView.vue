@@ -29,7 +29,7 @@
               @click:close="resetClient"
             >
               {{ $t('client') }}:
-              {{ form.individual_id ? individualForm.name : clientForm.name }}
+              {{ clientForm.name }}
             </v-chip>
 
             <!-- Dialog -->
@@ -409,6 +409,7 @@ onUnmounted(() => {
 upsertOrdersDb.onSuccess((data) => {
   const order = data[0]
   const order_id = order?.id
+
   if (order_id) {
     upsertOrderlinesDb.execute(
       orderlinesForm.value?.map((o) => ({
