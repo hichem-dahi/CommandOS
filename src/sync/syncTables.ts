@@ -101,7 +101,8 @@ export async function upsertDataDB(
 
   try {
     const query = buildUpsertQuery(tableName, keys, data.length)
-    const values = data.flatMap((d) => Object.values(d))
+
+    const values = data.flatMap((row) => keys.map((key) => row[key as keyof typeof row]))
 
     const result = await db.query<Tables<TablesName>>(query, values)
     return { data: result, error: null }
@@ -122,7 +123,7 @@ function buildUpsertQuery<T extends TablesName>(
   }).join(', ')
 
   const updateSetClauses = keys.map((key) => `${key} = EXCLUDED.${key}`)
-
+  if (tableName === 'order_lines') debugger
   return `
     INSERT INTO public.${tableName} (${keys.join(', ')})
     VALUES ${valueGroups}
