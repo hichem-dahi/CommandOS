@@ -310,15 +310,46 @@ export default defineComponent({
       type: String,
       default: "",
     },
+    shippingCost: {
+      type: Number,
+      default: 0,
+    },
+    deliveryAddress: {
+      type: String,
+      default: "",
+    },
+    deliveryCity: {
+      type: String,
+      default: "",
+    },
+    deliveryPostalCode: {
+      type: String,
+      default: "",
+    },
+    deliveryCountry: {
+      type: String,
+      default: "",
+    },
+    deliveryNotes: {
+      type: String,
+      default: "",
+    },
   },
   emits: [
     "submit",
+    "save-draft",
     "update:paymentMethod",
     "update:paidAmount",
     "update:documentType",
     "update:notes",
     "update:orderDiscount",
     "update:taxRate",
+    "update:shippingCost",
+    "update:deliveryAddress",
+    "update:deliveryCity",
+    "update:deliveryPostalCode",
+    "update:deliveryCountry",
+    "update:deliveryNotes",
   ],
 });
 </script>

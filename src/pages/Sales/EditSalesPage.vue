@@ -100,9 +100,35 @@
         </div>
       </div>
       <SubmitPurchase
+        :subtotal="subtotal"
+        :order-discount="orderDiscount"
+        :tax-rate="taxRate"
+        :tax-amount="taxAmount"
         :grand-total="grandTotal"
         :is-submitting="orderService.isCreatingSale.value"
+        :payment-method="paymentMethod"
+        :paid-amount="paidAmount"
+        :document-type="documentType"
+        :notes="notes"
+        :shipping-cost="shippingCost"
+        :delivery-address="deliveryAddress"
+        :delivery-city="deliveryCity"
+        :delivery-postal-code="deliveryPostalCode"
+        :delivery-country="deliveryCountry"
+        :delivery-notes="deliveryNotes"
         @submit="handleUpdateSale"
+        @update:payment-method="paymentMethod = $event"
+        @update:paid-amount="paidAmount = $event"
+        @update:document-type="documentType = $event"
+        @update:notes="notes = $event"
+        @update:order-discount="orderDiscount = $event"
+        @update:tax-rate="taxRate = $event"
+        @update:shipping-cost="shippingCost = $event"
+        @update:delivery-address="deliveryAddress = $event"
+        @update:delivery-city="deliveryCity = $event"
+        @update:delivery-postal-code="deliveryPostalCode = $event"
+        @update:delivery-country="deliveryCountry = $event"
+        @update:delivery-notes="deliveryNotes = $event"
       />
 
       <div class="flex-grow-1"></div>
@@ -151,7 +177,7 @@ const order = computed(() => {
   return ordersQuery.rows.value?.[0] || null;
 });
 
-const isLoading = computed(() => ordersQuery.isLoading.value);
+const isLoading = computed(() => !ordersQuery.isReady.value);
 
 // Load customers (individuals)
 const individualsQuery = useLiveQuery<"individuals">("individuals", {
@@ -268,12 +294,38 @@ function updateProductQuantity(productId: number | string, quantity: number) {
   }
 }
 
-const grandTotal = computed(() =>
+// Calculate subtotal (sum of all product subtotals)
+const subtotal = computed(() =>
   selectedProducts.value.reduce(
     (sum, p) => sum + parseFloat(p.subTotal || "0"),
     0
   )
 );
+
+// Form data for payment and shipping
+const orderDiscount = ref(0);
+const taxRate = ref(19);
+const paymentMethod = ref("cash");
+const paidAmount = ref(0);
+const documentType = ref(3); // DocumentType.Voucher
+const notes = ref("");
+const shippingCost = ref(0);
+const deliveryAddress = ref("");
+const deliveryCity = ref("");
+const deliveryPostalCode = ref("");
+const deliveryCountry = ref("");
+const deliveryNotes = ref("");
+
+// Calculate tax amount (on subtotal after discount)
+const taxAmount = computed(() => {
+  const baseAmount = subtotal.value - orderDiscount.value;
+  return (baseAmount * taxRate.value) / 100;
+});
+
+// Calculate grand total (subtotal - discount + tax + shipping)
+const grandTotal = computed(() => {
+  return subtotal.value - orderDiscount.value + taxAmount.value + shippingCost.value;
+});
 
 // Form data
 const saleDate = ref("");
@@ -293,6 +345,24 @@ watch(
       // Set customer
       selectedCustomerId.value = newOrder.individual_id || newOrder.client_id || "";
 
+      // Load payment and order details
+      orderDiscount.value = newOrder.order_discount || 0;
+      taxRate.value = newOrder.tax_rate || 19;
+      paymentMethod.value = newOrder.payment_method || "cash";
+      paidAmount.value = newOrder.paid_price || 0;
+      documentType.value = newOrder.document_type || 3;
+      notes.value = newOrder.notes || "";
+
+      // Load shipping information
+      if (newOrder.delivery) {
+        shippingCost.value = newOrder.delivery.shipping_cost || 0;
+        deliveryAddress.value = newOrder.delivery.address || "";
+        deliveryCity.value = newOrder.delivery.city || "";
+        deliveryPostalCode.value = newOrder.delivery.postal_code || "";
+        deliveryCountry.value = newOrder.delivery.country || "";
+        deliveryNotes.value = newOrder.delivery.notes || "";
+      }
+
       // Load order lines into selected products
       if (newOrder.order_lines && newOrder.order_lines.length > 0) {
         selectedProducts.value = newOrder.order_lines.map((line: any) => ({
@@ -307,6 +377,17 @@ watch(
           subTotal: Number(line.total_price || 0).toFixed(2),
         }));
       }
+    }
+  },
+  { immediate: true }
+);
+
+// Set paid amount to grand total when it changes (if not already set from order)
+watch(
+  grandTotal,
+  (newTotal) => {
+    if (paidAmount.value === 0 && newTotal > 0) {
+      paidAmount.value = newTotal;
     }
   },
   { immediate: true }
