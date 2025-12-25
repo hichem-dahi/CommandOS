@@ -1,5 +1,5 @@
 <template>
-  <v-list density="compact" nav>
+  <v-list nav>
     <v-list-item
       v-for="item in menuItems"
       :key="item.route"
@@ -7,12 +7,11 @@
       :active="route.name === item.route"
       color="#BF360C"
       @click="navigateTo(item.route)"
-      slim
     >
       <template v-slot:prepend>
-        <v-icon size="small" :icon="item.icon" />
+        <v-icon size="large" :icon="item.icon" />
       </template>
-      <v-list-item-title class="font-weight-bold">{{ item.label }}</v-list-item-title>
+      <v-list-item-title class="font-weight-semibold">{{ item.label }}</v-list-item-title>
     </v-list-item>
   </v-list>
 </template>
