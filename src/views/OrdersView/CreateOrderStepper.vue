@@ -102,10 +102,7 @@ async function nextStep(v: Validation) {
         if (deliveryId) form.delivery_id = deliveryId
       }
 
-      const clientId =
-        clientForm.value.id ?? (await upsertOrganization(clientForm.value))?.rows?.[0]?.id ?? null
-      form.client_id = clientId
-
+      form.client_id = await getOrganisation(clientForm.value)
       emits('success')
       return
     }
@@ -118,6 +115,16 @@ function upsertDelivery(form?: TablesInsert<'deliveries'>) {
   return upsertDeliveriesDb.execute()
 }
 
+async function getOrganisation(form: TablesInsert<'organizations'>) {
+  let orgId: string | undefined
+
+  if (!form.id) {
+    const org = (await upsertOrganization(form))?.rows?.[0]
+    orgId = org?.id
+  }
+
+  return form.id ?? orgId ?? null
+}
 function upsertOrganization(form?: TablesInsert<'organizations'>) {
   if (form) upsertOrganizationDb.form.value = [{ ...form, _synced: false }]
   return upsertOrganizationDb.execute()
