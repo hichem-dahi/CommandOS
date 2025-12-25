@@ -33,7 +33,7 @@
           <template v-slot:actions>
             <v-btn
               block
-              :loading="insertOrganizationApi.isLoading.value"
+              :loading="upsertOrganizationApi.isLoading.value"
               @click="submitOrganization"
               >{{ $t('confirm') }}
             </v-btn>
@@ -86,8 +86,8 @@ import useVuelidate from '@vuelidate/core'
 import { mdiChevronLeft, mdiDelete, mdiPlus } from '@mdi/js'
 import { minLength, numeric, required } from '@vuelidate/validators'
 
-import { useInsertOrganizationApi } from '@/composables/api/organizations/useInsertOrganizationApi'
 import { useGetProfileApi } from '@/composables/api/auth/useGetProfileApi'
+import { useUpsertOrganizationsApi } from '@/composables/api/organizations/useUpsertOrganizationsApi'
 
 import { upsertOrganizationDB } from '@/pglite/queries/organizations/upsertOrganizationDB'
 import { useSoftDeleteOrganizationsDB } from '@/composables/db/organizations/useSoftDeleteOrganizationsDb'
@@ -101,7 +101,7 @@ import type { Tables } from '@/types/database.types'
 const db = injectPGlite()
 const router = useRouter()
 
-const insertOrganizationApi = useInsertOrganizationApi()
+const upsertOrganizationApi = useUpsertOrganizationsApi()
 const softDeleteOrganizationsDb = useSoftDeleteOrganizationsDB()
 
 const getProfileApi = useGetProfileApi()
@@ -137,10 +137,31 @@ const organizationsQuery = useLiveQuery<Tables<'organizations'>>(
   []
 )
 
-const organizations = computed(() => organizationsQuery.rows.value)
+const organizations = computed(() => {
+  const pgliteOrgs = organizationsQuery.rows.value || []
+  const apiOrgs = self.value.user?.organizations || []
 
-function setCurrentOrg(payload: unknown) {
-  self.value.current_org = organizations.value?.find((o) => o.id === (payload as string[])[0])
+  // Merge and deduplicate by ID, prioritizing PGlite data
+  const orgMap = new Map<string, Tables<'organizations'>>()
+
+  // Add API orgs first
+  apiOrgs.forEach((org) => orgMap.set(org.id, org))
+
+  // Override with PGlite orgs (they may have local changes)
+  pgliteOrgs.forEach((org) => orgMap.set(org.id, org))
+
+  return Array.from(orgMap.values())
+})
+
+async function setCurrentOrg(payload: unknown) {
+  const org = organizations.value?.find((o) => o.id === (payload as string[])[0])
+  if (org) {
+    upsertOrganizationApi.form.value = [{ ...org }]
+    await upsertOrganizationApi.execute()
+  }
+  const syncedOrg = upsertOrganizationApi.data.value?.[0]
+  if (db && syncedOrg) await upsertOrganizationDB(db, syncedOrg)
+  self.value.current_org = syncedOrg
   router.push({
     name: 'home'
   })
@@ -161,13 +182,12 @@ async function submitOrganization() {
   $v.value.$touch()
   if (!$v.value.$invalid) {
     const form = { ...organizationForm.value, user_id: self.value.session?.user.id }
-    if (self.value.subscription === Subscription.PAID) {
-      insertOrganizationApi.form.value = { ...form }
-      insertOrganizationApi.execute()
-    } else if (db) {
-      await upsertOrganizationDB(db, { ...form })
-      fillOrganizationForm.value = false
-    }
+    upsertOrganizationApi.form.value = [{ ...form }]
+    await upsertOrganizationApi.execute()
+
+    const syncedOrg = upsertOrganizationApi.data.value?.[0]
+    if (db && syncedOrg) await upsertOrganizationDB(db, syncedOrg)
+    fillOrganizationForm.value = false
   }
 }
 
@@ -184,7 +204,7 @@ const getErrorMessages = (field: string) => {
 }
 
 watch(
-  () => insertOrganizationApi.isSuccess.value,
+  () => upsertOrganizationApi.isSuccess.value,
   (isSuccess) => {
     if (isSuccess) {
       const session = self.value.session
