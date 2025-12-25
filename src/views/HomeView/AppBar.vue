@@ -12,7 +12,7 @@
         size="small"
         :color="isSynced ? 'green' : 'orange'"
         @click="callSyncTables"
-        :loading="isSyncLoading"
+        :loading="isSyncing"
       >
         {{ $t('sync') }}
       </v-btn>
@@ -71,16 +71,16 @@ const db = injectPGlite()
 
 const router = useRouter()
 
-const { isSynced } = useIsSynced()
+const { isSynced, unsyncedTables, OnUnsyncedTables } = useIsSynced()
 
 const isPermissionGranted = ref(Notification.permission === 'granted')
 
-const isSyncLoading = ref(false)
+const isSyncing = ref(false)
 
 async function callSyncTables() {
-  isSyncLoading.value = true
+  isSyncing.value = true
   if (db) await syncTables(db)
-  isSyncLoading.value = false
+  isSyncing.value = false
 }
 
 async function logout() {
@@ -100,6 +100,10 @@ onUnmounted(() => {
   if (syncInterval) {
     clearInterval(syncInterval)
   }
+})
+
+OnUnsyncedTables((tables) => {
+  if (db && !isSyncing.value) syncTables(db, tables, 'push')
 })
 
 async function requestNotificationPermission() {

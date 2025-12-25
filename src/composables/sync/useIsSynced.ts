@@ -1,10 +1,15 @@
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useLiveQuery } from '@electric-sql/pglite-vue'
 
-import { TABLES } from '@/sync/syncTables'
+import { TABLES, type TablesName } from '@/sync/syncTables'
+
+interface UnsyncedTableCount {
+  table_name: TablesName
+  count: number
+}
 
 export function useIsSynced() {
-  const counts = useLiveQuery(
+  const counts = useLiveQuery<UnsyncedTableCount>(
     `
       SELECT table_name, COUNT(*) as count 
       FROM (
@@ -22,6 +27,16 @@ export function useIsSynced() {
   )
 
   const isSynced = computed(() => counts.rows.value?.length === 0)
+  const unsyncedTables = computed(() => counts.rows.value?.map((c) => c.table_name))
 
-  return { isSynced }
+  function OnUnsyncedTables(callback: (tables: typeof unsyncedTables.value) => void) {
+    watch(
+      unsyncedTables,
+      (tables) => {
+        if (tables?.length) callback(tables)
+      },
+      { deep: true }
+    )
+  }
+  return { isSynced, unsyncedTables, OnUnsyncedTables }
 }

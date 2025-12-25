@@ -157,36 +157,48 @@ function buildDeleteQuery<T extends TablesName>(tableName: T, ids: string[]): st
   `
 }
 
-export async function syncTables(db: PGliteWithLive, selectedTables: TablesName[] = [...TABLES]) {
+export async function syncTables(
+  db: PGliteWithLive,
+  selectedTables: TablesName[] = [...TABLES],
+  direction: 'push' | 'pull' | 'both' = 'both'
+) {
   const results: Partial<Record<TablesName, QueryResponse<Tables<TablesName>>>> = {}
 
   for (const tableName of selectedTables) {
-    const dataToSyncQuery = await db?.query<Tables<TablesName>>(
-      `SELECT * FROM public.${tableName} WHERE _synced = false;`
-    )
-    const dataToSync = dataToSyncQuery?.rows.map(({ _synced, updated_at, ...rest }) => rest) || []
-    let res: QueryResponse<Tables<TablesName>> | null = null
+    // Push only
+    if (direction !== 'pull') {
+      const dataToSyncQuery = await db?.query<Tables<TablesName>>(
+        `SELECT * FROM public.${tableName} WHERE _synced = false;`
+      )
+      const dataToSync = dataToSyncQuery?.rows.map(({ _synced, updated_at, ...rest }) => rest) || []
+      let res: QueryResponse<Tables<TablesName>> | null = null
 
-    if (tableName !== 'products_qty') {
-      res = await pushTableData(tableName, dataToSync)
+      if (tableName !== 'products_qty') {
+        res = await pushTableData(tableName, dataToSync)
+        const dataWithoutUpdatedAtfield = res.data?.map(({ updated_at, ...rest }) => rest)
+        if (dataWithoutUpdatedAtfield) await upsertDataDB(db, dataWithoutUpdatedAtfield, tableName)
+      }
+
+      if (tableName === 'stock_movements' && res?.data) {
+        await syncProductsQty(res.data?.map((s) => s.id))
+      }
     }
-
-    if (tableName === 'stock_movements' && res?.data) {
-      await syncProductsQty(res.data?.map((s) => s.id))
-    }
-
-    const result = await db?.query<MaxDateResult>(
-      `SELECT TO_CHAR(MAX(updated_at), 'YYYY-MM-DD"T"HH24:MI:SS.USOF') AS max_date 
+    // Pull only
+    if (direction !== 'push') {
+      const result = await db?.query<MaxDateResult>(
+        `SELECT TO_CHAR(MAX(updated_at), 'YYYY-MM-DD"T"HH24:MI:SS.USOF') AS max_date 
       FROM public.${tableName};`
-    )
+      )
 
-    const maxDate = result?.rows?.[0]?.max_date || '1970-01-01T00:00:00.000000+00:00'
-    // Adding explicit microseconds format
-    const { data: pulledData, error } = await pullTableData(tableName, { date: maxDate })
-    if (pulledData && !error && db) {
-      await upsertDataDB(db, pulledData, tableName)
-    } else {
-      results[tableName] = { data: null, error }
+      const maxDate = result?.rows?.[0]?.max_date || '1970-01-01T00:00:00.000000+00:00'
+      // Adding explicit microseconds format
+      const { data: pulledData, error } = await pullTableData(tableName, { date: maxDate })
+
+      if (pulledData && !error && db) {
+        await upsertDataDB(db, pulledData, tableName)
+      } else {
+        results[tableName] = { data: null, error }
+      }
     }
   }
 
