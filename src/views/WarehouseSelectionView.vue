@@ -105,11 +105,7 @@ async function loadWarehouses() {
   isLoading.value = true
 
   try {
-    // CRITICAL: Sync metadata database FIRST (works on new devices)
-    // This syncs users, user_warehouses, warehouses, stores to local PouchDB
-    await syncMetadataOnce()
-
-    // Now load user-warehouse relationships from LOCAL PouchDB
+    // Load user-warehouse relationships from LOCAL PouchDB first (fast)
     const uwResults = await queryDocs('user_warehouses', {
       selector: {
         user_id: self.value.current_user.id,
@@ -126,8 +122,8 @@ async function loadWarehouses() {
     })
     warehouses.value = wResults
 
-    // If admin has no warehouse assignments, create default warehouse silently
-    // Check directly on userWarehouses array, not computed property
+    // If admin has no warehouse assignments, create default warehouse immediately
+    // Don't wait for sync - create it now and sync will happen later
     if (self.value.current_user.role === 'admin' && userWarehouses.value.length === 0) {
       // Create warehouse silently - no UI feedback, no console logs
       try {
@@ -153,8 +149,32 @@ async function loadWarehouses() {
         const newWarehouse = warehouses.value.find(w => w.id === createdWarehouseId)
         if (newWarehouse) {
           selectedWarehouse.value = newWarehouse
-          // Automatically proceed to app - no user interaction needed
-          await continueToApp()
+          // Set warehouse in self before redirecting
+          self.value.current_warehouse = newWarehouse
+          
+          // Load stores for this warehouse
+          const stores = await queryDocs('stores', {
+            selector: {
+              warehouse_id: newWarehouse.id,
+              _deleted: { $ne: true }
+            }
+          })
+          
+          // Auto-select first store if available
+          if (stores.length > 0) {
+            self.value.current_store = stores[0]
+          }
+          
+          // Clear loading state before redirecting
+          isLoading.value = false
+          
+          // Start sync in background (don't wait for it)
+          startSync().catch(err => {
+            console.warn('Sync failed, continuing in offline mode:', err)
+          })
+          
+          // Redirect immediately without waiting for sync
+          router.push({ name: 'PosPage' })
           return // Exit early, don't show warehouse selection screen
         }
       } catch (error) {
@@ -177,6 +197,11 @@ async function loadWarehouses() {
         selectedWarehouse.value = previousWarehouse
       }
     }
+    
+    // Start metadata sync in background (for future updates, not blocking)
+    syncMetadataOnce().catch(err => {
+      console.warn('Metadata sync failed:', err)
+    })
   } catch (error) {
     console.error('Error loading warehouses:', error)
   } finally {
@@ -253,14 +278,13 @@ async function continueToApp() {
       self.value.current_store = stores[0]
     }
 
-    // Start sync to warehouse database
-    try {
-      await startSync()
-    } catch (error) {
+    // Start sync to warehouse database in background (don't wait)
+    // This prevents blocking the redirect
+    startSync().catch(error => {
       console.warn('Sync failed, continuing in offline mode:', error)
-    }
+    })
 
-    // Redirect to main app
+    // Redirect to main app immediately
     router.push({ name: 'PosPage' })
   } catch (error) {
     console.error('Error selecting warehouse:', error)
