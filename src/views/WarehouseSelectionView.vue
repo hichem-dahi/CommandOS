@@ -18,21 +18,13 @@
         </div>
 
         <div v-else-if="accessibleWarehouses.length === 0 && !isLoading" class="text-center py-8">
-          <!-- Only show this message for non-admin users -->
-          <template v-if="self.current_user?.role !== 'admin'">
-            <v-icon size="64" color="warning" class="mb-4">mdi-alert-circle</v-icon>
-            <h5 class="mb-2">No Warehouse Access</h5>
-            <p class="text-muted mb-4">You don't have access to any warehouses yet.</p>
-            <p class="text-muted small">Please contact an administrator to grant you access to a warehouse.</p>
-            <v-btn color="primary" @click="logout" class="mt-4">
-              Logout
-            </v-btn>
-          </template>
-          <!-- For admins, show loading while warehouse is being created -->
-          <template v-else>
-            <v-progress-circular indeterminate color="primary"></v-progress-circular>
-            <p class="mt-4">Setting up your warehouse...</p>
-          </template>
+          <v-icon size="64" color="warning" class="mb-4">mdi-alert-circle</v-icon>
+          <h5 class="mb-2">No Warehouse Access</h5>
+          <p class="text-muted mb-4">You don't have access to any warehouses yet.</p>
+          <p class="text-muted small">Please contact an administrator to grant you access to a warehouse.</p>
+          <v-btn color="primary" @click="logout" class="mt-4">
+            Logout
+          </v-btn>
         </div>
 
         <div v-else>
@@ -115,9 +107,7 @@ async function loadWarehouses() {
   try {
     // CRITICAL: Sync metadata database FIRST (works on new devices)
     // This syncs users, user_warehouses, warehouses, stores to local PouchDB
-    console.log('Syncing metadata database...')
     await syncMetadataOnce()
-    console.log('Metadata sync complete')
 
     // Now load user-warehouse relationships from LOCAL PouchDB
     const uwResults = await queryDocs('user_warehouses', {
@@ -136,13 +126,12 @@ async function loadWarehouses() {
     })
     warehouses.value = wResults
 
-    // If admin has no warehouse assignments, create default warehouse
+    // If admin has no warehouse assignments, create default warehouse silently
     // Check directly on userWarehouses array, not computed property
     if (self.value.current_user.role === 'admin' && userWarehouses.value.length === 0) {
-      console.log('Admin has no warehouse access, creating default warehouse...')
+      // Create warehouse silently - no UI feedback, no console logs
       try {
         const createdWarehouseId = await createDefaultWarehouseForAdmin()
-        console.log('Default warehouse created with ID:', createdWarehouseId)
         
         // Reload warehouses after creation
         const uwResultsAfter = await queryDocs('user_warehouses', {
@@ -152,7 +141,6 @@ async function loadWarehouses() {
           }
         })
         userWarehouses.value = uwResultsAfter
-        console.log('User warehouses after creation:', uwResultsAfter)
         
         const wResultsAfter = await queryDocs('warehouses', {
           selector: {
@@ -160,19 +148,18 @@ async function loadWarehouses() {
           }
         })
         warehouses.value = wResultsAfter
-        console.log('Warehouses after creation:', wResultsAfter)
         
         // Auto-select the newly created warehouse
         const newWarehouse = warehouses.value.find(w => w.id === createdWarehouseId)
         if (newWarehouse) {
           selectedWarehouse.value = newWarehouse
-          console.log('Auto-selected warehouse:', newWarehouse)
-        } else {
-          console.error('Created warehouse not found in list!', createdWarehouseId)
+          // Automatically proceed to app - no user interaction needed
+          await continueToApp()
+          return // Exit early, don't show warehouse selection screen
         }
       } catch (error) {
+        // Silently handle error - don't show to user, just log
         console.error('Failed to create default warehouse:', error)
-        // Don't throw - let the user see the error message
       }
     }
 
@@ -202,50 +189,44 @@ async function createDefaultWarehouseForAdmin(): Promise<string> {
     throw new Error('Only admins can create default warehouses')
   }
 
-  try {
-    const { upsertDocs } = await import('@/pouchdb/queries')
-    
-    // Create default warehouse
-    const newWarehouse = await upsertDocs('warehouses', [{
-      name: 'Main Warehouse',
-      address: null,
-      phone: null,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      synced: false,
-      deleted: false
-    }])
-    const warehouseId = newWarehouse[0].id
+  const { upsertDocs } = await import('@/pouchdb/queries')
+  
+  // Create default warehouse silently
+  const newWarehouse = await upsertDocs('warehouses', [{
+    name: 'Main Warehouse',
+    address: null,
+    phone: null,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    synced: false,
+    deleted: false
+  }])
+  const warehouseId = newWarehouse[0].id
 
-    // Assign admin to warehouse
-    await upsertDocs('user_warehouses', [{
-      user_id: self.value.current_user.id,
-      warehouse_id: warehouseId,
-      role: 'admin',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      synced: false,
-      deleted: false
-    }])
+  // Assign admin to warehouse
+  await upsertDocs('user_warehouses', [{
+    user_id: self.value.current_user.id,
+    warehouse_id: warehouseId,
+    role: 'admin',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    synced: false,
+    deleted: false
+  }])
 
-    // Create default store for the warehouse
-    await upsertDocs('stores', [{
-      warehouse_id: warehouseId,
-      name: 'Main Store',
-      address: null,
-      phone: null,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      synced: false,
-      deleted: false
-    }])
+  // Create default store for the warehouse
+  await upsertDocs('stores', [{
+    warehouse_id: warehouseId,
+    name: 'Main Store',
+    address: null,
+    phone: null,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    synced: false,
+    deleted: false
+  }])
 
-    console.log('Default warehouse and store created successfully')
-    return warehouseId
-  } catch (error) {
-    console.error('Error creating default warehouse:', error)
-    throw error
-  }
+  return warehouseId
 }
 
 function selectWarehouse(warehouse: Record<string, any>) {
