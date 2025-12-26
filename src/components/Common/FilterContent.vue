@@ -40,7 +40,11 @@
           <img src="../../assets/img/icons/download.svg" alt="Image" />
           <input type="file" name="myfile" />
         </div>
-        <router-link v-if="btnLink" :to="btnLink" class="btn style-one">
+        <router-link 
+          v-if="btnLink && (requiredPermission ? can(requiredPermission) : true)" 
+          :to="btnLink" 
+          class="btn style-one"
+        >
           Create {{ btnText }}
           <img src="../../assets/img/icons/add-circle.svg" alt="Image" />
         </router-link>
@@ -53,10 +57,16 @@
 import { ref } from 'vue'
 import UInput from '@/components/UI/UInput.vue'
 import { exportToExcel, exportToPDF } from '@/utils/exportUtils'
+import { usePermissions } from '@/composables/permissions/usePermissions'
+import type { Permission } from '@/types/permissions'
 
 const props = defineProps({
   btnText: String,
   btnLink: String,
+  requiredPermission: {
+    type: String as () => Permission | undefined,
+    default: undefined
+  },
   exportData: {
     type: Array,
     default: null
@@ -78,6 +88,8 @@ const props = defineProps({
     default: ''
   }
 })
+
+const { can } = usePermissions()
 
 const emit = defineEmits(['update:search'])
 

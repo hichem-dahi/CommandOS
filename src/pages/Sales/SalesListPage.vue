@@ -8,6 +8,7 @@
     <FilterContent
       btnText="Sales"
       btnLink="/create-sales"
+      required-permission="create_sale"
       :export-data="exportData"
       :export-columns="exportColumns"
       export-title="Sales List"

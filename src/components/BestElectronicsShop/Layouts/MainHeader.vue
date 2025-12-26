@@ -145,8 +145,8 @@
                 >
                   <img src="../../../assets/img/admin.webp" alt="admin" />
                   <span class="md-none">
-                    <span class="d-block fw-bold text-title">Andrew Smith</span>
-                    <span class="text-paragraph fs-14">User</span>
+                    <span class="d-block fw-bold text-title">{{ currentUserName || 'User' }}</span>
+                    <span class="text-paragraph fs-14">{{ currentUserRole || 'Employee' }}</span>
                   </span>
                 </button>
                 <div class="dropdown-menu top-1 shadow-none border-0">
@@ -157,7 +157,7 @@
                       </router-link>
                     </li>
                     <li class="fs-14 d-block transition">
-                      <router-link to="/system-settings" class="d-block">
+                      <router-link to="/admin-settings" class="d-block">
                         Settings
                       </router-link>
                     </li>
@@ -205,8 +205,9 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, ref, onMounted } from "vue";
+import { defineComponent, ref, computed, onMounted } from "vue";
 import SearchModal from "./SearchModal.vue";
+import self from "@/composables/localStore/useSelf";
 
 export default defineComponent({
   name: "MainHeader",
@@ -215,6 +216,12 @@ export default defineComponent({
   },
   setup() {
     const isSticky = ref(false);
+    
+    const currentUserName = computed(() => self.value.current_user?.name || 'User');
+    const currentUserRole = computed(() => {
+      const role = self.value.current_user?.role || 'employee';
+      return role.charAt(0).toUpperCase() + role.slice(1); // Capitalize first letter
+    });
 
     onMounted(() => {
       window.addEventListener("scroll", () => {
@@ -225,6 +232,8 @@ export default defineComponent({
 
     return {
       isSticky,
+      currentUserName,
+      currentUserRole,
     };
   },
 });

@@ -18,6 +18,7 @@
         </div>
 
         <div v-else-if="accessibleWarehouses.length === 0 && !isLoading" class="text-center py-8">
+<<<<<<< Updated upstream
           <v-icon size="64" color="warning" class="mb-4">mdi-alert-circle</v-icon>
           <h5 class="mb-2">No Warehouse Access</h5>
           <p class="text-muted mb-4">You don't have access to any warehouses yet.</p>
@@ -25,9 +26,71 @@
           <v-btn color="primary" @click="logout" class="mt-4">
             Logout
           </v-btn>
+=======
+          <!-- Only show this message for non-admin users -->
+          <template v-if="self.current_user?.role !== 'admin'">
+            <v-icon size="64" color="warning" class="mb-4">mdi-alert-circle</v-icon>
+            <h5 class="mb-2">No Warehouse Access</h5>
+            <p class="text-muted mb-4">You don't have access to any warehouses yet.</p>
+            <p class="text-muted small">Please contact an administrator to grant you access to a warehouse.</p>
+            
+            <!-- Debug Info (only in development) -->
+            <v-expansion-panels v-if="showDebug" class="mt-4 mb-4" variant="accordion">
+              <v-expansion-panel>
+                <v-expansion-panel-title>Debug Information</v-expansion-panel-title>
+                <v-expansion-panel-text>
+                  <div class="text-left">
+                    <p><strong>Current User ID:</strong> {{ self.current_user?.id }}</p>
+                    <p><strong>User Warehouses Found:</strong> {{ userWarehouses.length }}</p>
+                    <p><strong>All Warehouses:</strong> {{ warehouses.length }}</p>
+                    <details class="mt-2">
+                      <summary>User Warehouse Entries</summary>
+                      <pre style="font-size: 10px; overflow: auto; max-height: 200px;">{{ JSON.stringify(userWarehouses, null, 2) }}</pre>
+                    </details>
+                    <details class="mt-2">
+                      <summary>All Warehouses</summary>
+                      <pre style="font-size: 10px; overflow: auto; max-height: 200px;">{{ JSON.stringify(warehouses, null, 2) }}</pre>
+                    </details>
+                  </div>
+                </v-expansion-panel-text>
+              </v-expansion-panel>
+            </v-expansion-panels>
+            
+            <div class="d-flex gap-2 justify-center mt-4">
+              <v-btn color="primary" @click="refreshWarehouses" class="mt-4">
+                <v-icon start>mdi-refresh</v-icon>
+                Refresh
+              </v-btn>
+              <v-btn color="info" @click="showDebug = !showDebug" class="mt-4" variant="outlined">
+                <v-icon start>mdi-bug</v-icon>
+                {{ showDebug ? 'Hide' : 'Show' }} Debug
+              </v-btn>
+              <v-btn color="secondary" @click="logout" class="mt-4">
+                Logout
+              </v-btn>
+            </div>
+            <p class="text-muted small mt-2">If you were just granted access, click Refresh to reload.</p>
+          </template>
+          <!-- For admins, show loading while warehouse is being created -->
+          <template v-else>
+            <v-progress-circular indeterminate color="primary"></v-progress-circular>
+            <p class="mt-4">Setting up your warehouse...</p>
+          </template>
+>>>>>>> Stashed changes
         </div>
 
         <div v-else>
+          <div class="d-flex justify-end mb-2">
+            <v-btn
+              size="small"
+              variant="text"
+              @click="refreshWarehouses"
+              :loading="isLoading"
+            >
+              <v-icon start>mdi-refresh</v-icon>
+              Refresh
+            </v-btn>
+          </div>
           <v-list class="mb-4">
             <v-list-item
               v-for="warehouse in accessibleWarehouses"
@@ -78,6 +141,7 @@ const isLoading = ref(true)
 const userWarehouses = ref<Record<string, any>[]>([])
 const warehouses = ref<Record<string, any>[]>([])
 const selectedWarehouse = ref<Record<string, any> | null>(null)
+const showDebug = ref(false)
 
 // Get warehouses the user has access to
 const accessibleWarehouses = computed(() => {
@@ -105,22 +169,52 @@ async function loadWarehouses() {
   isLoading.value = true
 
   try {
+<<<<<<< Updated upstream
     // Load user-warehouse relationships from LOCAL PouchDB first (fast)
     const uwResults = await queryDocs('user_warehouses', {
       selector: {
         user_id: self.value.current_user.id,
         _deleted: { $ne: true }
+=======
+    // CRITICAL: Sync metadata database FIRST (works on new devices)
+    // This syncs users, user_warehouses, warehouses, stores to local PouchDB
+    console.log('Syncing metadata database...')
+    await syncMetadataOnce()
+    console.log('Metadata sync complete')
+
+    // Now load user-warehouse relationships from LOCAL PouchDB
+    // Note: queryDocs automatically filters out deleted documents, so we don't need _deleted in selector
+    
+    // First, get ALL user_warehouses to debug
+    const allUserWarehouses = await queryDocs('user_warehouses', {})
+    console.log('🔍 ALL user_warehouses in database:', allUserWarehouses)
+    console.log('🔍 Current user ID:', self.value.current_user.id)
+    console.log('🔍 Current user:', self.value.current_user)
+    
+    // Filter for current user
+    const uwResults = allUserWarehouses.filter((uw: any) => {
+      const matches = uw.user_id === self.value.current_user.id
+      if (!matches) {
+        console.log('❌ Mismatch - Entry user_id:', uw.user_id, 'vs Current user_id:', self.value.current_user.id)
+>>>>>>> Stashed changes
       }
+      return matches
     })
+    
+    console.log('✅ Filtered user_warehouses for current user:', uwResults)
     userWarehouses.value = uwResults
 
     // Load all warehouses from LOCAL PouchDB
-    const wResults = await queryDocs('warehouses', {
-      selector: {
-        _deleted: { $ne: true }
-      }
-    })
+    const wResults = await queryDocs('warehouses', {})
     warehouses.value = wResults
+    console.log('Loaded warehouses:', wResults)
+    console.log('Accessible warehouses computed:', accessibleWarehouses.value)
+    console.log('User warehouse IDs:', userWarehouses.value.map(uw => uw.warehouse_id))
+    console.log('Warehouse IDs in system:', warehouses.value.map(w => w.id))
+    console.log('Match check:', userWarehouses.value.map(uw => ({
+      userWarehouseId: uw.warehouse_id,
+      exists: warehouses.value.some(w => w.id === uw.warehouse_id)
+    })))
 
     // If admin has no warehouse assignments, create default warehouse immediately
     // Don't wait for sync - create it now and sync will happen later
@@ -132,8 +226,7 @@ async function loadWarehouses() {
         // Reload warehouses after creation
         const uwResultsAfter = await queryDocs('user_warehouses', {
           selector: {
-            user_id: self.value.current_user.id,
-            _deleted: { $ne: true }
+            user_id: self.value.current_user.id
           }
         })
         userWarehouses.value = uwResultsAfter
@@ -290,6 +383,14 @@ async function continueToApp() {
     console.error('Error selecting warehouse:', error)
     alert('Failed to select warehouse. Please try again.')
   }
+}
+
+async function refreshWarehouses() {
+  console.log('Refreshing warehouses...')
+  console.log('Current user:', self.value.current_user)
+  await loadWarehouses()
+  console.log('User warehouses after refresh:', userWarehouses.value)
+  console.log('Accessible warehouses after refresh:', accessibleWarehouses.value)
 }
 
 function logout() {

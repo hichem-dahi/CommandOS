@@ -12,6 +12,7 @@ import { startMetadataSync } from './pouchdb/syncMetadata'
 import { initializeIndexes } from './pouchdb/indexes'
 
 import self, { Subscription } from './composables/localStore/useSelf'
+import { checkPermission } from './composables/permissions/usePermissions'
 
 import SettingSidebar from './components/Layouts/SettingSidebar.vue'
 import PreLoader from './components/Layouts/PreLoader.vue'
@@ -106,8 +107,17 @@ router.beforeEach((to, from, next) => {
   } else if (requiresAdmin && !isAdmin) {
     // Redirect if admin access required but user is not admin
     next({ name: 'PosPage' })
-  } else {
-    next()
+  } else if (to.meta.permission) {
+    // Check route permission
+    const hasPermission = checkPermission(to.meta.permission as string)
+    if (!hasPermission) {
+      // Redirect to POS if user doesn't have permission
+      console.warn(`User does not have permission: ${to.meta.permission}`)
+      next({ name: 'PosPage' })
+      return
+    }
   }
+  
+  next()
 })
 </script>

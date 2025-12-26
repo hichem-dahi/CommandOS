@@ -9,6 +9,7 @@
       v-model:search="search"
       btnText="Product"
       btnLink="/create-product"
+      required-permission="create_product"
       :export-data="exportData"
       :export-columns="exportColumns"
       export-title="Products List"
