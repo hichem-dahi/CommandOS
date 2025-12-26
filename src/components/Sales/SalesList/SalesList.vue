@@ -132,7 +132,11 @@
                     <img src="../../../assets/img/icons/eye.svg" alt="Image" />
                   </a>
                   <router-link 
-                    v-if="sale.status === OrderStatus.Pending"
+<<<<<<< Updated upstream
+                    v-if="sale.status === OrderStatus.Pending && can(PERMISSIONS.EDIT_SALE)"
+=======
+                    v-if="can(PERMISSIONS.EDIT_SALE)"
+>>>>>>> Stashed changes
                     :to="`/edit-sales/${sale.id}`" 
                     title="Edit"
                   >
@@ -147,6 +151,7 @@
                     Confirm
                   </button>
                   <a
+                    v-if="can(PERMISSIONS.DELETE_SALE)"
                     class="delete-btn"
                     href="javascript:void(0)"
                     title="Delete"
@@ -205,8 +210,15 @@ import { format } from 'date-fns'
 import { useOrdersQuery, type OrderData } from '@/composables/db/orders/useGetOrdersDb'
 import { OrderStatus, DocumentType } from '@/models/models'
 import { useSoftDeleteOrdersDb } from '@/composables/db/orders/useSoftDeleteOrdersDb'
+<<<<<<< Updated upstream
 import { useOrderService } from '@/composables/services/useOrderService'
 import SalesDetails from './SalesDetails.vue'
+=======
+import { usePermissions } from '@/composables/permissions/usePermissions'
+import { PERMISSIONS } from '@/composables/permissions/permissionConfig'
+
+const { can } = usePermissions()
+>>>>>>> Stashed changes
 
 const { q: ordersQuery, isReady, params } = useOrdersQuery()
 const softDeleteOrdersDb = useSoftDeleteOrdersDb()

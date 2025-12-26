@@ -9,8 +9,8 @@
       <img src="../../../assets/img/admin.webp" alt="admin" />
 
       <span class="md-none">
-        <span class="d-block fw-bold text-title">{{ warehouse?.name || 'User' }}</span>
-        <span class="text-paragraph fs-14">Admin</span>
+        <span class="d-block fw-bold text-title">{{ currentUserName || 'User' }}</span>
+        <span class="text-paragraph fs-14">{{ currentUserRole || 'Employee' }}</span>
       </span>
     </button>
     <div 
@@ -23,7 +23,7 @@
           <router-link to="/my-profile" class="d-block" @click="closeDropdown"> My Profile </router-link>
         </li>
         <li class="fs-14 d-block transition">
-          <router-link to="/system-settings" class="d-block" @click="closeDropdown"> Settings </router-link>
+          <router-link to="/admin-settings" class="d-block" @click="closeDropdown"> Settings </router-link>
         </li>
         <li class="fs-14 d-block transition">
           <a @click="logout" href="#" class="d-block" style="cursor: pointer"> Logout </a>
@@ -40,6 +40,11 @@ import self, { resetLocalAuth } from '@/composables/localStore/useSelf'
 
 const router = useRouter()
 const warehouse = computed(() => self.value.current_warehouse)
+const currentUserName = computed(() => self.value.current_user?.name || 'User')
+const currentUserRole = computed(() => {
+  const role = self.value.current_user?.role || 'employee'
+  return role.charAt(0).toUpperCase() + role.slice(1) // Capitalize first letter
+})
 const isDropdownOpen = ref(false)
 const dropdownRef = ref<HTMLElement | null>(null)
 

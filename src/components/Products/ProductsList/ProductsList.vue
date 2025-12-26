@@ -49,6 +49,7 @@
                   </router-link>
 
                   <router-link
+                    v-if="can(PERMISSIONS.EDIT_PRODUCT)"
                     :to="{ name: 'EditProductsPage', params: { id: product.id } }"
                     title="Edit"
                   >
@@ -56,6 +57,7 @@
                   </router-link>
 
                   <a
+                    v-if="can(PERMISSIONS.DELETE_PRODUCT)"
                     class="delete-btn"
                     data-bs-toggle="offcanvas"
                     href="#deletePopup"
@@ -118,6 +120,10 @@
 import { computed } from 'vue'
 import type { ProductData } from '@/composables/db/products/useGetProductsDb'
 import { useProductService } from '@/composables/services/useProductService'
+import { usePermissions } from '@/composables/permissions/usePermissions'
+import { PERMISSIONS } from '@/composables/permissions/permissionConfig'
+
+const { can } = usePermissions()
 
 type ColumnKey = keyof ProductData | 'actions' | 'stock_alert'
 

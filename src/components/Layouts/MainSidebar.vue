@@ -18,45 +18,60 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useIsAdmin } from '@/composables/useAdminCheck'
+import { usePermissions } from '@/composables/permissions/usePermissions'
+import { PERMISSIONS } from '@/composables/permissions/permissionConfig'
 
 const icons = import.meta.glob('@/assets/img/icons/*.svg', { eager: true, import: 'default' })
 
 const icon = (name: string) => icons[`/src/assets/img/icons/${name}.svg`] as string
-const isAdmin = useIsAdmin()
+const { can } = usePermissions()
 
 const baseMenu = [
   {
     label: 'POS',
-    icon: 'cart', // Using cart icon for POS
-    to: '/pos'
+    icon: 'cart',
+    to: '/pos',
+    permission: PERMISSIONS.VIEW_POS
   },
   {
     label: 'Dashboard',
     to: '/dashboard',
-    icon: 'dashboard'
+    icon: 'dashboard',
+    permission: PERMISSIONS.VIEW_DASHBOARD
   },
   {
     label: 'Products',
     icon: 'products',
-    to: '/product-list'
+    to: '/product-list',
+    permission: PERMISSIONS.VIEW_PRODUCTS
   },
   {
     label: 'Sales',
     icon: 'sale',
-    to: '/sales-list'
+    to: '/sales-list',
+    permission: PERMISSIONS.VIEW_SALES
   }
 ]
 
 const menu = computed(() => {
-  const items = [...baseMenu]
-  if (isAdmin.value) {
+  // Filter menu items based on permissions
+  const items = baseMenu.filter(item => {
+    if (item.permission) {
+      return can(item.permission)
+    }
+    return true
+  })
+  
+  // Add Settings if user has permission
+  if (can(PERMISSIONS.VIEW_SETTINGS)) {
     items.push({
       label: 'Settings',
       icon: 'setting',
-      to: '/admin-settings'
+      to: '/admin-settings',
+      permission: PERMISSIONS.VIEW_SETTINGS
     })
   }
+  
   return items
 })
 </script>

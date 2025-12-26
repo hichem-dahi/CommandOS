@@ -31,7 +31,7 @@
               />
               <v-text-field
                 v-model="loginForm.password"
-                :label="$t('password')"
+                :label="$t('passrword')"
                 type="password"
                 density="compact"
                 variant="outlined"
@@ -108,6 +108,12 @@
                 prepend-inner-icon="mdi-lock-check"
                 autocomplete="new-password"
               />
+              <v-checkbox
+                v-model="signupForm.isAdmin"
+                :label="$t('sign-up-as-admin')"
+                density="compact"
+                class="mb-2"
+              />
               <v-text-field
                 v-model="signupForm.adminCode"
                 :label="$t('admin-code')"
@@ -115,7 +121,7 @@
                 variant="outlined"
                 class="mb-4"
                 prepend-inner-icon="mdi-key"
-                hint="Optional: Provide admin code to register as admin, or use a phone number added by an admin"
+                hint="Optional: Anyone can sign up as employee. Provide admin code to register as admin."
                 persistent-hint
                 :rules="[rules.adminCode]"
                 type="password"
@@ -289,18 +295,24 @@ async function handleSignup() {
     })
     const isFirstUser = allUsers.length === 0
 
-    // Check if phone is allowed OR if admin code is provided OR if this is the first user
-    const phoneIsAllowed = await isPhoneAllowed(signupForm.phone.trim())
+    // Check admin code
     const isAdminCode = signupForm.adminCode === 'ADMIN2024' // Change this to a secure code
     
-    if (!phoneIsAllowed && !isAdminCode && !isFirstUser) {
-      signupError.value = 'This phone number is not authorized to register. Please contact an admin to add your phone number, or provide a valid admin code.'
-      isSigningUp.value = false
-      return
-    }
-
     // Determine user role: admin if admin code provided or first user, otherwise employee
     const userRole = (isAdminCode || isFirstUser) ? 'admin' : 'employee'
+    
+    // If trying to become admin without code or first user status, require phone to be allowed
+    if (userRole === 'admin' && !isAdminCode && !isFirstUser) {
+      const phoneIsAllowed = await isPhoneAllowed(signupForm.phone.trim())
+      if (!phoneIsAllowed) {
+        signupError.value = 'To sign up as admin, you need to provide a valid admin code, or have your phone number added by an existing admin.'
+        isSigningUp.value = false
+        return
+      }
+    }
+    
+    // Employees can always sign up (no restrictions)
+    // Admins need code, first user status, or phone in allowed list
 
     // Create user with appropriate role
     const user = await createUser({

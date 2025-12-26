@@ -22,9 +22,9 @@
             />
           </div>
           <div class="form-group mb-20 position-relative">
-            <label class="d-block fs-14 text-black mb-2">Password</label>
+            <label class="d-block fs-14 text-black mb-2">Passworfd</label>
             <input
-              type="password"
+              type="passwford"
               id="fakePassword"
               placeholder="Enter Password"
               class="w-100 h-55 bg_ash border-0 rounded-1 fs-14 text-black"

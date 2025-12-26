@@ -16,6 +16,7 @@ import ContactPage from '../pages/BestElectronicsShop/ContactPage.vue'
 import AuthView from '@/views/AuthView.vue'
 import WarehouseSelectionView from '@/views/WarehouseSelectionView.vue'
 import AdminSettingsPage from '@/pages/Settings/AdminSettingsPage.vue'
+import { PERMISSIONS } from '@/composables/permissions/permissionConfig'
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -40,69 +41,69 @@ const routes: Array<RouteRecordRaw> = [
     path: '/dashboard',
     name: 'DashboardPage',
     component: DashboardPage,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, permission: PERMISSIONS.VIEW_DASHBOARD }
   },
   {
     path: '/create-product',
     name: 'CreateProductsPage',
     component: CreateProductsPage,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, permission: PERMISSIONS.CREATE_PRODUCT }
   },
   {
     path: '/product-list',
     name: 'ProductsListPage',
     component: ProductsListPage,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, permission: PERMISSIONS.VIEW_PRODUCTS }
   },
   {
     path: '/edit-product/:id',
     name: 'EditProductsPage',
     component: EditProductsPage,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, permission: PERMISSIONS.EDIT_PRODUCT }
   },
   {
     path: '/product-details/:id',
     name: 'ProductDetailsPage',
     component: ProductDetailsPage,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, permission: PERMISSIONS.VIEW_PRODUCT_DETAILS }
   },
 
   {
     path: '/create-sales',
     name: 'CreateSalesPage',
     component: CreateSalesPage,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, permission: PERMISSIONS.CREATE_SALE }
   },
   {
     path: '/sales-list',
     name: 'SalesListPage',
     component: SalesListPage,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, permission: PERMISSIONS.VIEW_SALES }
   },
   {
     path: '/edit-sales',
     name: 'EditSalesPage',
     component: EditSalesPage,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, permission: PERMISSIONS.EDIT_SALE }
   },
   {
     path: '/pos',
     name: 'PosPage',
     component: PosPage,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, permission: PERMISSIONS.VIEW_POS }
   },
 
   {
     path: '/customer-list',
     name: 'CustomerListPage',
     component: CustomerListPage,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, permission: PERMISSIONS.VIEW_CUSTOMERS }
   },
   {
     path: '/admin-settings',
     name: 'AdminSettings',
     component: AdminSettingsPage,
-    meta: { requiresAuth: true, requiresAdmin: true }
+    meta: { requiresAuth: true, requiresAdmin: true, permission: PERMISSIONS.VIEW_SETTINGS }
   },
 
   { path: '/contact', name: 'ContactPage', component: ContactPage, meta: { requiresAuth: true } }
