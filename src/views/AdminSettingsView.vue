@@ -130,7 +130,7 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="user in allUsers" :key="user.id">
+                <tr v-for="user in filteredUsers" :key="user.id">
                   <td>{{ user.name }}</td>
                   <td>{{ user.phone }}</td>
                   <td>
@@ -558,10 +558,28 @@ useLiveQueryCustom<Record<string, any>>(async () => {
   return results
 })
 
-// Load stores
+// Load stores - filter by admin's warehouse to prevent cross-warehouse data leakage
 useLiveQueryCustom<Record<string, any>>(async () => {
+  // Get admin's warehouse first
+  const adminWh = warehouses.value.find(wh => 
+    userWarehouses.value.some(uw => 
+      uw.warehouse_id === wh.id && 
+      uw.user_id === self.value.current_user?.id &&
+      uw.role === 'admin'
+    )
+  )
+  
+  if (!adminWh) {
+    stores.value = []
+    return []
+  }
+  
+  // Only load stores from admin's warehouse
   const results = await queryDocs('stores', {
-    selector: { _deleted: { $ne: true } }
+    selector: { 
+      warehouse_id: adminWh.id,
+      _deleted: { $ne: true } 
+    }
   })
   stores.value = results
   return results
@@ -585,6 +603,25 @@ onMounted(async () => {
 
   // Ensure default warehouse and store exist for admin
   await ensureDefaultWarehouseAndStore()
+})
+
+// Filter users to only show users from admin's warehouse
+const filteredUsers = computed(() => {
+  if (!self.value.current_user) return []
+  
+  // Get admin's warehouse
+  const adminWh = adminWarehouse.value
+  if (!adminWh) return []
+  
+  // Get all user-warehouse relationships for this warehouse
+  const warehouseUserIds = userWarehouses.value
+    .filter(uw => uw.warehouse_id === adminWh.id && !uw._deleted)
+    .map(uw => uw.user_id)
+  
+  // Filter users to only those in this warehouse (always include admin)
+  return allUsers.value.filter(user => 
+    warehouseUserIds.includes(user.id) || user.id === self.value.current_user?.id
+  )
 })
 
 // Filter stores to only show stores from admin's warehouse
@@ -675,11 +712,21 @@ function getStoreUserCount(storeId: string): number {
 }
 
 function getUserStoreCount(userId: string): number {
-  // Count stores in warehouses the user has access to
-  const userWarehouseIds = userWarehouses.value
-    .filter(uw => uw.user_id === userId)
-    .map(uw => uw.warehouse_id)
-  return stores.value.filter(s => userWarehouseIds.includes(s.warehouse_id)).length
+  // Only count stores from admin's warehouse (not all warehouses user has access to)
+  const adminWh = adminWarehouse.value
+  if (!adminWh) return 0
+  
+  // Get user's warehouse assignments that match admin's warehouse
+  const userHasAccess = userWarehouses.value.some(uw => 
+    uw.user_id === userId && 
+    uw.warehouse_id === adminWh.id &&
+    !uw._deleted
+  )
+  
+  if (!userHasAccess) return 0
+  
+  // Count stores only from admin's warehouse
+  return stores.value.filter(s => s.warehouse_id === adminWh.id).length
 }
 
 function getUserName(userId: string): string {
