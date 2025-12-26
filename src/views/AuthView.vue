@@ -31,7 +31,7 @@
               />
               <v-text-field
                 v-model="loginForm.password"
-                :label="$t('passrword')"
+                :label="$t('password')"
                 type="password"
                 density="compact"
                 variant="outlined"
