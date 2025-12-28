@@ -125,6 +125,7 @@ async function getOrganisation(form: TablesInsert<'organizations'>) {
 
   return form.id ?? orgId ?? null
 }
+
 function upsertOrganization(form?: TablesInsert<'organizations'>) {
   if (form) upsertOrganizationDb.form.value = [{ ...form, _synced: false }]
   return upsertOrganizationDb.execute()

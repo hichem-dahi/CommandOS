@@ -1,65 +1,69 @@
 <template>
-  <div class="d-flex align-end ga-2">
-    <v-autocomplete
-      density="compact"
-      style="flex: 3; min-width: 0"
-      :label="$t('product')"
-      variant="outlined"
-      inset
-      :error="!$v.product_id.$pending && $v.product_id.$error"
-      :items="availableProducts"
-      item-value="id"
-      :item-props="itemProps"
-      v-model="model.product_id"
-      hide-no-data
-      hide-details
-      :custom-filter="customFilter"
-    >
-      <template v-slot:selection>
-        <span>{{ selectedProduct?.name }}</span>
-      </template>
-    </v-autocomplete>
-    <v-number-input
-      class="orderline-input"
-      density="compact"
-      style="flex: 1; min-width: 0"
-      :label="$t('quantity')"
-      variant="outlined"
-      inset
-      :disabled="!model.product_id"
-      hide-details
-      control-variant="stacked"
-      :error="!$v.qte.$pending && $v.qte.$error"
-      :max="selectedProduct?.qty ?? undefined"
-      :min="0"
-      v-model="model.qte"
-    />
-    <v-number-input
-      class="orderline-input"
-      density="compact"
-      style="flex: 1; min-width: 0"
-      :label="$t('U.P')"
-      variant="outlined"
-      inset
-      :disabled="!model.qte"
-      hide-details
-      control-variant="stacked"
-      :error="!$v.unit_price.$pending && $v.unit_price.$error"
-      :min="0"
-      v-model="model.unit_price"
-    />
-    <v-btn
-      v-if="!isNew"
-      class="flex-none"
-      color="medium-emphasis"
-      width="30"
-      variant="text"
-      :icon="mdiDelete"
-      size="small"
-      @click="emits('delete', model)"
-    />
-    <div v-else class="flex-none" style="width: 30px"></div>
-  </div>
+  <tr>
+    <td>
+      <v-autocomplete
+        density="compact"
+        variant="outlined"
+        inset
+        :error="!$v.product_id.$pending && $v.product_id.$error"
+        :items="availableProducts"
+        item-value="id"
+        :item-props="itemProps"
+        v-model="model.product_id"
+        hide-no-data
+        hide-details
+        :custom-filter="customFilter"
+      >
+        <template v-slot:selection>
+          <span>{{ selectedProduct?.name }}</span>
+        </template>
+      </v-autocomplete>
+    </td>
+    <td>
+      <v-number-input
+        class="orderline-input"
+        density="compact"
+        variant="outlined"
+        inset
+        :disabled="!model.product_id"
+        hide-details
+        control-variant="stacked"
+        :error="!$v.qte.$pending && $v.qte.$error"
+        :max="selectedProduct?.qty ?? undefined"
+        :min="0"
+        v-model="model.qte"
+      />
+    </td>
+
+    <td>
+      <v-number-input
+        class="orderline-input"
+        density="compact"
+        variant="outlined"
+        inset
+        :disabled="!model.qte"
+        hide-details
+        control-variant="stacked"
+        :error="!$v.unit_price.$pending && $v.unit_price.$error"
+        :min="0"
+        v-model="model.unit_price"
+      />
+    </td>
+    <!-- Total -->
+    <td class="font-weight-bold">{{ model.total_price }} DA</td>
+    <td>
+      <v-btn
+        v-if="!isNew"
+        class="flex-none"
+        color="medium-emphasis"
+        width="30"
+        variant="text"
+        :icon="mdiDelete"
+        size="small"
+        @click="emits('delete', model)"
+      />
+    </td>
+  </tr>
 </template>
 
 <script setup lang="ts">
@@ -137,6 +141,7 @@ watch(selectedProduct, (newProduct) => {
   if (newProduct) {
     model.value.unit_price = Number(newProduct.price || 0)
     model.value.unit_cost_price = Number(newProduct.cost_price)
+    model.value.qte = 1
   }
 })
 </script>

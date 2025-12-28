@@ -1,131 +1,92 @@
 <template>
-  <v-card class="px-8 py-4" elevation="2">
-    <div class="text-h4 py-8 px-4">
-      {{ $t('add-sale') }}
+  <v-container fluid class="pa-6 bg-white border rounded-lg">
+    <h2 class="mb-15">{{ $t('add-sale') }}</h2>
+
+    <!-- Sale type -->
+    <div class="mb-5">
+      <v-btn-toggle v-model="form.type" mandatory divided color="primary">
+        <v-btn value="sale"> {{ $t('sale') }} </v-btn>
+        <v-btn value="order"> {{ $t('order') }} </v-btn>
+      </v-btn-toggle>
     </div>
+
     <v-row>
-      <v-col>
-        <v-sheet class="d-flex align-end pa-4 ga-6 flex-wrap" rounded="lg">
-          <!-- Title -->
-          <div class="text-h6 font-weight-medium text-capitalize">{{ $t('options') }}:</div>
-
-          <!-- Consumer Selector -->
-          <div class="d-flex align-center ga-3">
-            <v-btn
-              v-if="!consumerPicked"
-              variant="tonal"
-              color="primary"
-              @click="clientDialog = true"
+      <!-- MAIN CONTENT -->
+      <v-col cols="8">
+        <!-- Client -->
+        <v-row no-gutters class="mb-4 pa-2" align="end">
+          <v-col>
+            <v-select
+              :placeholder="$t('add-client')"
+              variant="outlined"
+              density="comfortable"
+              :items="clients"
+              :item-props="itemProps"
+              item-value="id"
+              hide-details
+              :prepend-inner-icon="mdiAccountOutline"
+              v-model="form.client_id"
             >
-              {{ $t('add-client') }}
-            </v-btn>
+              <template #append-inner>
+                <v-btn
+                  variant="text"
+                  size="small"
+                  color="primary"
+                  @click.stop="clientDialog = true"
+                >
+                  + {{ $t('new-client') }}
+                </v-btn>
+              </template>
+            </v-select>
 
-            <v-chip
-              v-else
-              closable
-              size="small"
-              color="primary"
-              variant="flat"
-              @click:close="resetClient"
-            >
-              {{ $t('client') }}:
-              {{ clientForm.name }}
-            </v-chip>
-
-            <!-- Dialog -->
+            <!-- Dialog outside of v-select -->
             <v-dialog v-model="clientDialog" max-width="500">
               <CreateOrderStepper @success="clientDialog = false" />
             </v-dialog>
+          </v-col>
+        </v-row>
+        <v-row no-gutters class="mb-4" align="end">
+          <CreateOrderlines class="mt-5" />
+        </v-row>
+      </v-col>
+
+      <!-- SUMMARY -->
+      <v-col cols="4">
+        <v-card class="pa-6 rounded-xl" elevation="1">
+          <div class="text-uppercase mb-1">{{ $t('total') }}</div>
+          <div class="text-h3 font-weight-bold mb-6">{{ form.total_price }}</div>
+          <v-divider />
+          <v-text-field
+            class="text-right-field"
+            :prefix="$t('payment')"
+            variant="underlined"
+            hide-details
+            v-model.number="paymentForm.amount"
+          />
+
+          <v-text-field
+            class="text-right-field"
+            :prefix="$t('reduction')"
+            variant="underlined"
+            hide-details
+            v-model.number="form.reduction"
+          />
+
+          <v-divider />
+
+          <div class="d-flex justify-space-between text-h6 mb-3 mt-3">
+            <span class="text-grey">{{ $t('remaining') }}</span>
+            <span class="text-success font-weight-bold">{{ toPay }} </span>
           </div>
-
-          <!-- Divider between sections -->
-          <v-divider vertical class="mx-2" />
-
-          <!-- Transaction Type Radios -->
-          <v-radio-group v-model="form.type" hide-details inline class="d-flex align-center">
-            <v-radio :label="$t('sale')" value="sale" />
-
-            <v-tooltip :disabled="!!consumerPicked" text="Select a consumer first">
-              <template #activator="{ props }">
-                <v-radio
-                  v-bind="props"
-                  :label="$t('order')"
-                  value="order"
-                  :disabled="!consumerPicked"
-                />
-              </template>
-            </v-tooltip>
-          </v-radio-group>
-        </v-sheet>
-      </v-col>
-    </v-row>
-    <v-divider />
-    <v-row no-gutters>
-      <v-col cols="12" md="7" align-self="center">
-        <CreateOrderlines />
-      </v-col>
-      <v-divider class="mx-auto" vertical />
-      <!-- RIGHT SUMMARY -->
-      <v-col cols="12" md="4">
-        <v-card variant="text" class="pa-4">
-          <v-card-subtitle class="text-body-1 mb-1">
-            {{ $t('total') }}
-          </v-card-subtitle>
-
-          <v-card-title class="text-h4 mb-4">
-            <span class="text-primary">{{ form.total_price }}</span> {{ $t('DA') }}
-          </v-card-title>
-
-          <v-card-text class="d-flex flex-column">
-            <v-number-input
-              class="orderline-input"
-              density="compact"
-              max-width="160"
-              variant="underlined"
-              :label="$t('payment')"
-              :max="form.total_price"
-              v-model="paymentForm.amount"
-            />
-
-            <v-number-input
-              class="orderline-input"
-              density="compact"
-              max-width="160"
-              variant="underlined"
-              :label="$t('reduction')"
-              :max="form.total_price"
-              v-model="form.reduction"
-            />
-            <v-chip v-if="toPay > 0" variant="text" size="small" color="warning">
-              {{ $t('remaining') }}: {{ toPay }} {{ $t('DA') }}
-            </v-chip>
-            <v-divider class="my-4"></v-divider>
-          </v-card-text>
-
-          <v-card-actions class="flex-column justify-end ga-2">
-            <v-btn
-              color="primary"
-              variant="flat"
-              rounded
-              block
-              @click="submitSale"
-              :loading="isLoading"
-            >
+          <v-divider />
+          <div class="mt-6">
+            <v-btn color="primary" rounded block class="mb-3" @click="submitSale">
               {{ $t('confirm') }}
             </v-btn>
-
-            <v-btn color="secondary" variant="tonal" rounded block @click="handleReset">
+            <v-btn variant="outlined" rounded block @click="resetOrderForm">
               {{ $t('reset') }}
             </v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-col>
-
-      <v-col v-if="showScanner" cols="12">
-        <v-card>
-          <v-card-text>
-            <BarcodeScanner @detected="(v) => selectProduct(v, orderlinesForm)" />
-          </v-card-text>
+          </div>
         </v-card>
       </v-col>
     </v-row>
@@ -182,15 +143,16 @@
         </div>
       </template>
     </OrdersTable>
-  </v-card>
+  </v-container>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
 import useVuelidate from '@vuelidate/core'
-import { cloneDeep, sum } from 'lodash'
+import { cloneDeep, isString, sum } from 'lodash'
 import { useLocalStorage } from '@vueuse/core'
-import { mdiClockOutline } from '@mdi/js'
+import { useLiveQuery } from '@electric-sql/pglite-vue'
+import { mdiAccountOutline, mdiClockOutline } from '@mdi/js'
 
 import { useUpsertDataDb } from '@/composables/db/useUpsertDataDb'
 import { useUpdateProductsQtyDb } from '@/composables/db/products/useUpdateProductsQtyDb'
@@ -204,13 +166,11 @@ import self from '@/composables/localStore/useSelf'
 
 import CreateOrderlines from './OrdersView/CreateOrderStepper/CreateOrderlines.vue'
 import CreateOrderStepper from './OrdersView/CreateOrderStepper.vue'
-import BarcodeScanner from '@/components/BarcodeScanner.vue'
 import FilterBar from './OrdersView/FilterBar.vue'
 import OrdersTable from './OrdersView/OrdersTable.vue'
 
 import {
   clientForm,
-  consumerPicked,
   form,
   orderlinesForm,
   paymentForm,
@@ -244,10 +204,15 @@ watchEffect(() => {
 })
 
 const lastBarcode = ref('')
-const showScanner = ref(false)
 const clientDialog = ref(false)
 const buffer = ref('')
 
+const organizationsQuery = useLiveQuery<Tables<'organizations'>>(
+  'SELECT * FROM public.organizations WHERE _deleted = false AND org_id = $1;',
+  [self.value.current_org?.id]
+)
+
+const clients = computed(() => organizationsQuery.rows.value || [])
 const orders = computed(() => (ordersQuery.rows.value || []) as OrderData[])
 const products = computed(() => productsQuery.rows.value || [])
 const isLoading = computed(
@@ -261,6 +226,14 @@ const ordersTotal = computed(() =>
   (orders.value || []).reduce((sum, o) => sum + Number(o.total_price || 0), 0)
 )
 const toPay = computed(() => Math.max(0, form.total_price - Number(paymentForm.amount || 0)))
+
+const itemProps = (item: Tables<'organizations'>) => {
+  if (isString(item)) return item
+  return {
+    title: item.name,
+    subtitle: item.phone
+  }
+}
 
 function selectProduct(
   barcode: string,
@@ -314,7 +287,7 @@ function saveSale() {
 }
 
 function restoreSale(i: number) {
-  const { individual, client, order_lines, ...sale } = savedSales.value[i]
+  const { client, order_lines, ...sale } = savedSales.value[i]
   if (sale) {
     if (client) {
       clientForm.value = { ...client }
@@ -479,3 +452,8 @@ watchEffect(() => {
   }
 })
 </script>
+<style>
+.text-right-field input {
+  text-align: right;
+}
+</style>

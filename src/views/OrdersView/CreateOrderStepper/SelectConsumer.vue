@@ -1,18 +1,14 @@
 <template>
   <div class="pa-4">
-    <v-combobox
+    <v-text-field
       :label="$t('name')"
-      :items="clients"
       :error="!v$.name.$pending && v$.name.$error"
       v-model="clientForm.name"
-      :item-props="itemProps"
-      @update:model-value="handleCustomerChange"
     />
 
     <v-text-field
       :label="$t('phone')"
       :error="!v$.phone.$pending && v$.phone.$error"
-      :readonly="!!clientForm.id"
       v-model="clientForm.phone"
     />
 
@@ -74,19 +70,12 @@
 
 <script setup lang="ts">
 import { ref, toRef } from 'vue'
-import { isString } from 'lodash'
 import useVuelidate from '@vuelidate/core'
 import { minLength, numeric, required } from '@vuelidate/validators'
 
-import { clientForm, defaultClientForm } from './state'
-
-import type { Tables } from '@/types/database.types'
+import { clientForm } from './state'
 
 const showMoreInfo = ref(false)
-
-const props = defineProps<{
-  readonly clients: ReadonlyArray<Tables<'organizations'>>
-}>()
 
 const rules = {
   name: {
@@ -103,27 +92,4 @@ const v$ = useVuelidate(
   rules,
   toRef(() => clientForm.value)
 )
-
-const itemProps = (item: Tables<'organizations'>) => {
-  if (isString(item)) return item
-  return {
-    title: item.name,
-    subtitle: item.phone
-  }
-}
-
-function handleCustomerChange(item: any) {
-  if (!clientForm.value) return
-
-  clientForm.value.name = ''
-  clientForm.value.phone = ''
-
-  const existingClient = item?.id ? props.clients.find((c) => item.id === c.id) : null
-
-  if (existingClient) {
-    clientForm.value = { ...existingClient }
-  } else if (isString(item)) {
-    clientForm.value = { ...defaultClientForm(), name: item }
-  }
-}
 </script>

@@ -107,5 +107,8 @@
   "save-for-later": "Enregistrer pour plus tard",
   "options": "Options",
   "view-sale": "Voir la vente",
-  "type": "Type"
+  "type": "Type",
+  "new-client": "Nouveau client",
+  "show-more-info": "Plus d’infos",
+  "show-less": "Moins"
 }

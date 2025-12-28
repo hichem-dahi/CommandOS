@@ -1,16 +1,30 @@
 <template>
-  <div class="py-2">
-    <OrderlineForm
-      v-for="(line, i) in orderlinesForm"
-      :key="line.id || i"
-      class="my-4"
-      v-model="orderlinesForm[i]"
-      :is-new="i === 0"
-      :products="products"
-      :availableProducts="availableProducts"
-      @delete="deleteOrderline"
-    />
+  <!-- Table Card -->
+  <v-card class="pb-6 border" width="100%" variant="text" rounded="lg">
+    <v-table>
+      <thead>
+        <tr class="text-grey text-subtitle-1 font-weight-bold">
+          <th style="width: 40%">{{ $t('product') }}</th>
+          <th>{{ $t('quantity') }}</th>
+          <th>{{ $t('sell-price') }}</th>
+          <th>{{ $t('total') }}</th>
+          <th style="width: 10%"></th>
+        </tr>
+      </thead>
 
+      <tbody>
+        <OrderlineForm
+          v-for="(line, i) in orderlinesForm"
+          :key="line.id || i"
+          class="my-4"
+          v-model="orderlinesForm[i]"
+          :is-new="i === 0"
+          :products="products"
+          :availableProducts="availableProducts"
+          @delete="deleteOrderline"
+        />
+      </tbody>
+    </v-table>
     <v-btn
       class="mt-6"
       size="small"
@@ -20,7 +34,7 @@
       :append-icon="mdiPlus"
       @click="addEmptyOrderline"
     />
-  </div>
+  </v-card>
   <slot name="actions" :v="$v"></slot>
 </template>
 
