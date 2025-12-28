@@ -10,6 +10,7 @@ import { providePouchDB } from './composables/pouchdb/usePouchDB'
 import { startSync } from './pouchdb/sync'
 import { startMetadataSync } from './pouchdb/syncMetadata'
 import { initializeIndexes } from './pouchdb/indexes'
+import { useSalesNotifications } from './composables/notifications/useSalesNotifications'
 
 import self, { Subscription } from './composables/localStore/useSelf'
 
@@ -18,6 +19,12 @@ import PreLoader from './components/Layouts/PreLoader.vue'
 
 // Provide PouchDB to all child components
 providePouchDB()
+
+// Initialize sales notifications (will start when warehouse is selected)
+useSalesNotifications({
+  enabled: true,
+  showNotifications: true
+})
 
 // Initialize PouchDB indexes on app startup
 onMounted(async () => {
