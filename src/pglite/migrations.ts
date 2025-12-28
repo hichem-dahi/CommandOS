@@ -7,7 +7,8 @@ import m4 from './migrations/20250113190416_add_products_categories_table.sql?ra
 import m5 from './migrations/20250122182527_add_order_sale_type.sql?raw'
 import m6 from './migrations/20250124174156_add_url_field_notifications.sql?raw'
 import m7 from './migrations/20250215120204_add_reduction_field_to_order.sql?raw'
-import m8 from './migrations/add_sync.sql?raw'
+import m8 from './migrations/20251228102912_update_products_categories_index.sql?raw'
+import m9 from './migrations/add_sync.sql?raw'
 
 const migrations = [
   { name: '01-create_tables', sql: m1 },
@@ -17,7 +18,8 @@ const migrations = [
   { name: '05-add_order_sale_type', sql: m5 },
   { name: '06-add_url_field_notifications', sql: m6 },
   { name: '07-add_reduction_field_to_order', sql: m7 },
-  { name: '08-add_sync', sql: m8 }
+  { name: '08-update_product_categories_index', sql: m8 },
+  { name: '08-add_sync', sql: m9 }
 ]
 
 export async function migrate(pg: PGlite) {

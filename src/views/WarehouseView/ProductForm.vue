@@ -145,6 +145,12 @@ const $v = useVuelidate(
 )
 
 function handleCategoryChange(item: string | TablesInsert<'products_categories'> | null) {
+  const existingCategory = categories.value.find((c) => c.name === item)
+  if (existingCategory) {
+    category.value = { ...existingCategory }
+    return
+  }
+
   if (isString(item)) {
     category.value = { name: item, org_id: '' }
   } else {
