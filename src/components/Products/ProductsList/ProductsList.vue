@@ -118,11 +118,13 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { ProductData } from '@/composables/db/products/useGetProductsDb'
 import { useProductService } from '@/composables/services/useProductService'
 import { usePermissions } from '@/composables/permissions/usePermissions'
 import { PERMISSIONS } from '@/composables/permissions/permissionConfig'
 
+const { t } = useI18n()
 const { can } = usePermissions()
 
 type ColumnKey = keyof ProductData | 'actions' | 'stock_alert'
@@ -142,13 +144,13 @@ const icons = {
 }
 
 const columns: Column[] = [
-  { key: 'name', label: 'NAME', sortable: true },
-  { key: 'code', label: 'CODE', sortable: true },
-  { key: 'price', label: 'PRICE', sortable: true },
-  { key: 'cost_price', label: 'COST PRICE', sortable: true },
-  { key: 'qty', label: 'QUANTITY', sortable: true },
-  { key: 'stock_alert', label: 'STOCK ALERT', sortable: true },
-  { key: 'actions', label: 'ACTION', align: 'start' }
+  { key: 'name', label: t('name-col'), sortable: true },
+  { key: 'code', label: t('code-col'), sortable: true },
+  { key: 'price', label: t('price-col'), sortable: true },
+  { key: 'cost_price', label: t('cost-price-col'), sortable: true },
+  { key: 'qty', label: t('quantity-col'), sortable: true },
+  { key: 'stock_alert', label: t('stock-alert'), sortable: true },
+  { key: 'actions', label: t('action'), align: 'start' }
 ]
 
 // Columns that map directly to product fields (including computed fields like stock_alert)

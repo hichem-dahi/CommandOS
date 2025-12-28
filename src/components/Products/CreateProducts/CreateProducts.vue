@@ -6,27 +6,27 @@
           <div class="col-lg-6">
             <UInput
               v-model="proxyForm.name"
-              label="Product Name"
-              placeholder="Enter Product Name"
+              :label="$t('product-name')"
+              :placeholder="$t('enter-product-name')"
               required
             />
           </div>
           <div class="col-lg-6">
             <UInput
               v-model="proxyForm.code"
-              label="Code"
-              placeholder="Enter product code"
+              :label="$t('code')"
+              :placeholder="$t('enter-product-code')"
               required
             />
           </div>
 
           <div class="col-lg-6">
-            <UInput v-model="proxyForm.bar_code" label="Code Product" placeholder="Scan Code" />
+            <UInput v-model="proxyForm.bar_code" :label="$t('code-product')" :placeholder="$t('scan-code')" />
           </div>
 
           <div class="col-lg-6">
             <div class="form-group mb-25">
-              <label class="d-block fs-14 text-black mb-2">Category</label>
+              <label class="d-block fs-14 text-black mb-2">{{ $t('category') }}</label>
               <input
                 list="categories"
                 :value="categoryForm.name"
@@ -42,8 +42,8 @@
           <div class="col-lg-6">
             <UInput
               v-model="proxyForm.cost_price"
-              label="Product Cost"
-              placeholder="Enter Product Cost"
+              :label="$t('product-cost')"
+              :placeholder="$t('enter-product-cost')"
               required
             />
           </div>
@@ -51,8 +51,8 @@
           <div class="col-lg-6">
             <UInput
               v-model="proxyForm.price"
-              label="Product Price"
-              placeholder="Enter Product Price"
+              :label="$t('product-price')"
+              :placeholder="$t('enter-product-price')"
               required
             />
           </div>
@@ -60,14 +60,14 @@
           <div class="col-lg-6">
             <UInput
               v-model="proxyForm.init_qty"
-              label="Product Quantity"
+              :label="$t('product-quantity')"
               placeholder="01"
               :readonly="isEdit"
             />
           </div>
 
           <div class="col-lg-6">
-            <UInput label="Stock Alert" placeholder="0" type="number" />
+            <UInput :label="$t('stock-alert-label')" placeholder="0" type="number" />
           </div>
 
           <div class="col-12">
@@ -75,7 +75,7 @@
               class="btn style-one border-0 fw-medium text-white rounded-1 fs-md-15 fs-lg-16"
               type="submit"
             >
-              Submit Product
+              {{ $t('submit-product') }}
             </button>
           </div>
         </div>
@@ -88,6 +88,7 @@
 
 <script setup lang="ts">
 import { computed, reactive, watchEffect } from 'vue'
+import { useI18n } from 'vue-i18n'
 import useVuelidate from '@vuelidate/core'
 import { required, minValue, numeric } from '@vuelidate/validators'
 
@@ -95,6 +96,8 @@ import { useGetProductsCategoriesDb } from '@/composables/db/products/useGetProd
 import self from '@/composables/localStore/useSelf'
 
 import UInput from '@/components/UI/UInput.vue'
+
+const { t } = useI18n()
 
 const emits = defineEmits<{
   (e: 'submit'): void

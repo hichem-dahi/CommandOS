@@ -4,11 +4,11 @@
   <div
     class="main-content bg_gray d-flex flex-column transition overflow-hidden"
   >
-    <BreadcrumbMenu pageTitle="Create Sales" />
+    <BreadcrumbMenu :pageTitle="$t('create-sales')" />
     <div class="row mb-40">
       <div class="col-lg-4">
         <div class="form-group mb-25">
-          <label class="d-block fs-14 text-black mb-2">Date & Time</label>
+          <label class="d-block fs-14 text-black mb-2">{{ $t('date-time') }}</label>
           <input
             type="datetime-local"
             v-model="saleDate"
@@ -18,13 +18,13 @@
       </div>
       <div class="col-lg-8">
         <div class="form-group mb-25">
-          <label class="d-block fs-14 text-black mb-2">Customer</label>
+          <label class="d-block fs-14 text-black mb-2">{{ $t('customer') }}</label>
           <select
             class="bg-white border-0 rounded-1 fs-14 text-optional w-100 h-55"
             v-model="selectedCustomerId"
             @change="onCustomerChange"
           >
-            <option disabled value="">Select Customer</option>
+            <option disabled value="">{{ $t('select-customer') }}</option>
             <option
               v-for="customer in customers"
               :key="customer.id"
@@ -32,30 +32,30 @@
             >
               {{ customer.name }}{{ customer.phone ? ' - ' + customer.phone : '' }}
             </option>
-            <option value="__new__">+ Add New Customer</option>
+            <option value="__new__">{{ $t('add-new-customer') }}</option>
           </select>
         </div>
 
         <div v-if="isAddingCustomer" class="row gx-2">
           <div class="col-md-4">
             <div class="form-group mb-15">
-              <label class="d-block fs-14 text-black mb-2">Name</label>
+              <label class="d-block fs-14 text-black mb-2">{{ $t('name') }}</label>
               <input
                 type="text"
                 v-model="newCustomer.name"
                 class="w-100 h-45 bg_ash border-0 rounded-1 fs-14 text-black bg-white"
-                placeholder="Customer name"
+                :placeholder="$t('customer-name')"
               />
             </div>
           </div>
           <div class="col-md-4">
             <div class="form-group mb-15">
-              <label class="d-block fs-14 text-black mb-2">Phone</label>
+              <label class="d-block fs-14 text-black mb-2">{{ $t('phone') }}</label>
               <input
                 type="tel"
                 v-model="newCustomer.phone"
                 class="w-100 h-45 bg_ash border-0 rounded-1 fs-14 text-black bg-white"
-                placeholder="Phone"
+                :placeholder="$t('phone')"
               />
             </div>
           </div>
@@ -66,26 +66,26 @@
               @click="addNewCustomer"
               :disabled="!newCustomer.name"
             >
-              Save Customer
+              {{ $t('save-customer') }}
             </button>
             <button
               type="button"
               class="btn btn-light border"
               @click="cancelNewCustomer"
             >
-              Cancel
+              {{ $t('cancel') }}
             </button>
           </div>
         </div>
       </div>
       <div class="col-12">
         <div class="form-group">
-          <label class="d-block fs-14 text-black mb-2">Choose Product</label>
+          <label class="d-block fs-14 text-black mb-2">{{ $t('choose-product') }}</label>
           <div class="search-area style-two position-relative w-100">
             <input
               v-model="productSearchQuery"
               type="text"
-              placeholder="Scan barcode or search product by name/code..."
+              :placeholder="$t('scan-barcode-placeholder')"
               @input="onProductSearchInput"
               @keydown.enter.prevent="handleProductEnterKey"
               class="w-100 h-55 bg_ash border-0 rounded-1 fs-14 text-black bg-white"
@@ -175,22 +175,22 @@
     <div v-if="showSuccessMessage" class="success-modal-overlay" @click.self="closeSuccessMessage">
       <div class="success-modal">
         <div class="success-icon">✓</div>
-        <h2 class="success-title">Sale Completed Successfully!</h2>
+        <h2 class="success-title">{{ $t('sale-completed') }}</h2>
         <div class="success-info">
-          <p><strong>Order Number:</strong> {{ createdOrderNumber }}</p>
-          <p><strong>Document Type:</strong> {{ createdDocumentType }}</p>
-          <p><strong>Total:</strong> {{ formatMoney(createdOrderTotal) }} DA</p>
-          <p><strong>Paid:</strong> {{ formatMoney(createdOrderPaid) }} DA</p>
+          <p><strong>{{ $t('order-number') }}:</strong> {{ createdOrderNumber }}</p>
+          <p><strong>{{ $t('document-type') }}:</strong> {{ createdDocumentType }}</p>
+          <p><strong>{{ $t('total') }}:</strong> {{ formatMoney(createdOrderTotal) }} {{ $t('DA') }}</p>
+          <p><strong>{{ $t('paid') }}:</strong> {{ formatMoney(createdOrderPaid) }} {{ $t('DA') }}</p>
           <p v-if="createdOrderRemaining > 0" class="remaining-amount">
-            <strong>Remaining:</strong> {{ formatMoney(createdOrderRemaining) }} DA
+            <strong>{{ $t('remaining') }}:</strong> {{ formatMoney(createdOrderRemaining) }} {{ $t('DA') }}
           </p>
         </div>
         <div class="success-actions">
           <button @click="printDocument" class="btn-print">
-            Print {{ createdDocumentType }}
+            {{ $t('print-document') }} {{ createdDocumentType }}
           </button>
           <button @click="closeSuccessMessage" class="btn-close">
-            Close
+            {{ $t('close') }}
           </button>
         </div>
       </div>
@@ -203,6 +203,7 @@
 
 <script lang="ts">
 import { defineComponent } from "vue";
+import { useI18n } from 'vue-i18n';
 import { printDocument } from "@/utils/printDocument";
 import { DocumentType, OrderStatus } from "@/models/models";
 import { getDoc } from "@/pouchdb/queries";
@@ -232,6 +233,7 @@ export default defineComponent({
     MainFooter,
   },
   setup() {
+    const { t } = useI18n();
     const warehouseId = computed(
       () => self.value.current_warehouse?.id || null
     );
@@ -547,12 +549,12 @@ export default defineComponent({
             : `#${Date.now().toString().substring(5)}`;
           
           const docTypeNames: Record<number, string> = {
-            [DocumentType.Invoice]: "Invoice",
-            [DocumentType.Voucher]: "Receipt",
-            [DocumentType.Proforma]: "Proforma Invoice",
-            [DocumentType.DeliveryNote]: "Delivery Note",
+            [DocumentType.Invoice]: t('invoice-doc'),
+            [DocumentType.Voucher]: t('receipt-doc'),
+            [DocumentType.Proforma]: t('proforma-invoice'),
+            [DocumentType.DeliveryNote]: t('delivery-note-doc'),
           };
-          createdDocumentType.value = docTypeNames[documentType] || "Document";
+          createdDocumentType.value = docTypeNames[documentType] || t('document');
           createdOrderTotal.value = total;
           createdOrderPaid.value = paid;
 
@@ -564,7 +566,7 @@ export default defineComponent({
             showSuccessMessage.value = true;
           } else {
             // For draft orders, show different message
-            alert(`Draft order saved successfully!\nOrder Number: ${createdOrderNumber.value}\nStatus: Pending\n\nYou can confirm this order later from the sales list.`);
+            alert(`${t('draft-order-saved')}\n${t('order-number')}: ${createdOrderNumber.value}\n${t('status')}: ${t('pending')}\n\n${t('you-can-confirm-later')}`);
             showSuccessMessage.value = false;
           }
         }
@@ -685,13 +687,14 @@ export default defineComponent({
       return `${year}-${month}-${day}T${hours}:${minutes}`;
     },
     handleSubmitSale() {
+      const { t } = useI18n();
       if (!this.selectedCustomerId) {
-        alert("Please select a customer before submitting the sale.");
+        alert(t('please-select-customer'));
         return;
       }
 
       if (!this.selectedProducts.length) {
-        alert("Please add at least one product before submitting the sale.");
+        alert(t('please-add-product'));
         return;
       }
 
@@ -699,25 +702,25 @@ export default defineComponent({
 
       // Validate payment method
       if (!this.paymentMethod) {
-        alert("Please select a payment method.");
+        alert(t('please-select-payment'));
         return;
       }
 
       // Validate payment amount
       if (this.paidAmount < 0) {
-        alert("Payment amount cannot be negative.");
+        alert(t('payment-cannot-negative'));
         return;
       }
 
       if (this.paidAmount > this.grandTotal) {
-        alert("Payment amount cannot exceed total amount.");
+        alert(t('payment-cannot-exceed'));
         return;
       }
 
       // Warn if partial payment and document type is Voucher
       if (this.paidAmount < this.grandTotal && this.documentType === 3) {
         const remaining = (this.grandTotal - this.paidAmount).toFixed(2);
-        if (!confirm(`Partial payment detected. Remaining: ${remaining} DA. Continue with Voucher?`)) {
+        if (!confirm(`${t('partial-payment-warning')} ${remaining} ${t('DA')}. ${t('continue-with-voucher')}`)) {
           return;
         }
       }
@@ -770,13 +773,14 @@ export default defineComponent({
       });
     },
     handleSaveDraft() {
+      const { t } = useI18n();
       if (!this.selectedCustomerId) {
-        alert("Please select a customer before saving the draft.");
+        alert(t('please-select-customer-draft'));
         return;
       }
 
       if (!this.selectedProducts.length) {
-        alert("Please add at least one product before saving the draft.");
+        alert(t('please-add-product-draft'));
         return;
       }
 

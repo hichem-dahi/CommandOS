@@ -6,15 +6,15 @@
           <tbody>
             <tr>
               <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-normal">
-                SUBTOTAL :
+                {{ $t('subtotal') }} :
               </th>
               <td class="fs-14 fw-semibold lh-1 text-optional text-end">
-                {{ subtotal.toFixed(2) }} DA
+                {{ subtotal.toFixed(2) }} {{ $t('DA') }}
               </td>
             </tr>
             <tr>
               <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-normal">
-                DISCOUNT :
+                {{ $t('discount') }} :
               </th>
               <td class="fs-14 fw-semibold lh-1 text-optional text-end">
                 <input
@@ -27,12 +27,12 @@
                   class="form-control form-control-sm d-inline-block"
                   style="width: 100px; text-align: right;"
                 />
-                <span class="ms-1">DA</span>
+                <span class="ms-1">{{ $t('DA') }}</span>
               </td>
             </tr>
             <tr>
               <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-normal">
-                TAX RATE :
+                {{ $t('tax-rate') }} :
               </th>
               <td class="fs-14 fw-semibold lh-1 text-optional text-end">
                 <input
@@ -50,26 +50,26 @@
             </tr>
             <tr>
               <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-normal">
-                TAX AMOUNT :
+                {{ $t('tax-amount') }} :
               </th>
               <td class="fs-14 fw-semibold lh-1 text-optional text-end">
-                {{ taxAmount.toFixed(2) }} DA
+                {{ taxAmount.toFixed(2) }} {{ $t('DA') }}
               </td>
             </tr>
             <tr>
               <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-normal">
-                SHIPPING :
+                {{ $t('shipping') }} :
               </th>
               <td class="fs-14 fw-semibold lh-1 text-optional text-end">
-                0.00 DA
+                0.00 {{ $t('DA') }}
               </td>
             </tr>
             <tr>
               <th scope="row" class="fs-14 text-title lh-1 ls-1 fw-semibold">
-                GRAND TOTAL :
+                {{ $t('grand-total') }} :
               </th>
               <td class="fs-14 fw-bold lh-1 text-purple text-end">
-                {{ grandTotal.toFixed(2) }} DA
+                {{ grandTotal.toFixed(2) }} {{ $t('DA') }}
               </td>
             </tr>
           </tbody>
@@ -82,24 +82,24 @@
       <div class="row mb-25">
         <div class="col-md-6">
           <div class="form-group mb-25">
-            <label class="d-block fs-14 text-black mb-2">Payment Method</label>
+            <label class="d-block fs-14 text-black mb-2">{{ $t('payment-method') }}</label>
             <select
               :value="paymentMethod"
               @change="$emit('update:paymentMethod', ($event.target as HTMLSelectElement).value)"
               class="w-100 h-55 bg-white border-0 rounded-1 fs-14 text-optional"
             >
-              <option value="cash">Cash</option>
-              <option value="card">Credit Card</option>
-              <option value="transfer">Bank Transfer</option>
-              <option value="check">Check</option>
-              <option value="mobile">Mobile Payment</option>
-              <option value="credit">Credit</option>
+              <option value="cash">{{ $t('cash') }}</option>
+              <option value="card">{{ $t('credit-card') }}</option>
+              <option value="transfer">{{ $t('bank-transfer') }}</option>
+              <option value="check">{{ $t('check') }}</option>
+              <option value="mobile">{{ $t('mobile-payment') }}</option>
+              <option value="credit">{{ $t('credit') }}</option>
             </select>
           </div>
         </div>
         <div class="col-md-6">
           <div class="form-group mb-25">
-            <label class="d-block fs-14 text-black mb-2">Amount Paid</label>
+            <label class="d-block fs-14 text-black mb-2">{{ $t('amount-paid') }}</label>
             <input
               type="number"
               :value="paidAmount"
@@ -108,10 +108,10 @@
               step="0.01"
               min="0"
               class="w-100 h-55 bg-white border-0 rounded-1 fs-14 text-black"
-              :placeholder="`Max: ${grandTotal.toFixed(2)} DA`"
+              :placeholder="`${$t('max')}: ${grandTotal.toFixed(2)} ${$t('DA')}`"
             />
             <small v-if="paidAmount < grandTotal" class="text-warning fs-12 d-block mt-1">
-              Remaining: {{ (grandTotal - paidAmount).toFixed(2) }} DA
+              {{ $t('remaining') }}: {{ (grandTotal - paidAmount).toFixed(2) }} {{ $t('DA') }}
             </small>
           </div>
         </div>
@@ -152,7 +152,7 @@
               step="0.01"
               min="0"
               class="w-100 h-55 bg-white border-0 rounded-1 fs-14 text-black"
-              placeholder="0.00 DA"
+              :placeholder="`0.00 ${$t('DA')}`"
             />
           </div>
         </div>
@@ -160,13 +160,13 @@
       <div class="row mb-25">
         <div class="col-md-12">
           <div class="form-group mb-25">
-            <label class="d-block fs-14 text-black mb-2">Delivery Address</label>
+            <label class="d-block fs-14 text-black mb-2">{{ $t('delivery-address') || 'Delivery Address' }}</label>
             <input
               type="text"
               :value="deliveryAddress"
               @input="$emit('update:deliveryAddress', ($event.target as HTMLInputElement).value)"
               class="w-100 h-55 bg-white border-0 rounded-1 fs-14 text-black"
-              placeholder="Street address"
+              :placeholder="$t('street-address')"
             />
           </div>
         </div>
@@ -174,37 +174,37 @@
       <div class="row mb-25">
         <div class="col-md-4">
           <div class="form-group mb-25">
-            <label class="d-block fs-14 text-black mb-2">City</label>
+            <label class="d-block fs-14 text-black mb-2">{{ $t('city') }}</label>
             <input
               type="text"
               :value="deliveryCity"
               @input="$emit('update:deliveryCity', ($event.target as HTMLInputElement).value)"
               class="w-100 h-55 bg-white border-0 rounded-1 fs-14 text-black"
-              placeholder="City"
+              :placeholder="$t('city')"
             />
           </div>
         </div>
         <div class="col-md-4">
           <div class="form-group mb-25">
-            <label class="d-block fs-14 text-black mb-2">Postal Code</label>
+            <label class="d-block fs-14 text-black mb-2">{{ $t('postal-code') || 'Postal Code' }}</label>
             <input
               type="text"
               :value="deliveryPostalCode"
               @input="$emit('update:deliveryPostalCode', ($event.target as HTMLInputElement).value)"
               class="w-100 h-55 bg-white border-0 rounded-1 fs-14 text-black"
-              placeholder="Postal code"
+              :placeholder="$t('postal-code')"
             />
           </div>
         </div>
         <div class="col-md-4">
           <div class="form-group mb-25">
-            <label class="d-block fs-14 text-black mb-2">Country</label>
+            <label class="d-block fs-14 text-black mb-2">{{ $t('country') }}</label>
             <input
               type="text"
               :value="deliveryCountry"
               @input="$emit('update:deliveryCountry', ($event.target as HTMLInputElement).value)"
               class="w-100 h-55 bg-white border-0 rounded-1 fs-14 text-black"
-              placeholder="Country"
+              :placeholder="$t('country')"
             />
           </div>
         </div>
@@ -212,13 +212,13 @@
       <div class="row mb-25">
         <div class="col-md-12">
           <div class="form-group mb-25">
-            <label class="d-block fs-14 text-black mb-2">Delivery Notes</label>
+            <label class="d-block fs-14 text-black mb-2">{{ $t('delivery-notes') || 'Delivery Notes' }}</label>
             <textarea
               :value="deliveryNotes"
               @input="$emit('update:deliveryNotes', ($event.target as HTMLTextAreaElement).value)"
               cols="30"
               rows="3"
-              placeholder="Delivery instructions or notes"
+              :placeholder="$t('delivery-instructions')"
               class="d-block w-100 bg-white border-0 rounded-1 resize-none fs-14 text-title"
             ></textarea>
           </div>
@@ -229,13 +229,13 @@
     <!-- Notes -->
     <div class="col-12">
       <div class="form-group mb-25">
-        <label class="d-block fs-14 text-black mb-2">Notes</label>
+        <label class="d-block fs-14 text-black mb-2">{{ $t('notes') }}</label>
         <textarea
           :value="notes"
           @input="$emit('update:notes', ($event.target as HTMLTextAreaElement).value)"
           cols="30"
           rows="10"
-          placeholder="Add a note"
+          :placeholder="$t('add-note')"
           class="d-block w-100 bg-white border-0 rounded-1 resize-none fs-14 text-title"
         ></textarea>
       </div>

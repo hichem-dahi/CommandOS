@@ -5,7 +5,7 @@
         <form class="search-area position-relative w-sm-100" @submit.prevent>
           <UInput
             type="text"
-            placeholder="Search On This Table"
+            :placeholder="$t('search-on-table')"
             class="h-55"
             :model-value="search"
             @update:modelValue="onSearchChange"
@@ -25,7 +25,7 @@
           class="btn style-three"
           type="button"
         >
-          Excel
+          {{ $t('excel') }}
         </button>
         <button
           v-if="exportData && exportColumns"
@@ -33,10 +33,10 @@
           class="btn style-four"
           type="button"
         >
-          Pdf
+          {{ $t('pdf') }}
         </button>
         <div class="btn style-five upload-btn">
-          Import
+          {{ $t('import') }}
           <img src="../../assets/img/icons/download.svg" alt="Image" />
           <input type="file" name="myfile" />
         </div>
@@ -45,7 +45,7 @@
           :to="btnLink" 
           class="btn style-one"
         >
-          Create {{ btnText }}
+          {{ $t('create') }} {{ btnText }}
           <img src="../../assets/img/icons/add-circle.svg" alt="Image" />
         </router-link>
       </div>
@@ -55,10 +55,13 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import UInput from '@/components/UI/UInput.vue'
 import { exportToExcel, exportToPDF } from '@/utils/exportUtils'
 import { usePermissions } from '@/composables/permissions/usePermissions'
 import type { Permission } from '@/types/permissions'
+
+const { t } = useI18n()
 
 const props = defineProps({
   btnText: String,
@@ -111,7 +114,7 @@ async function handleExcelExport() {
     )
   } catch (error) {
     console.error('Excel export error:', error)
-    alert('Failed to export to Excel. Please try again.')
+    alert(t('export-failed') || 'Failed to export to Excel. Please try again.')
   } finally {
     isExporting.value = false
   }
@@ -130,7 +133,7 @@ async function handlePDFExport() {
     )
   } catch (error) {
     console.error('PDF export error:', error)
-    alert('Failed to export to PDF. Please try again.')
+    alert(t('export-failed') || 'Failed to export to PDF. Please try again.')
   } finally {
     isExporting.value = false
   }

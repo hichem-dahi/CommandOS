@@ -7,7 +7,7 @@
           ref="searchInputRef"
           v-model="searchQuery"
           type="text"
-          placeholder="Scan barcode or search product by name/code..."
+          :placeholder="$t('scan-barcode-placeholder')"
           @input="onSearchInput"
           @keydown.enter.prevent="handleEnterKey"
           autofocus
@@ -42,13 +42,13 @@
         <table class="pos-table text-nowrap align-middle mb-0 w-100">
           <thead>
             <tr>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0 ps-0 ls-1 text-center">PRODUCT</th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1 text-center">PRODUCT CODE</th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1 text-center">PRICE</th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1 text-center">QUANTITY</th>
-              <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1 text-center">SUBTOTAL</th>
+              <th scope="col" class="text-title fw-normal fs-14 pt-0 ps-0 ls-1 text-center">{{ $t('product-col') }}</th>
+              <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1 text-center">{{ $t('product-code-col') }}</th>
+              <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1 text-center">{{ $t('price-col') }}</th>
+              <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1 text-center">{{ $t('quantity-col') }}</th>
+              <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1 text-center">{{ $t('subtotal-col') }}</th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0 ls-1 text-center pe-0">
-                DELETE
+                {{ $t('delete-col') }}
               </th>
             </tr>
           </thead>
@@ -85,7 +85,7 @@
                   type="button"
                   class="delete-btn-pos"
                   @click="removeProduct(line.product_id)"
-                  title="Remove item"
+                  :title="$t('remove-item')"
                 >
                   <i class="ri-delete-bin-line"></i>
                 </button>
@@ -95,8 +95,8 @@
               <td colspan="6" class="text-center py-5">
                 <div class="empty-cart-state">
                   <div class="empty-cart-icon">🛒</div>
-                  <p class="empty-cart-text">Your cart is empty</p>
-                  <p class="empty-cart-subtext">Start scanning or searching for products to add items</p>
+                  <p class="empty-cart-text">{{ $t('cart-empty') }}</p>
+                  <p class="empty-cart-subtext">{{ $t('cart-empty-subtext') }}</p>
                 </div>
               </td>
             </tr>

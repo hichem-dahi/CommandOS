@@ -18,11 +18,13 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { usePermissions } from '@/composables/permissions/usePermissions'
 import { PERMISSIONS } from '@/composables/permissions/permissionConfig'
 import type { Permission } from '@/types/permissions'
 
 const icons = import.meta.glob('@/assets/img/icons/*.svg', { eager: true, import: 'default' })
+const { t } = useI18n()
 
 const icon = (name: string) => icons[`/src/assets/img/icons/${name}.svg`] as string
 const { can } = usePermissions()
@@ -36,25 +38,25 @@ type MenuItem = {
 
 const baseMenu: MenuItem[] = [
   {
-    label: 'POS',
+    label: t('pos'),
     icon: 'cart',
     to: '/pos',
     permission: PERMISSIONS.VIEW_POS
   },
   {
-    label: 'Dashboard',
+    label: t('dashboard'),
     to: '/dashboard',
     icon: 'dashboard',
     permission: PERMISSIONS.VIEW_DASHBOARD
   },
   {
-    label: 'Products',
+    label: t('products'),
     icon: 'products',
     to: '/product-list',
     permission: PERMISSIONS.VIEW_PRODUCTS
   },
   {
-    label: 'Sales',
+    label: t('sales'),
     icon: 'sale',
     to: '/sales-list',
     permission: PERMISSIONS.VIEW_SALES
@@ -73,7 +75,7 @@ const menu = computed(() => {
   // Add Settings if user has permission
   if (can(PERMISSIONS.VIEW_SETTINGS)) {
     items.push({
-      label: 'Settings',
+      label: t('settings'),
       icon: 'setting',
       to: '/admin-settings',
       permission: PERMISSIONS.VIEW_SETTINGS

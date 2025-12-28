@@ -21,9 +21,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useOrdersQuery } from '@/composables/db/orders/useGetOrdersDb'
 import { OrderStatus } from '@/models/models'
 import self from '@/composables/localStore/useSelf'
+
+const { t } = useI18n()
 
 // icons
 import walletMoneyBlur from '@/assets/img/icons/wallet-money-2.svg'
@@ -91,14 +94,14 @@ const status = computed(() => [
     id: 1,
     imgBlurIcon: walletMoneyBlur,
     imgIcon: walletMoney,
-    title: 'SALES',
+    title: t('sales-title'),
     value: totalSales.value
   },
   {
     id: 2,
     imgBlurIcon: moneySendBlur,
     imgIcon: moneySend,
-    title: 'SALES RETURN',
+    title: t('sales-return'),
     value: totalSalesReturns.value
   }
 ])

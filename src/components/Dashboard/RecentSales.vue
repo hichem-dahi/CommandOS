@@ -1,27 +1,27 @@
 <template>
   <div class="card-body p-xl-40">
-    <h6 class="fs-18 mb-35 text-title fw-semibold">Recent Sales</h6>
+    <h6 class="fs-18 mb-35 text-title fw-semibold">{{ $t('recent-sales') }}</h6>
     <div v-if="recentSales.length === 0" class="text-center py-4">
-      <p class="text-paragraph fs-14">No recent sales</p>
+      <p class="text-paragraph fs-14">{{ $t('no-recent-sales') }}</p>
     </div>
     <div v-else class="table-responsive style-one">
       <table class="table text-nowrap align-middle mb-0">
         <thead>
           <tr>
             <th scope="col" class="text-title fw-normal fs-14 pt-0 ps-0">
-              REFERENCE
+              {{ $t('reference') }}
             </th>
             <th scope="col" class="text-title fw-normal fs-14 pt-0">
-              CUSTOMER
+              {{ $t('customer') }}
             </th>
-            <th scope="col" class="text-title fw-normal fs-14 pt-0">STATUS</th>
+            <th scope="col" class="text-title fw-normal fs-14 pt-0">{{ $t('status').toUpperCase() }}</th>
             <th scope="col" class="text-title fw-normal fs-14 pt-0">
-              GRAND TOTAL
+              {{ $t('grand-total') }}
             </th>
-            <th scope="col" class="text-title fw-normal fs-14 pt-0">PAID</th>
-            <th scope="col" class="text-title fw-normal fs-14 pt-0">DUE</th>
+            <th scope="col" class="text-title fw-normal fs-14 pt-0">{{ $t('paid').toUpperCase() }}</th>
+            <th scope="col" class="text-title fw-normal fs-14 pt-0">{{ $t('due') }}</th>
             <th scope="col" class="text-title fw-normal fs-14 pt-0 pe-0">
-              PAYMENT STATUS
+              {{ $t('payment-status') }}
             </th>
           </tr>
         </thead>
@@ -64,7 +64,7 @@
                   ? 'badge badge-outline-green style-two fs-14 fw-normal fw-medium'
                   : 'badge badge-outline-red style-two fs-14 fw-normal fw-medium'"
               >
-                {{ sale.isPaid ? 'Paid' : 'Due' }}
+                {{ sale.isPaid ? $t('paid') : $t('due') }}
               </span>
             </td>
           </tr>
@@ -76,9 +76,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useOrdersQuery } from '@/composables/db/orders/useGetOrdersDb'
 import { OrderStatus } from '@/models/models'
 import self from '@/composables/localStore/useSelf'
+
+const { t } = useI18n()
 
 const { q: ordersQuery } = useOrdersQuery()
 
@@ -103,19 +106,19 @@ const recentSales = computed(() => {
       const isPaid = due === 0
       
       // Determine status
-      let status = 'Pending'
+      let status = t('pending')
       if (order.status === OrderStatus.Confirmed) {
-        status = isPaid ? 'Completed' : 'Incomplete'
+        status = isPaid ? t('completed') : t('incomplete')
       } else if (order.status === OrderStatus.Cancelled) {
-        status = 'Cancelled'
+        status = t('cancelled')
       }
       
       // Get customer name
-      let customerName = 'Walk-In Customer'
+      let customerName = t('walk-in-customer')
       if (order.individual) {
-        customerName = order.individual.name || 'Unknown'
+        customerName = order.individual.name || t('unknown') || 'Unknown'
       } else if (order.client) {
-        customerName = order.client.name || 'Unknown'
+        customerName = order.client.name || t('unknown') || 'Unknown'
       }
       
       return {

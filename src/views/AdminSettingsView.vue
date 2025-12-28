@@ -8,7 +8,7 @@
           :class="{ active: activeTab === 'stores' }"
           @click="activeTab = 'stores'"
         >
-          Stores
+          {{ $t('stores') }}
         </button>
       </li>
       <li class="nav-item" role="presentation">
@@ -17,7 +17,7 @@
           :class="{ active: activeTab === 'users' }"
           @click="activeTab = 'users'"
         >
-          Users
+          {{ $t('users') }}
         </button>
       </li>
       <li class="nav-item" role="presentation">
@@ -26,7 +26,7 @@
           :class="{ active: activeTab === 'products' }"
           @click="activeTab = 'products'"
         >
-          Products
+          {{ $t('products') }}
         </button>
       </li>
       <li class="nav-item" role="presentation">
@@ -35,7 +35,7 @@
           :class="{ active: activeTab === 'allowedPhones' }"
           @click="activeTab = 'allowedPhones'"
         >
-          Allowed Phones
+          {{ $t('allowed-phones') }}
         </button>
       </li>
     </ul>
@@ -43,9 +43,9 @@
     <!-- Stores Tab -->
     <div v-show="activeTab === 'stores'" class="tab-content">
       <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="mb-0">Stores</h4>
+        <h4 class="mb-0">{{ $t('stores') }}</h4>
         <button class="btn btn-primary" @click="openCreateStoreDialog()">
-          <i class="ri-add-line me-2"></i>Create Store
+          <i class="ri-add-line me-2"></i>{{ $t('create-store') }}
         </button>
       </div>
 
@@ -71,18 +71,18 @@
                   <ul class="dropdown-menu">
                     <li>
                       <a class="dropdown-item" @click.stop="editStore(store)">
-                        <i class="ri-edit-line me-2"></i>Edit
+                        <i class="ri-edit-line me-2"></i>{{ $t('edit') }}
                       </a>
                     </li>
                     <li>
                       <a class="dropdown-item" @click.stop="openStoreUsersDialog(store)">
-                        <i class="ri-user-line me-2"></i>Manage Users
+                        <i class="ri-user-line me-2"></i>{{ $t('manage-users') }}
                       </a>
                     </li>
                     <li><hr class="dropdown-divider" /></li>
                     <li>
                       <a class="dropdown-item text-danger" @click.stop="deleteStore(store)">
-                        <i class="ri-delete-bin-line me-2"></i>Delete
+                        <i class="ri-delete-bin-line me-2"></i>{{ $t('delete') }}
                       </a>
                     </li>
                   </ul>
@@ -93,7 +93,7 @@
               </p>
               <div class="d-flex gap-2">
                 <span class="badge bg-primary">
-                  {{ getStoreUserCount(store.id) }} Users
+                  {{ getStoreUserCount(store.id) }} {{ $t('users') }}
                 </span>
               </div>
             </div>
@@ -104,10 +104,10 @@
       <div v-if="filteredStores.length === 0" class="text-center py-5">
         <div class="card border-2 border-dashed p-5">
           <i class="ri-store-line" style="font-size: 48px; color: #ccc;"></i>
-          <h5 class="mt-3">No Stores Yet</h5>
-          <p class="text-muted">Create your first store to get started. A default "Main Store" will be created automatically when you first access this page.</p>
+          <h5 class="mt-3">{{ $t('no-stores-yet') }}</h5>
+          <p class="text-muted">{{ $t('create-first-store') }}</p>
           <button class="btn btn-primary mt-3" @click="openCreateStoreDialog()">
-            <i class="ri-add-line me-2"></i>Create Store
+            <i class="ri-add-line me-2"></i>{{ $t('create-store') }}
           </button>
         </div>
       </div>
@@ -117,11 +117,11 @@
     <div v-show="activeTab === 'users'" class="tab-content">
       <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h4 class="mb-0">All Users</h4>
-          <p class="text-muted mb-0 small">Employee users can only be created here by admins. Admins sign up with admin code.</p>
+          <h4 class="mb-0">{{ $t('all-users') }}</h4>
+          <p class="text-muted mb-0 small">{{ $t('employee-users-note') }}</p>
         </div>
         <button class="btn btn-primary" @click="openCreateEmployeeDialog()">
-          <i class="ri-user-add-line me-2"></i>Create Employee
+          <i class="ri-user-add-line me-2"></i>{{ $t('create-employee') }}
         </button>
       </div>
 
@@ -131,11 +131,11 @@
             <table class="table table-hover">
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Phone</th>
-                  <th>Role</th>
-                  <th>Stores</th>
-                  <th>Actions</th>
+                  <th>{{ $t('name') }}</th>
+                  <th>{{ $t('phone') }}</th>
+                  <th>{{ $t('role') }}</th>
+                  <th>{{ $t('stores-col') }}</th>
+                  <th>{{ $t('actions') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -158,13 +158,13 @@
                         class="btn btn-sm btn-outline-primary"
                         @click="openUserAssignDialog(user)"
                       >
-                        <i class="ri-user-settings-line me-1"></i>Assign
+                        <i class="ri-user-settings-line me-1"></i>{{ $t('assign') }}
                       </button>
                       <button
                         v-if="user.role !== 'admin'"
                         class="btn btn-sm btn-outline-danger"
                         @click="deleteEmployeeUser(user)"
-                        title="Delete Employee"
+                        :title="$t('delete') + ' ' + $t('employee')"
                       >
                         <i class="ri-delete-bin-line"></i>
                       </button>
@@ -189,14 +189,14 @@
         <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title">
-              {{ editingStore ? 'Edit Store' : 'Create Store' }}
+              {{ editingStore ? $t('edit-store') : $t('create-store') }}
             </h5>
             <button type="button" class="btn-close" @click="closeStoreDialog"></button>
           </div>
           <div class="modal-body">
             <form @submit.prevent="saveStore">
               <div class="mb-3">
-                <label class="form-label">Name *</label>
+                <label class="form-label">{{ $t('name') }} *</label>
                 <input
                   v-model="storeForm.name"
                   type="text"
@@ -205,7 +205,7 @@
                 />
               </div>
               <div class="mb-3">
-                <label class="form-label">Address</label>
+                <label class="form-label">{{ $t('address') }}</label>
                 <textarea
                   v-model="storeForm.address"
                   class="form-control"
@@ -213,7 +213,7 @@
                 ></textarea>
               </div>
               <div class="mb-3">
-                <label class="form-label">Phone</label>
+                <label class="form-label">{{ $t('phone') }}</label>
                 <input
                   v-model="storeForm.phone"
                   type="tel"
@@ -222,9 +222,9 @@
               </div>
               <div class="d-flex justify-content-end gap-2">
                 <button type="button" class="btn btn-secondary" @click="closeStoreDialog">
-                  Cancel
+                  {{ $t('cancel') }}
                 </button>
-                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="submit" class="btn btn-primary">{{ $t('save') }}</button>
               </div>
             </form>
           </div>
@@ -242,12 +242,12 @@
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Manage Users - {{ selectedStore?.name }}</h5>
+            <h5 class="modal-title">{{ $t('manage-users-title') }} - {{ selectedStore?.name }}</h5>
             <button type="button" class="btn-close" @click="storeUsersDialog = false"></button>
           </div>
           <div class="modal-body">
             <div class="mb-3">
-              <h6>Assigned Users</h6>
+              <h6>{{ $t('assigned-users') }}</h6>
               <div class="list-group">
                 <div
                   v-for="userWarehouse in storeUsers"
@@ -256,17 +256,17 @@
                 >
                   <div>
                     <strong>{{ getUserName(userWarehouse.user_id) }}</strong>
-                    <span class="badge bg-secondary ms-2">{{ userWarehouse.role || 'employee' }}</span>
+                    <span class="badge bg-secondary ms-2">{{ userWarehouse.role || $t('employee') }}</span>
                   </div>
                   <button
                     class="btn btn-sm btn-outline-danger"
                     @click="removeUserFromStore(userWarehouse.id)"
                   >
-                    Remove
+                    {{ $t('remove') }}
                   </button>
                 </div>
                 <div v-if="storeUsers.length === 0" class="list-group-item text-muted">
-                  No users assigned
+                  {{ $t('no-users-assigned') }}
                 </div>
               </div>
             </div>
@@ -274,27 +274,27 @@
             <hr />
 
             <form @submit.prevent="addUserToStore">
-              <h6 class="mb-3">Add User</h6>
+              <h6 class="mb-3">{{ $t('add-user') }}</h6>
               <div class="row g-3">
                 <div class="col-md-6">
-                  <label class="form-label">Phone Number *</label>
+                  <label class="form-label">{{ $t('phone-number') }} *</label>
                   <input
                     v-model="newUserPhone"
                     type="tel"
                     class="form-control"
-                    placeholder="Enter user phone number"
+                    :placeholder="$t('enter-user-phone')"
                     required
                   />
                 </div>
                 <div class="col-md-4">
-                  <label class="form-label">Role *</label>
+                  <label class="form-label">{{ $t('role') }} *</label>
                   <select v-model="newUserRole" class="form-select" required>
-                    <option value="employee">Employee</option>
-                    <option value="admin">Admin</option>
+                    <option value="employee">{{ $t('employee') }}</option>
+                    <option value="admin">{{ $t('admin') || 'Admin' }}</option>
                   </select>
                 </div>
                 <div class="col-md-2 d-flex align-items-end">
-                  <button type="submit" class="btn btn-primary w-100">Add</button>
+                  <button type="submit" class="btn btn-primary w-100">{{ $t('add') }}</button>
                 </div>
               </div>
             </form>
@@ -313,13 +313,13 @@
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Create Employee User</h5>
+            <h5 class="modal-title">{{ $t('create-employee-user') }}</h5>
             <button type="button" class="btn-close" @click="createEmployeeDialog = false"></button>
           </div>
           <div class="modal-body">
             <form @submit.prevent="createEmployee">
               <div class="mb-3">
-                <label class="form-label">Name *</label>
+                <label class="form-label">{{ $t('name') }} *</label>
                 <input
                   v-model="employeeForm.name"
                   type="text"
@@ -328,7 +328,7 @@
                 />
               </div>
               <div class="mb-3">
-                <label class="form-label">Phone Number *</label>
+                <label class="form-label">{{ $t('phone-number') }} *</label>
                 <input
                   v-model="employeeForm.phone"
                   type="tel"
@@ -338,7 +338,7 @@
                 />
               </div>
               <div class="mb-3">
-                <label class="form-label">Password *</label>
+                <label class="form-label">{{ $t('password') }} *</label>
                 <input
                   v-model="employeeForm.password"
                   type="password"
@@ -346,27 +346,27 @@
                   required
                   minlength="6"
                 />
-                <small class="text-muted">Minimum 6 characters</small>
+                <small class="text-muted">{{ $t('minimum-characters') }}</small>
               </div>
               <div class="mb-3">
-                <label class="form-label">Assign to Store *</label>
+                <label class="form-label">{{ $t('assign-to-store') }} *</label>
                 <select
                   v-model="employeeForm.store_id"
                   class="form-select"
                   required
                 >
-                  <option value="">Select Store</option>
+                  <option value="">{{ $t('select-store') }}</option>
                   <option v-for="store in filteredStores" :key="store.id" :value="store.id">
                     {{ store.name }}
                   </option>
                 </select>
-                <small class="text-muted">The user will have access to all stores in your system</small>
+                <small class="text-muted">{{ $t('user-will-have-access') }}</small>
               </div>
               <div class="d-flex justify-content-end gap-2">
                 <button type="button" class="btn btn-secondary" @click="createEmployeeDialog = false">
-                  Cancel
+                  {{ $t('cancel') }}
                 </button>
-                <button type="submit" class="btn btn-primary">Create Employee</button>
+                <button type="submit" class="btn btn-primary">{{ $t('create-employee-btn') }}</button>
               </div>
             </form>
           </div>
@@ -384,19 +384,18 @@
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Assign User - {{ selectedUser?.name }}</h5>
+            <h5 class="modal-title">{{ $t('assign-user-title') }} - {{ selectedUser?.name }}</h5>
             <button type="button" class="btn-close" @click="userAssignDialog = false"></button>
           </div>
           <div class="modal-body">
             <div class="alert alert-info">
               <i class="ri-information-line me-2"></i>
-              <strong>Note:</strong> Assigning a user to a store gives them access to the warehouse that store belongs to. 
-              They can then access all stores in that warehouse.
+              <strong>{{ $t('note') }}:</strong> {{ $t('assigning-note') }}
             </div>
             
             <!-- Show current warehouse access -->
             <div v-if="getUserWarehouses(selectedUser?.id).length > 0" class="mb-3">
-              <h6>Current Warehouse Access:</h6>
+              <h6>{{ $t('current-warehouse-access') }}:</h6>
               <div class="list-group mb-3">
                 <div
                   v-for="userWarehouse in getUserWarehouses(selectedUser?.id)"
@@ -405,12 +404,12 @@
                 >
                   <div>
                     <strong>{{ getWarehouseName(userWarehouse.warehouse_id) }}</strong>
-                    <span class="badge bg-secondary ms-2">{{ userWarehouse.role || 'employee' }}</span>
+                    <span class="badge bg-secondary ms-2">{{ userWarehouse.role || $t('employee') }}</span>
                   </div>
                   <button
                     class="btn btn-sm btn-danger"
                     @click="removeUserFromWarehouse(userWarehouse.id)"
-                    title="Remove Access"
+                    :title="$t('remove-access')"
                   >
                     <i class="ri-delete-bin-line"></i>
                   </button>
@@ -418,7 +417,7 @@
               </div>
             </div>
             
-            <h6 class="mt-3">Assign to Store (Gives Warehouse Access)</h6>
+            <h6 class="mt-3">{{ $t('assign-to-store-title') }}</h6>
             <div class="list-group">
               <div
                 v-for="store in filteredStores"
@@ -428,7 +427,7 @@
                 <div>
                   <strong>{{ store.name }}</strong>
                   <div class="small text-muted">
-                    Warehouse: <strong>{{ getWarehouseName(store.warehouse_id) }}</strong>
+                    {{ $t('warehouse') }}: <strong>{{ getWarehouseName(store.warehouse_id) }}</strong>
                     <span v-if="store.address"> • {{ store.address }}</span>
                   </div>
                 </div>
@@ -437,9 +436,9 @@
                   class="btn btn-sm btn-primary"
                   @click="assignUserToStore(store.id)"
                 >
-                  Assign
+                  {{ $t('assign') }}
                 </button>
-                <span v-else class="badge bg-success">Assigned</span>
+                <span v-else class="badge bg-success">{{ $t('assigned') }}</span>
               </div>
             </div>
           </div>
@@ -451,8 +450,8 @@
     <div v-show="activeTab === 'products'" class="tab-content">
       <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h4 class="mb-0">Product Management</h4>
-          <p class="text-muted mb-0 small">Clear existing products and add new ones</p>
+          <h4 class="mb-0">{{ $t('product-management') }}</h4>
+          <p class="text-muted mb-0 small">{{ $t('clear-existing-products') }}</p>
         </div>
       </div>
 
@@ -460,11 +459,11 @@
         <div class="card-body">
           <div class="alert alert-warning">
             <i class="ri-alert-line me-2"></i>
-            <strong>Warning:</strong> This will delete all existing products in your warehouse and replace them with new products.
+            <strong>{{ $t('warning') }}:</strong> {{ $t('delete-all-products-warning') }}
           </div>
 
           <div class="mb-3">
-            <label class="form-label">New Products (JSON format)</label>
+            <label class="form-label">{{ $t('new-products') }}</label>
             <textarea
               v-model="newProductsJson"
               class="form-control"
@@ -482,7 +481,7 @@
 ]'
             ></textarea>
             <small class="text-muted">
-              Enter products as JSON array. Each product needs: code, name, price, init_qty. Optional: cost_price, bar_code, category_id
+              {{ $t('enter-products-json') }}
             </small>
           </div>
 
@@ -492,35 +491,35 @@
               @click="clearAllProducts"
               :disabled="isProcessing"
             >
-              <i class="ri-delete-bin-line me-2"></i>Clear All Products
+              <i class="ri-delete-bin-line me-2"></i>{{ $t('clear-all-products') }}
             </button>
             <button 
               class="btn btn-success" 
               @click="generateFakeProducts"
               :disabled="isProcessing"
             >
-              <i class="ri-magic-line me-2"></i>Generate Fake Products
+              <i class="ri-magic-line me-2"></i>{{ $t('generate-fake-products') }}
             </button>
             <button 
               class="btn btn-info" 
               @click="generateAndImportFakeProducts"
               :disabled="isProcessing"
             >
-              <i class="ri-download-line me-2"></i>Generate & Import Fake Products
+              <i class="ri-download-line me-2"></i>{{ $t('generate-import-fake') }}
             </button>
             <button 
               class="btn btn-warning" 
               @click="generateFakeSales"
               :disabled="isProcessing"
             >
-              <i class="ri-shopping-cart-line me-2"></i>Generate Fake Sales (1 Month)
+              <i class="ri-shopping-cart-line me-2"></i>{{ $t('generate-fake-sales') }}
             </button>
             <button 
               class="btn btn-primary" 
               @click="clearAndAddProducts"
               :disabled="isProcessing || !newProductsJson.trim()"
             >
-              <i class="ri-refresh-line me-2"></i>Clear & Add New Products
+              <i class="ri-refresh-line me-2"></i>{{ $t('clear-add-new') }}
             </button>
           </div>
 
@@ -537,20 +536,20 @@
     <div v-show="activeTab === 'allowedPhones'" class="tab-content">
       <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h4 class="mb-0">Allowed Phone Numbers</h4>
-          <p class="text-muted mb-0 small">Manage phone numbers that are allowed to register as admin (without admin code). Anyone can sign up as employee.</p>
+          <h4 class="mb-0">{{ $t('allowed-phone-numbers') }}</h4>
+          <p class="text-muted mb-0 small">{{ $t('manage-allowed-phones') }}</p>
         </div>
         <div class="d-flex gap-2">
           <input
             v-model="newAllowedPhone"
             type="tel"
             class="form-control"
-            placeholder="Enter phone number"
+            :placeholder="$t('enter-phone-number')"
             style="max-width: 200px;"
             @keyup.enter="addNewAllowedPhone"
           />
           <button class="btn btn-primary" @click="addNewAllowedPhone">
-            <i class="ri-add-line me-2"></i>Add Phone
+            <i class="ri-add-line me-2"></i>{{ $t('add-phone') }}
           </button>
         </div>
       </div>
@@ -559,18 +558,18 @@
         <div class="card-body">
           <div v-if="allowedPhones.length === 0" class="text-center py-5">
             <i class="ri-phone-line" style="font-size: 48px; color: #ccc;"></i>
-            <h5 class="mt-3">No Allowed Phones</h5>
-            <p class="text-muted">Add phone numbers to allow users to register as admin without an admin code.</p>
+            <h5 class="mt-3">{{ $t('no-allowed-phones') }}</h5>
+            <p class="text-muted">{{ $t('add-phones-note') }}</p>
           </div>
 
           <div v-else class="table-responsive">
             <table class="table table-hover">
               <thead>
                 <tr>
-                  <th>Phone Number</th>
-                  <th>Added By</th>
-                  <th>Date Added</th>
-                  <th>Actions</th>
+                  <th>{{ $t('phone-number') }}</th>
+                  <th>{{ $t('added-by') }}</th>
+                  <th>{{ $t('date-added') }}</th>
+                  <th>{{ $t('actions') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -578,16 +577,16 @@
                   <td>{{ phone.phone }}</td>
                   <td>
                     <span v-if="phone.added_by_admin_id">
-                      {{ getAdminName(phone.added_by_admin_id) || 'Unknown' }}
+                      {{ getAdminName(phone.added_by_admin_id) || $t('unknown') }}
                     </span>
-                    <span v-else class="text-muted">System</span>
+                    <span v-else class="text-muted">{{ $t('system') }}</span>
                   </td>
                   <td>{{ formatDate(phone.created_at) }}</td>
                   <td>
                     <button
                       class="btn btn-sm btn-danger"
                       @click="removeAllowedPhoneNumber(phone.phone)"
-                      title="Remove"
+                      :title="$t('remove')"
                     >
                       <i class="ri-delete-bin-line"></i>
                     </button>
@@ -604,6 +603,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useLiveQueryCustom } from '@/composables/pouchdb/useLiveQuery'
 import { queryDocs, getDoc, upsertDocs, deleteDocs } from '@/pouchdb/queries'
 import { getUserByPhone, deleteUser } from '@/pouchdb/auth/users'
@@ -611,6 +611,8 @@ import { addAllowedPhone, removeAllowedPhone, getAllowedPhones, type AllowedPhon
 import { upsertProductsDB } from '@/pouchdb/queries/products/upsertProductsDB'
 import self from '@/composables/localStore/useSelf'
 import type { UserRole } from '@/pouchdb/auth/users'
+
+const { t } = useI18n()
 
 const activeTab = ref<'stores' | 'users' | 'products' | 'allowedPhones'>('stores')
 const warehouses = ref<Record<string, any>[]>([])
@@ -849,7 +851,7 @@ function getUserName(userId: string): string {
 
 function getWarehouseName(warehouseId: string): string {
   const warehouse = warehouses.value.find(w => w.id === warehouseId)
-  return warehouse?.name || 'Unknown Warehouse'
+  return warehouse?.name || t('unknown-warehouse') || 'Unknown Warehouse'
 }
 
 function getUserWarehouses(userId: string | undefined): Record<string, any>[] {
@@ -858,14 +860,14 @@ function getUserWarehouses(userId: string | undefined): Record<string, any>[] {
 }
 
 async function removeUserFromWarehouse(userWarehouseId: string) {
-  if (!confirm('Are you sure you want to remove this user from the warehouse?')) {
+  if (!confirm(t('remove-warehouse-confirm'))) {
     return
   }
 
   try {
     const userWarehouse = userWarehouses.value.find(uw => uw.id === userWarehouseId)
     if (!userWarehouse) {
-      alert('User-warehouse relationship not found')
+      alert(t('user-warehouse-not-found') || 'User-warehouse relationship not found')
       return
     }
 
@@ -885,7 +887,7 @@ async function removeUserFromWarehouse(userWarehouseId: string) {
     }
   } catch (error) {
     console.error('Error removing user from warehouse:', error)
-    alert('Failed to remove user from warehouse')
+    alert(t('failed-to-remove-user-warehouse') || 'Failed to remove user from warehouse')
   }
 }
 
@@ -947,12 +949,12 @@ async function saveStore() {
     closeStoreDialog()
   } catch (error) {
     console.error('Error saving store:', error)
-    alert('Failed to save store')
+    alert(t('failed-to-save-store') || 'Failed to save store')
   }
 }
 
 async function deleteStore(store: Record<string, any>) {
-  if (!confirm(`Are you sure you want to delete "${store.name}"?`)) return
+  if (!confirm(`${t('delete-store-confirm')} "${store.name}"?`)) return
 
   try {
     await upsertDocs('stores', [{
@@ -962,7 +964,7 @@ async function deleteStore(store: Record<string, any>) {
     }])
   } catch (error) {
     console.error('Error deleting store:', error)
-    alert('Failed to delete store')
+    alert(t('failed-to-delete-store') || 'Failed to delete store')
   }
 }
 
@@ -991,7 +993,7 @@ async function assignUserToStore(storeId: string) {
   try {
     const store = stores.value.find((s: Record<string, any>) => s.id === storeId)
     if (!store) {
-      alert('Store not found')
+      alert(t('store-not-found'))
       return
     }
 
@@ -1009,7 +1011,7 @@ async function assignUserToStore(storeId: string) {
     })
 
     if (existing.length > 0) {
-      alert('User already assigned to this store')
+      alert(t('user-already-assigned'))
       return
     }
 
@@ -1037,9 +1039,9 @@ async function assignUserToStore(storeId: string) {
     console.log('Verified user_warehouse entry:', verify)
     
     if (verify.length === 0) {
-      alert('Warning: Entry was created but not found. Please refresh the page.')
+      alert(t('warning-entry-not-found') || 'Warning: Entry was created but not found. Please refresh the page.')
     } else {
-      alert(`User successfully assigned to ${store.name} (${getWarehouseName(store.warehouse_id)})!`)
+      alert(`${t('user-successfully-assigned')} ${store.name} (${getWarehouseName(store.warehouse_id)})!`)
     }
 
     // Refresh the dialog
@@ -1049,7 +1051,7 @@ async function assignUserToStore(storeId: string) {
     }, 100)
   } catch (error) {
     console.error('Error assigning user:', error)
-    alert('Failed to assign user')
+    alert(t('failed-to-assign-user') || 'Failed to assign user')
   }
 }
 
@@ -1063,7 +1065,7 @@ async function addUserToStore() {
       // User doesn't exist yet - add phone to allowed list so they can register
       const adminId = self.value.current_user?.id
       await addAllowedPhone(newUserPhone.value.trim(), adminId)
-      alert(`Phone number ${newUserPhone.value} has been added to the allowed list. The user can now register with this phone number.`)
+      alert(`${t('phone-added-allowed')} ${newUserPhone.value}`)
       newUserPhone.value = ''
       newUserRole.value = 'employee'
       return
@@ -1078,7 +1080,7 @@ async function addUserToStore() {
     })
 
     if (existing.length > 0) {
-      alert('User already has access to this store')
+      alert(t('user-already-has-access'))
       return
     }
 
@@ -1107,7 +1109,7 @@ async function addUserToStore() {
     
     if (verify.length === 0) {
       console.error('ERROR: Entry was created but not found in query!')
-      alert('Warning: Entry was created but verification failed. Please check console.')
+      alert(t('warning-verification-failed') || 'Warning: Entry was created but verification failed. Please check console.')
     } else {
       console.log('✅ Successfully verified user_warehouse entry exists')
     }
@@ -1117,7 +1119,7 @@ async function addUserToStore() {
     newUserRole.value = 'employee'
   } catch (error) {
     console.error('Error adding user to store:', error)
-    alert('Failed to add user')
+    alert(t('failed-to-add-user') || 'Failed to add user')
   }
 }
 
@@ -1134,12 +1136,12 @@ function openCreateEmployeeDialog() {
 
 async function createEmployee() {
   if (!employeeForm.value.name || !employeeForm.value.phone || !employeeForm.value.password || !employeeForm.value.store_id) {
-    alert('Please fill in all fields')
+    alert(t('please-fill-all-fields'))
     return
   }
 
   if (employeeForm.value.password.length < 6) {
-    alert('Password must be at least 6 characters')
+    alert(t('password-min-length'))
     return
   }
 
@@ -1147,19 +1149,19 @@ async function createEmployee() {
     // Check if phone already exists
     const existingUser = await getUserByPhone(employeeForm.value.phone)
     if (existingUser) {
-      alert('Phone number already registered. Please use "Assign" to add existing user to store.')
+      alert(t('phone-already-registered'))
       return
     }
 
     // Get warehouse_id from store
     const store = stores.value.find((s: Record<string, any>) => s.id === employeeForm.value.store_id)
     if (!store) {
-      alert('Store not found')
+      alert(t('store-not-found'))
       return
     }
     
     if (!store.warehouse_id) {
-      alert('Error: Store does not have a warehouse_id. Please select a different store or contact support.')
+      alert(t('store-missing-warehouse-id') || 'Error: Store does not have a warehouse_id. Please select a different store or contact support.')
       console.error('Store missing warehouse_id:', store)
       return
     }
@@ -1210,7 +1212,7 @@ async function createEmployee() {
     
     if (verify.length === 0) {
       console.error('ERROR: user_warehouse entry was created but not found in query!')
-      alert('Warning: Employee created but warehouse assignment verification failed. Please check console and assign manually.')
+      alert(t('employee-created-verification-failed') || 'Warning: Employee created but warehouse assignment verification failed. Please check console and assign manually.')
     } else {
       console.log('✅ Successfully verified user_warehouse entry exists')
     }
@@ -1231,18 +1233,18 @@ async function createEmployee() {
     }
 
     if (verify.length > 0) {
-      alert(`Employee created and assigned to ${store.name} (${getWarehouseName(store.warehouse_id)}) successfully!`)
+      alert(`${t('employee-created-assigned')} ${store.name} (${getWarehouseName(store.warehouse_id)}) ${t('successfully')}!`)
     } else {
-      alert('Employee created but warehouse assignment may have failed. Please verify in Users tab.')
+      alert(t('employee-created-may-failed') || 'Employee created but warehouse assignment may have failed. Please verify in Users tab.')
     }
   } catch (error) {
     console.error('Error creating employee:', error)
-    alert('Failed to create employee')
+    alert(t('failed-to-create-employee') || 'Failed to create employee')
   }
 }
 
 async function removeUserFromStore(relationshipId: string) {
-  if (!confirm('Are you sure you want to remove this user?')) return
+  if (!confirm(t('remove-user-confirm'))) return
 
   try {
     const relationship = await getDoc('user_warehouses', relationshipId)
@@ -1258,19 +1260,19 @@ async function removeUserFromStore(relationshipId: string) {
     }
   } catch (error) {
     console.error('Error removing user:', error)
-    alert('Failed to remove user')
+    alert(t('failed-to-remove-user') || 'Failed to remove user')
   }
 }
 
 async function deleteEmployeeUser(user: any) {
-  if (!confirm(`Are you sure you want to delete employee "${user.name}"? This action cannot be undone.`)) {
+  if (!confirm(`${t('delete-employee-confirm')} "${user.name}"? ${t('action-cannot-undone') || 'This action cannot be undone.'}`)) {
     return
   }
 
   try {
     // Prevent deleting admin users (shouldn't happen due to UI, but double-check)
     if (user.role === 'admin') {
-      alert('Cannot delete admin users')
+      alert(t('cannot-delete-admin'))
       return
     }
 
@@ -1308,10 +1310,10 @@ async function deleteEmployeeUser(user: any) {
     })
     allUsers.value = users as any[]
 
-    alert('Employee deleted successfully')
+    alert(t('employee-deleted-successfully'))
   } catch (error: any) {
     console.error('Error deleting employee:', error)
-    alert(error.message || 'Failed to delete employee')
+    alert(error.message || t('failed-to-delete-employee') || 'Failed to delete employee')
   }
 }
 
@@ -1346,18 +1348,18 @@ function generateFakeProducts() {
   newProductsJson.value = JSON.stringify(fakeProducts, null, 2)
   productOperationResult.value = {
     success: true,
-    message: `Generated ${fakeProducts.length} sample products. Click "Clear & Add New Products" to import them.`
+    message: `${t('generated-products')} ${fakeProducts.length} ${t('sample-products')}`
   }
 }
 
 async function generateAndImportFakeProducts() {
-  if (!confirm('This will clear all existing products and import 20 fake products. Continue?')) return
+  if (!confirm(t('generate-fake-confirm'))) return
 
   const warehouseId = adminWarehouse.value?.id
   if (!warehouseId) {
     productOperationResult.value = {
       success: false,
-      message: 'No warehouse found. Please ensure you are assigned to a warehouse.'
+      message: t('no-warehouse-found')
     }
     return
   }
@@ -1413,13 +1415,13 @@ async function generateAndImportFakeProducts() {
 
     productOperationResult.value = {
       success: true,
-      message: `Successfully cleared ${existingProducts.length} old product(s) and imported ${productsToInsert.length} fake products! They should now be visible in the Products page.`
+      message: `${t('successfully-cleared')} ${existingProducts.length} ${t('and-imported')} ${productsToInsert.length} ${t('fake-products')}`
     }
   } catch (error) {
     console.error('Error generating and importing fake products:', error)
     productOperationResult.value = {
       success: false,
-      message: `Failed to import products: ${error instanceof Error ? error.message : 'Unknown error'}`
+      message: `${t('failed-to-import-products') || 'Failed to import products'}: ${error instanceof Error ? error.message : t('unknown-error') || 'Unknown error'}`
     }
   } finally {
     isProcessing.value = false
@@ -1427,13 +1429,13 @@ async function generateAndImportFakeProducts() {
 }
 
 async function generateFakeSales() {
-  if (!confirm('This will generate fake sales for the past 1 month. Continue?')) return
+  if (!confirm(t('generate-sales-confirm'))) return
 
   const warehouseId = adminWarehouse.value?.id
   if (!warehouseId) {
     productOperationResult.value = {
       success: false,
-      message: 'No warehouse found. Please ensure you are assigned to a warehouse.'
+      message: t('no-warehouse-found')
     }
     return
   }
@@ -1442,7 +1444,7 @@ async function generateFakeSales() {
   if (!storeId) {
     productOperationResult.value = {
       success: false,
-      message: 'No store selected. Please select a store first.'
+      message: t('no-store-selected')
     }
     return
   }
@@ -1462,7 +1464,7 @@ async function generateFakeSales() {
     if (products.length === 0) {
       productOperationResult.value = {
         success: false,
-        message: 'No products found. Please create products first.'
+        message: t('please-create-products-first')
       }
       return
     }
@@ -1592,13 +1594,13 @@ async function generateFakeSales() {
 
     productOperationResult.value = {
       success: true,
-      message: `Successfully generated ${sales.length} fake sales with ${orderLines.length} order lines for the past 30 days!`
+      message: `${t('successfully-generated')} ${sales.length} ${t('fake-sales')} ${orderLines.length} ${t('order-lines')}`
     }
   } catch (error) {
     console.error('Error generating fake sales:', error)
     productOperationResult.value = {
       success: false,
-      message: `Failed to generate sales: ${error instanceof Error ? error.message : 'Unknown error'}`
+      message: `${t('failed-to-generate-sales')}: ${error instanceof Error ? error.message : t('unknown-error') || 'Unknown error'}`
     }
   } finally {
     isProcessing.value = false
@@ -1606,13 +1608,13 @@ async function generateFakeSales() {
 }
 
 async function clearAllProducts() {
-  if (!confirm('Are you sure you want to delete ALL products? This action cannot be undone.')) return
+  if (!confirm(t('clear-all-confirm'))) return
 
   const warehouseId = adminWarehouse.value?.id
   if (!warehouseId) {
     productOperationResult.value = {
       success: false,
-      message: 'No warehouse found. Please ensure you are assigned to a warehouse.'
+      message: t('no-warehouse-found')
     }
     return
   }
@@ -1632,7 +1634,7 @@ async function clearAllProducts() {
     if (products.length === 0) {
       productOperationResult.value = {
         success: true,
-        message: 'No products found to delete.'
+        message: t('no-products-found')
       }
       isProcessing.value = false
       return
@@ -1644,13 +1646,13 @@ async function clearAllProducts() {
 
     productOperationResult.value = {
       success: true,
-      message: `Successfully deleted ${products.length} product(s).`
+      message: `${t('successfully-deleted') || 'Successfully deleted'} ${products.length} ${t('products-deleted')}`
     }
   } catch (error) {
     console.error('Error clearing products:', error)
     productOperationResult.value = {
       success: false,
-      message: `Failed to clear products: ${error instanceof Error ? error.message : 'Unknown error'}`
+      message: `${t('failed-to-clear-products') || 'Failed to clear products'}: ${error instanceof Error ? error.message : t('unknown-error') || 'Unknown error'}`
     }
   } finally {
     isProcessing.value = false
@@ -1658,13 +1660,13 @@ async function clearAllProducts() {
 }
 
 async function clearAndAddProducts() {
-  if (!confirm('Are you sure you want to delete ALL existing products and add new ones? This action cannot be undone.')) return
+  if (!confirm(t('clear-add-confirm'))) return
 
   const warehouseId = adminWarehouse.value?.id
   if (!warehouseId) {
     productOperationResult.value = {
       success: false,
-      message: 'No warehouse found. Please ensure you are assigned to a warehouse.'
+      message: t('no-warehouse-found')
     }
     return
   }
@@ -1683,7 +1685,7 @@ async function clearAndAddProducts() {
     } catch (parseError) {
       productOperationResult.value = {
         success: false,
-        message: `Invalid JSON format: ${parseError instanceof Error ? parseError.message : 'Unknown error'}`
+        message: `${t('invalid-json')}: ${parseError instanceof Error ? parseError.message : t('unknown-error') || 'Unknown error'}`
       }
       isProcessing.value = false
       return
@@ -1692,7 +1694,7 @@ async function clearAndAddProducts() {
     // Validate products
     for (const product of newProducts) {
       if (!product.code || !product.name || product.price === undefined || product.init_qty === undefined) {
-        throw new Error(`Product missing required fields: code, name, price, and init_qty are required`)
+        throw new Error(t('product-missing-fields'))
       }
     }
 
@@ -1738,7 +1740,7 @@ async function clearAndAddProducts() {
 
     productOperationResult.value = {
       success: true,
-      message: `Successfully cleared ${existingProducts.length} old product(s) and added ${productsToInsert.length} new product(s). They should now be visible in the Products page.`
+      message: `${t('successfully-cleared')} ${existingProducts.length} ${t('old-products-cleared')} ${productsToInsert.length} ${t('new-products-added')}`
     }
 
     // Clear the JSON input
@@ -1747,7 +1749,7 @@ async function clearAndAddProducts() {
     console.error('Error clearing and adding products:', error)
     productOperationResult.value = {
       success: false,
-      message: `Failed to process products: ${error instanceof Error ? error.message : 'Unknown error'}`
+      message: `${t('failed-to-process-products') || 'Failed to process products'}: ${error instanceof Error ? error.message : t('unknown-error') || 'Unknown error'}`
     }
   } finally {
     isProcessing.value = false
@@ -1757,13 +1759,13 @@ async function clearAndAddProducts() {
 // Allowed Phones Management Functions
 async function addNewAllowedPhone() {
   if (!newAllowedPhone.value.trim()) {
-    alert('Please enter a phone number')
+    alert(t('please-enter-phone'))
     return
   }
 
   const phoneRegex = /^[0-9]{10,}$/
   if (!phoneRegex.test(newAllowedPhone.value.trim())) {
-    alert('Please enter a valid phone number (at least 10 digits)')
+    alert(t('valid-phone-number'))
     return
   }
 
@@ -1771,24 +1773,24 @@ async function addNewAllowedPhone() {
     const adminId = self.value.current_user?.id
     await addAllowedPhone(newAllowedPhone.value.trim(), adminId)
     newAllowedPhone.value = ''
-    alert('Phone number added to allowed list successfully!')
+    alert(t('phone-added-successfully'))
   } catch (error) {
     console.error('Error adding allowed phone:', error)
-    alert('Failed to add phone number. It may already be in the list.')
+    alert(t('failed-to-add-phone'))
   }
 }
 
 async function removeAllowedPhoneNumber(phone: string) {
-  if (!confirm(`Are you sure you want to remove ${phone} from the allowed list?`)) {
+  if (!confirm(`${t('remove-phone-confirm')} ${phone} ${t('from-allowed-list')}?`)) {
     return
   }
 
   try {
     await removeAllowedPhone(phone)
-    alert('Phone number removed from allowed list successfully!')
+    alert(t('phone-removed-successfully'))
   } catch (error) {
     console.error('Error removing allowed phone:', error)
-    alert('Failed to remove phone number')
+    alert(t('failed-to-remove-phone'))
   }
 }
 

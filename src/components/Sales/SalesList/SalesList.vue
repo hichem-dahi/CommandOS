@@ -126,7 +126,7 @@
                 <div class="button-group d-flex flex-wrap align-items-center">
                   <a
                     href="javascript:void(0)"
-                    title="View"
+                    :title="$t('view')"
                     @click="openSaleDetails(sale)"
                   >
                     <img src="../../../assets/img/icons/eye.svg" alt="Image" />
@@ -134,23 +134,23 @@
                   <router-link 
                     v-if="sale.status === OrderStatus.Pending && can(PERMISSIONS.EDIT_SALE)"
                     :to="`/edit-sales/${sale.id}`" 
-                    title="Edit"
+                    :title="$t('edit')"
                   >
                     <img src="../../../assets/img/icons/edit.svg" alt="Image" />
                   </router-link>
                   <button
                     v-if="sale.status === OrderStatus.Pending"
                     class="btn btn-sm btn-success ms-2"
-                    title="Confirm Order"
+                    :title="$t('confirm-order')"
                     @click="confirmOrder(sale.id)"
                   >
-                    Confirm
+                    {{ $t('confirm') }}
                   </button>
                   <a
                     v-if="can(PERMISSIONS.DELETE_SALE)"
                     class="delete-btn"
                     href="javascript:void(0)"
-                    title="Delete"
+                    :title="$t('delete')"
                     @click="deleteSale(sale.id)"
                   >
                     <img src="../../../assets/img/icons/close.svg" alt="Image" />
@@ -202,6 +202,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, nextTick } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { format } from 'date-fns'
 import { useOrdersQuery, type OrderData } from '@/composables/db/orders/useGetOrdersDb'
 import { OrderStatus, DocumentType } from '@/models/models'
@@ -211,6 +212,7 @@ import { usePermissions } from '@/composables/permissions/usePermissions'
 import { PERMISSIONS } from '@/composables/permissions/permissionConfig'
 import SalesDetails from './SalesDetails.vue'
 
+const { t } = useI18n()
 const { can } = usePermissions()
 
 const { q: ordersQuery, isReady, params } = useOrdersQuery()
@@ -268,18 +270,18 @@ const getRemainingAmount = (sale: any) => {
 const getStatusBadge = (status: OrderStatus) => {
   switch (status) {
     case OrderStatus.Confirmed:
-      return { label: 'Confirmed', class: 'badge-success' }
+      return { label: t('confirmed'), class: 'badge-success' }
     case OrderStatus.Pending:
-      return { label: 'Pending', class: 'badge-danger' }
+      return { label: t('pending'), class: 'badge-danger' }
     case OrderStatus.Cancelled:
-      return { label: 'Cancelled', class: 'badge-alert' }
+      return { label: t('cancelled'), class: 'badge-alert' }
     default:
       return { label: status, class: 'badge-success' }
   }
 }
 
 const getCustomerName = (order: any) => {
-  return order.individual?.name || order.client?.name || 'Walk-in'
+  return order.individual?.name || order.client?.name || t('walk-in')
 }
 
 const getOrderNumber = (order: any) => {
@@ -322,31 +324,31 @@ const getDocumentTypeBadge = (docType?: DocumentType | number | string) => {
   } else if (docType !== undefined && docType !== null) {
     type = docType as number
   } else {
-    return { label: 'N/A', class: 'badge-secondary' }
+    return { label: t('na'), class: 'badge-secondary' }
   }
 
   // Handle NaN case
   if (isNaN(type)) {
     console.warn('Invalid document type:', docType, 'Type:', typeof docType)
-    return { label: 'N/A', class: 'badge-secondary' }
+    return { label: t('na'), class: 'badge-secondary' }
   }
 
   switch (type) {
     case DocumentType.Invoice:
     case 1:
-      return { label: 'Invoice', class: 'badge-primary' }
+      return { label: t('invoice'), class: 'badge-primary' }
     case DocumentType.DeliveryNote:
     case 2:
-      return { label: 'Delivery', class: 'badge-warning' }
+      return { label: t('delivery'), class: 'badge-warning' }
     case DocumentType.Voucher:
     case 3:
-      return { label: 'Receipt', class: 'badge-success' }
+      return { label: t('receipt'), class: 'badge-success' }
     case DocumentType.Proforma:
     case 4:
-      return { label: 'Proforma', class: 'badge-info' }
+      return { label: t('proforma'), class: 'badge-info' }
     default:
       console.warn('Unknown document type:', type, 'Original:', docType, 'Type:', typeof docType)
-      return { label: `Type ${type}`, class: 'badge-secondary' }
+      return { label: `${t('type')} ${type}`, class: 'badge-secondary' }
   }
 }
 
@@ -356,11 +358,11 @@ const getPaymentStatus = (sale: any) => {
   const remaining = total - paid
 
   if (remaining <= 0) {
-    return 'Paid'
+    return t('paid')
   } else if (paid > 0) {
-    return 'Partial'
+    return t('partial') || 'Partial'
   } else {
-    return 'Unpaid'
+    return t('unpaid') || 'Unpaid'
   }
 }
 

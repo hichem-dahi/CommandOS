@@ -9,8 +9,8 @@
       <img src="../../../assets/img/admin.webp" alt="admin" />
 
       <span class="md-none">
-        <span class="d-block fw-bold text-title">{{ currentUserName || 'User' }}</span>
-        <span class="text-paragraph fs-14">{{ currentUserRole || 'Employee' }}</span>
+        <span class="d-block fw-bold text-title">{{ currentUserName || $t('user') }}</span>
+        <span class="text-paragraph fs-14">{{ currentUserRole || $t('employee') }}</span>
       </span>
     </button>
     <div 
@@ -20,13 +20,13 @@
     >
       <ul class="list-style">
         <li class="fs-14 d-block transition">
-          <router-link to="/my-profile" class="d-block" @click="closeDropdown"> My Profile </router-link>
+          <router-link to="/my-profile" class="d-block" @click="closeDropdown">{{ $t('my-profile') }}</router-link>
         </li>
         <li class="fs-14 d-block transition">
-          <router-link to="/admin-settings" class="d-block" @click="closeDropdown"> Settings </router-link>
+          <router-link to="/admin-settings" class="d-block" @click="closeDropdown">{{ $t('settings') }}</router-link>
         </li>
         <li class="fs-14 d-block transition">
-          <a @click="logout" href="#" class="d-block" style="cursor: pointer"> Logout </a>
+          <a @click="logout" href="#" class="d-block" style="cursor: pointer">{{ $t('logout') }}</a>
         </li>
       </ul>
     </div>

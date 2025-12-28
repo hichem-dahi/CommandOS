@@ -2,7 +2,7 @@
   <MainHeader />
   <MainSidebar />
   <div class="main-content bg_gray d-flex flex-column transition overflow-hidden">
-    <BreadcrumbMenu pageTitle="Create Products" />
+    <BreadcrumbMenu :pageTitle="$t('create-products')" />
     <CreateProducts @submit="submitForm" v-model:product="form" v-model:category="categoryForm" />
 
     <div class="flex-grow-1"></div>

@@ -9,7 +9,7 @@
                 <div class="form-check checkbox">
                   <input class="form-check-input" type="checkbox" id="test_1" />
                   <label class="form-check-label" for="test_1">
-                    CODE
+                    {{ $t('code-col') }}
                     <img
                       class="ms-2"
                       src="../../../assets/img/icons/up-down-aroow.svg"
@@ -19,7 +19,7 @@
                 </div>
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                NAME
+                {{ $t('name-col') }}
                 <img
                   class="ms-2"
                   src="../../../assets/img/icons/up-down-aroow.svg"
@@ -27,7 +27,7 @@
                 />
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                PHONE
+                {{ $t('phone-col') }}
                 <img
                   class="ms-2"
                   src="../../../assets/img/icons/up-down-aroow.svg"
@@ -35,7 +35,7 @@
                 />
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                EMAIL
+                {{ $t('email-col') }}
                 <img
                   class="ms-2"
                   src="../../../assets/img/icons/up-down-aroow.svg"
@@ -43,7 +43,7 @@
                 />
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                COUNTRY
+                {{ $t('country-col') }}
                 <img
                   class="ms-2"
                   src="../../../assets/img/icons/up-down-aroow.svg"
@@ -51,7 +51,7 @@
                 />
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0">
-                CITY
+                {{ $t('city-col') }}
                 <img
                   class="ms-2"
                   src="../../../assets/img/icons/up-down-aroow.svg"
@@ -59,7 +59,7 @@
                 />
               </th>
               <th scope="col" class="text-title fw-normal fs-14 pt-0 pe-0">
-                ACTION
+                {{ $t('action') }}
               </th>
             </tr>
           </thead>
