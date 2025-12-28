@@ -29,6 +29,15 @@
           Products
         </button>
       </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link"
+          :class="{ active: activeTab === 'allowedPhones' }"
+          @click="activeTab = 'allowedPhones'"
+        >
+          Allowed Phones
+        </button>
+      </li>
     </ul>
 
     <!-- Stores Tab -->
@@ -116,7 +125,7 @@
         </button>
       </div>
 
-      <div class="card">
+      <div class="card mb-4">
         <div class="card-body">
           <div class="table-responsive">
             <table class="table table-hover">
@@ -381,10 +390,35 @@
           <div class="modal-body">
             <div class="alert alert-info">
               <i class="ri-information-line me-2"></i>
-              <strong>Note:</strong> Assigning a user to a store gives them access to all stores in your system. 
-              Stores are used to track where sales were made.
+              <strong>Note:</strong> Assigning a user to a store gives them access to the warehouse that store belongs to. 
+              They can then access all stores in that warehouse.
             </div>
-            <h6 class="mt-3">Assign to Store</h6>
+            
+            <!-- Show current warehouse access -->
+            <div v-if="getUserWarehouses(selectedUser?.id).length > 0" class="mb-3">
+              <h6>Current Warehouse Access:</h6>
+              <div class="list-group mb-3">
+                <div
+                  v-for="userWarehouse in getUserWarehouses(selectedUser?.id)"
+                  :key="userWarehouse.id"
+                  class="list-group-item d-flex justify-content-between align-items-center"
+                >
+                  <div>
+                    <strong>{{ getWarehouseName(userWarehouse.warehouse_id) }}</strong>
+                    <span class="badge bg-secondary ms-2">{{ userWarehouse.role || 'employee' }}</span>
+                  </div>
+                  <button
+                    class="btn btn-sm btn-danger"
+                    @click="removeUserFromWarehouse(userWarehouse.id)"
+                    title="Remove Access"
+                  >
+                    <i class="ri-delete-bin-line"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <h6 class="mt-3">Assign to Store (Gives Warehouse Access)</h6>
             <div class="list-group">
               <div
                 v-for="store in filteredStores"
@@ -393,8 +427,9 @@
               >
                 <div>
                   <strong>{{ store.name }}</strong>
-                  <div class="small text-muted" v-if="store.address">
-                    {{ store.address }}
+                  <div class="small text-muted">
+                    Warehouse: <strong>{{ getWarehouseName(store.warehouse_id) }}</strong>
+                    <span v-if="store.address"> • {{ store.address }}</span>
                   </div>
                 </div>
                 <button
@@ -497,6 +532,73 @@
         </div>
       </div>
     </div>
+
+    <!-- Allowed Phones Tab -->
+    <div v-show="activeTab === 'allowedPhones'" class="tab-content">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h4 class="mb-0">Allowed Phone Numbers</h4>
+          <p class="text-muted mb-0 small">Manage phone numbers that are allowed to register as admin (without admin code). Anyone can sign up as employee.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <input
+            v-model="newAllowedPhone"
+            type="tel"
+            class="form-control"
+            placeholder="Enter phone number"
+            style="max-width: 200px;"
+            @keyup.enter="addNewAllowedPhone"
+          />
+          <button class="btn btn-primary" @click="addNewAllowedPhone">
+            <i class="ri-add-line me-2"></i>Add Phone
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div v-if="allowedPhones.length === 0" class="text-center py-5">
+            <i class="ri-phone-line" style="font-size: 48px; color: #ccc;"></i>
+            <h5 class="mt-3">No Allowed Phones</h5>
+            <p class="text-muted">Add phone numbers to allow users to register as admin without an admin code.</p>
+          </div>
+
+          <div v-else class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Phone Number</th>
+                  <th>Added By</th>
+                  <th>Date Added</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="phone in allowedPhones" :key="phone.id">
+                  <td>{{ phone.phone }}</td>
+                  <td>
+                    <span v-if="phone.added_by_admin_id">
+                      {{ getAdminName(phone.added_by_admin_id) || 'Unknown' }}
+                    </span>
+                    <span v-else class="text-muted">System</span>
+                  </td>
+                  <td>{{ formatDate(phone.created_at) }}</td>
+                  <td>
+                    <button
+                      class="btn btn-sm btn-danger"
+                      @click="removeAllowedPhoneNumber(phone.phone)"
+                      title="Remove"
+                    >
+                      <i class="ri-delete-bin-line"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -505,12 +607,12 @@ import { ref, computed, onMounted } from 'vue'
 import { useLiveQueryCustom } from '@/composables/pouchdb/useLiveQuery'
 import { queryDocs, getDoc, upsertDocs, deleteDocs } from '@/pouchdb/queries'
 import { getUserByPhone, deleteUser } from '@/pouchdb/auth/users'
-import { addAllowedPhone, removeAllowedPhone } from '@/pouchdb/auth/allowedPhones'
+import { addAllowedPhone, removeAllowedPhone, getAllowedPhones, type AllowedPhoneNumber } from '@/pouchdb/auth/allowedPhones'
 import { upsertProductsDB } from '@/pouchdb/queries/products/upsertProductsDB'
 import self from '@/composables/localStore/useSelf'
 import type { UserRole } from '@/pouchdb/auth/users'
 
-const activeTab = ref<'stores' | 'users' | 'products'>('stores')
+const activeTab = ref<'stores' | 'users' | 'products' | 'allowedPhones'>('stores')
 const warehouses = ref<Record<string, any>[]>([])
 const stores = ref<Record<string, any>[]>([])
 const allUsers = ref<any[]>([])
@@ -548,6 +650,10 @@ const storeForm = ref({
 const newProductsJson = ref('')
 const isProcessing = ref(false)
 const productOperationResult = ref<{ success: boolean; message: string } | null>(null)
+
+// Allowed phones management
+const allowedPhones = ref<AllowedPhoneNumber[]>([])
+const newAllowedPhone = ref('')
 
 // Load warehouses (hidden from UI, used in backend)
 useLiveQueryCustom<Record<string, any>>(async () => {
@@ -591,6 +697,13 @@ useLiveQueryCustom<Record<string, any>>(async () => {
     selector: { _deleted: { $ne: true } }
   })
   userWarehouses.value = results
+  return results
+})
+
+// Load allowed phone numbers
+useLiveQueryCustom<AllowedPhoneNumber[]>(async () => {
+  const results = await getAllowedPhones()
+  allowedPhones.value = results
   return results
 })
 
@@ -734,6 +847,48 @@ function getUserName(userId: string): string {
   return user?.name || 'Unknown User'
 }
 
+function getWarehouseName(warehouseId: string): string {
+  const warehouse = warehouses.value.find(w => w.id === warehouseId)
+  return warehouse?.name || 'Unknown Warehouse'
+}
+
+function getUserWarehouses(userId: string | undefined): Record<string, any>[] {
+  if (!userId) return []
+  return userWarehouses.value.filter(uw => uw.user_id === userId && !uw._deleted)
+}
+
+async function removeUserFromWarehouse(userWarehouseId: string) {
+  if (!confirm('Are you sure you want to remove this user from the warehouse?')) {
+    return
+  }
+
+  try {
+    const userWarehouse = userWarehouses.value.find(uw => uw.id === userWarehouseId)
+    if (!userWarehouse) {
+      alert('User-warehouse relationship not found')
+      return
+    }
+
+    await upsertDocs('user_warehouses', [{
+      ...userWarehouse,
+      _deleted: true,
+      _synced: false,
+      updated_at: new Date().toISOString()
+    }])
+
+    // Refresh the dialog
+    if (selectedUser.value) {
+      userAssignDialog.value = false
+      setTimeout(() => {
+        openUserAssignDialog(selectedUser.value)
+      }, 100)
+    }
+  } catch (error) {
+    console.error('Error removing user from warehouse:', error)
+    alert('Failed to remove user from warehouse')
+  }
+}
+
 function isUserInStore(userId: string | undefined, storeId: string): boolean {
   if (!userId) return false
   const store = stores.value.find((s: Record<string, any>) => s.id === storeId)
@@ -843,9 +998,14 @@ async function assignUserToStore(storeId: string) {
     const existing = await queryDocs('user_warehouses', {
       selector: {
         user_id: selectedUser.value.id,
-        warehouse_id: store.warehouse_id,
-        _deleted: { $ne: true }
+        warehouse_id: store.warehouse_id
       }
+    })
+
+    console.log('Checking for existing assignment:', {
+      userId: selectedUser.value.id,
+      warehouseId: store.warehouse_id,
+      existing: existing
     })
 
     if (existing.length > 0) {
@@ -853,7 +1013,7 @@ async function assignUserToStore(storeId: string) {
       return
     }
 
-    await upsertDocs('user_warehouses', [{
+    const userWarehouseEntry = {
       user_id: selectedUser.value.id,
       warehouse_id: store.warehouse_id,
       role: 'employee',
@@ -861,7 +1021,26 @@ async function assignUserToStore(storeId: string) {
       updated_at: new Date().toISOString(),
       _synced: false,
       _deleted: false
-    }])
+    }
+    
+    console.log('Creating user_warehouse entry:', userWarehouseEntry)
+    const result = await upsertDocs('user_warehouses', [userWarehouseEntry])
+    console.log('User warehouse entry created:', result)
+    
+    // Verify it was created
+    const verify = await queryDocs('user_warehouses', {
+      selector: {
+        user_id: selectedUser.value.id,
+        warehouse_id: store.warehouse_id
+      }
+    })
+    console.log('Verified user_warehouse entry:', verify)
+    
+    if (verify.length === 0) {
+      alert('Warning: Entry was created but not found. Please refresh the page.')
+    } else {
+      alert(`User successfully assigned to ${store.name} (${getWarehouseName(store.warehouse_id)})!`)
+    }
 
     // Refresh the dialog
     userAssignDialog.value = false
@@ -903,7 +1082,7 @@ async function addUserToStore() {
       return
     }
 
-    await upsertDocs('user_warehouses', [{
+    const userWarehouseEntry = {
       user_id: user.id,
       warehouse_id: selectedStore.value.warehouse_id,
       role: newUserRole.value,
@@ -911,7 +1090,27 @@ async function addUserToStore() {
       updated_at: new Date().toISOString(),
       _synced: false,
       _deleted: false
-    }])
+    }
+    
+    console.log('Adding user to store - creating user_warehouse entry:', userWarehouseEntry)
+    const result = await upsertDocs('user_warehouses', [userWarehouseEntry])
+    console.log('User warehouse entry created:', result)
+    
+    // Verify it was created
+    const verify = await queryDocs('user_warehouses', {
+      selector: {
+        user_id: user.id,
+        warehouse_id: selectedStore.value.warehouse_id
+      }
+    })
+    console.log('Verified user_warehouse entry after creation:', verify)
+    
+    if (verify.length === 0) {
+      console.error('ERROR: Entry was created but not found in query!')
+      alert('Warning: Entry was created but verification failed. Please check console.')
+    } else {
+      console.log('✅ Successfully verified user_warehouse entry exists')
+    }
 
     await openStoreUsersDialog(selectedStore.value)
     newUserPhone.value = ''
@@ -958,6 +1157,15 @@ async function createEmployee() {
       alert('Store not found')
       return
     }
+    
+    if (!store.warehouse_id) {
+      alert('Error: Store does not have a warehouse_id. Please select a different store or contact support.')
+      console.error('Store missing warehouse_id:', store)
+      return
+    }
+    
+    console.log('Selected store:', store)
+    console.log('Store warehouse_id:', store.warehouse_id)
 
     // Import createUser
     const { createUser } = await import('@/pouchdb/auth/users')
@@ -967,15 +1175,17 @@ async function createEmployee() {
     await addAllowedPhone(employeeForm.value.phone.trim(), adminId)
 
     // Create employee user
+    console.log('Creating employee user...')
     const user = await createUser({
       name: employeeForm.value.name.trim(),
       phone: employeeForm.value.phone.trim(),
       password: employeeForm.value.password,
       role: 'employee'
     })
+    console.log('Employee user created:', user)
 
     // Automatically assign to warehouse (via store)
-    await upsertDocs('user_warehouses', [{
+    const userWarehouseEntry = {
       user_id: user.id,
       warehouse_id: store.warehouse_id,
       role: 'employee',
@@ -983,7 +1193,27 @@ async function createEmployee() {
       updated_at: new Date().toISOString(),
       _synced: false,
       _deleted: false
-    }])
+    }
+    
+    console.log('Creating user_warehouse entry:', userWarehouseEntry)
+    const warehouseResult = await upsertDocs('user_warehouses', [userWarehouseEntry])
+    console.log('User warehouse entry created:', warehouseResult)
+    
+    // Verify it was created
+    const verify = await queryDocs('user_warehouses', {
+      selector: {
+        user_id: user.id,
+        warehouse_id: store.warehouse_id
+      }
+    })
+    console.log('Verified user_warehouse entry after creation:', verify)
+    
+    if (verify.length === 0) {
+      console.error('ERROR: user_warehouse entry was created but not found in query!')
+      alert('Warning: Employee created but warehouse assignment verification failed. Please check console and assign manually.')
+    } else {
+      console.log('✅ Successfully verified user_warehouse entry exists')
+    }
 
     // Refresh users list
     const users = await queryDocs('users' as any, {
@@ -1000,7 +1230,11 @@ async function createEmployee() {
       store_id: ''
     }
 
-    alert('Employee created and assigned successfully!')
+    if (verify.length > 0) {
+      alert(`Employee created and assigned to ${store.name} (${getWarehouseName(store.warehouse_id)}) successfully!`)
+    } else {
+      alert('Employee created but warehouse assignment may have failed. Please verify in Users tab.')
+    }
   } catch (error) {
     console.error('Error creating employee:', error)
     alert('Failed to create employee')
@@ -1517,6 +1751,59 @@ async function clearAndAddProducts() {
     }
   } finally {
     isProcessing.value = false
+  }
+}
+
+// Allowed Phones Management Functions
+async function addNewAllowedPhone() {
+  if (!newAllowedPhone.value.trim()) {
+    alert('Please enter a phone number')
+    return
+  }
+
+  const phoneRegex = /^[0-9]{10,}$/
+  if (!phoneRegex.test(newAllowedPhone.value.trim())) {
+    alert('Please enter a valid phone number (at least 10 digits)')
+    return
+  }
+
+  try {
+    const adminId = self.value.current_user?.id
+    await addAllowedPhone(newAllowedPhone.value.trim(), adminId)
+    newAllowedPhone.value = ''
+    alert('Phone number added to allowed list successfully!')
+  } catch (error) {
+    console.error('Error adding allowed phone:', error)
+    alert('Failed to add phone number. It may already be in the list.')
+  }
+}
+
+async function removeAllowedPhoneNumber(phone: string) {
+  if (!confirm(`Are you sure you want to remove ${phone} from the allowed list?`)) {
+    return
+  }
+
+  try {
+    await removeAllowedPhone(phone)
+    alert('Phone number removed from allowed list successfully!')
+  } catch (error) {
+    console.error('Error removing allowed phone:', error)
+    alert('Failed to remove phone number')
+  }
+}
+
+function getAdminName(adminId: string): string {
+  const admin = allUsers.value.find(u => u.id === adminId)
+  return admin?.name || 'Unknown'
+}
+
+function formatDate(dateString: string): string {
+  if (!dateString) return 'N/A'
+  try {
+    const date = new Date(dateString)
+    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  } catch {
+    return dateString
   }
 }
 
