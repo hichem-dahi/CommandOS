@@ -43,10 +43,9 @@
             :class="{ active: currentLocale === 'ar' }"
             @click="changeLanguage('ar')"
           >
-            <div class="flag-placeholder" v-if="!hasArabicFlag">
+            <div class="flag-placeholder">
               <span class="flag-emoji">🇸🇦</span>
             </div>
-            <img v-else src="../../../assets/img/flags/arabic.webp" alt="Arabic" />
             <span class="text-title fs-14 d-block ms-3">{{ $t('arabic') }}</span>
             <span v-if="currentLocale === 'ar'" class="ms-auto">✓</span>
           </button>
@@ -65,17 +64,8 @@ const { locale } = useI18n()
 const { changeLanguage: switchLanguage } = useLanguage()
 
 const currentLocale = computed(() => locale.value)
-const hasArabicFlag = ref(false)
 const isDropdownOpen = ref(false)
 const dropdownRef = ref<HTMLElement | null>(null)
-
-// Check if Arabic flag exists
-onMounted(() => {
-  const img = new Image()
-  img.onload = () => { hasArabicFlag.value = true }
-  img.onerror = () => { hasArabicFlag.value = false }
-  img.src = '/src/assets/img/flags/arabic.webp'
-})
 
 function toggleDropdown() {
   isDropdownOpen.value = !isDropdownOpen.value
