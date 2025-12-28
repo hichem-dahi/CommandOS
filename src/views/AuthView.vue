@@ -181,7 +181,8 @@ const signupForm = reactive({
   phone: '',
   password: '',
   confirmPassword: '',
-  adminCode: '' // Required admin code - only admins can sign up
+  adminCode: '', // Required admin code - only admins can sign up
+  isAdmin: false
 })
 
 const rules = {

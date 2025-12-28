@@ -18,15 +18,6 @@
         </div>
 
         <div v-else-if="accessibleWarehouses.length === 0 && !isLoading" class="text-center py-8">
-<<<<<<< Updated upstream
-          <v-icon size="64" color="warning" class="mb-4">mdi-alert-circle</v-icon>
-          <h5 class="mb-2">No Warehouse Access</h5>
-          <p class="text-muted mb-4">You don't have access to any warehouses yet.</p>
-          <p class="text-muted small">Please contact an administrator to grant you access to a warehouse.</p>
-          <v-btn color="primary" @click="logout" class="mt-4">
-            Logout
-          </v-btn>
-=======
           <!-- Only show this message for non-admin users -->
           <template v-if="self.current_user?.role !== 'admin'">
             <v-icon size="64" color="warning" class="mb-4">mdi-alert-circle</v-icon>
@@ -76,7 +67,6 @@
             <v-progress-circular indeterminate color="primary"></v-progress-circular>
             <p class="mt-4">Setting up your warehouse...</p>
           </template>
->>>>>>> Stashed changes
         </div>
 
         <div v-else>
@@ -169,13 +159,6 @@ async function loadWarehouses() {
   isLoading.value = true
 
   try {
-<<<<<<< Updated upstream
-    // Load user-warehouse relationships from LOCAL PouchDB first (fast)
-    const uwResults = await queryDocs('user_warehouses', {
-      selector: {
-        user_id: self.value.current_user.id,
-        _deleted: { $ne: true }
-=======
     // CRITICAL: Sync metadata database FIRST (works on new devices)
     // This syncs users, user_warehouses, warehouses, stores to local PouchDB
     console.log('Syncing metadata database...')
@@ -193,10 +176,10 @@ async function loadWarehouses() {
     
     // Filter for current user
     const uwResults = allUserWarehouses.filter((uw: any) => {
+      if (!self.value.current_user) return false
       const matches = uw.user_id === self.value.current_user.id
       if (!matches) {
         console.log('❌ Mismatch - Entry user_id:', uw.user_id, 'vs Current user_id:', self.value.current_user.id)
->>>>>>> Stashed changes
       }
       return matches
     })

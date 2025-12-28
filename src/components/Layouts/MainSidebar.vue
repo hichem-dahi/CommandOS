@@ -20,13 +20,21 @@
 import { computed } from 'vue'
 import { usePermissions } from '@/composables/permissions/usePermissions'
 import { PERMISSIONS } from '@/composables/permissions/permissionConfig'
+import type { Permission } from '@/types/permissions'
 
 const icons = import.meta.glob('@/assets/img/icons/*.svg', { eager: true, import: 'default' })
 
 const icon = (name: string) => icons[`/src/assets/img/icons/${name}.svg`] as string
 const { can } = usePermissions()
 
-const baseMenu = [
+type MenuItem = {
+  label: string
+  icon: string
+  to: string
+  permission?: Permission
+}
+
+const baseMenu: MenuItem[] = [
   {
     label: 'POS',
     icon: 'cart',
@@ -55,7 +63,7 @@ const baseMenu = [
 
 const menu = computed(() => {
   // Filter menu items based on permissions
-  const items = baseMenu.filter(item => {
+  const items: MenuItem[] = baseMenu.filter(item => {
     if (item.permission) {
       return can(item.permission)
     }

@@ -14,6 +14,7 @@ import { useSalesNotifications } from './composables/notifications/useSalesNotif
 
 import self, { Subscription } from './composables/localStore/useSelf'
 import { checkPermission } from './composables/permissions/usePermissions'
+import type { Permission } from './types/permissions'
 
 import SettingSidebar from './components/Layouts/SettingSidebar.vue'
 import PreLoader from './components/Layouts/PreLoader.vue'
@@ -116,7 +117,7 @@ router.beforeEach((to, from, next) => {
     next({ name: 'PosPage' })
   } else if (to.meta.permission) {
     // Check route permission
-    const hasPermission = checkPermission(to.meta.permission as string)
+    const hasPermission = checkPermission(to.meta.permission as Permission)
     if (!hasPermission) {
       // Redirect to POS if user doesn't have permission
       console.warn(`User does not have permission: ${to.meta.permission}`)

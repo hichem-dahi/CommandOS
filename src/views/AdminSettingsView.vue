@@ -701,7 +701,7 @@ useLiveQueryCustom<Record<string, any>>(async () => {
 })
 
 // Load allowed phone numbers
-useLiveQueryCustom<AllowedPhoneNumber[]>(async () => {
+useLiveQueryCustom<AllowedPhoneNumber>(async () => {
   const results = await getAllowedPhones()
   allowedPhones.value = results
   return results

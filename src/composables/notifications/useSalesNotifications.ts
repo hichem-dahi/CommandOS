@@ -197,7 +197,7 @@ export async function startSalesNotifications(options: SalesNotificationOptions 
           return
         }
 
-        const doc = change.doc
+        const doc = change.doc as any
 
         // Check if this is a new sale
         if (isNewSale(doc)) {
