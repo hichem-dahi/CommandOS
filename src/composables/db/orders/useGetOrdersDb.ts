@@ -8,7 +8,6 @@ import type { ProductData } from '../products/useGetProductsDb'
 import type { DocumentType, OrderStatus } from '@/models/models'
 
 export interface OrderData extends Tables<'orders'> {
-  individual?: Tables<'individuals'>
   client?: Tables<'organizations'>
   payments?: Tables<'payments'>[]
   order_lines?: OrderlineData[]
@@ -25,7 +24,6 @@ export function useOrdersQuery() {
   const params = reactive({
     order_id: null as string | null,
     client_id: null as string | null,
-    individual_id: null as string | null,
     doc_type: null as DocumentType | null,
     date_gte: null as string | null,
     date_lte: null as string | null,
@@ -42,10 +40,6 @@ export function useOrdersQuery() {
 
     if (params.order_id) {
       queryConditions += ` AND o.id = '${params.order_id}'`
-    }
-
-    if (params.individual_id) {
-      queryConditions += ` AND o.individual_id = '${params.individual_id}'`
     }
 
     if (params.client_id) {
@@ -75,12 +69,6 @@ export function useOrdersQuery() {
     WITH ordered_orders AS (
       SELECT
         o.*,
-        (
-            SELECT to_jsonb(i)
-            FROM public.individuals i
-            WHERE i.id = o.individual_id AND i._deleted = false
-            LIMIT 1
-        ) AS individual,
         (
             SELECT to_jsonb(org)
             FROM public.organizations org

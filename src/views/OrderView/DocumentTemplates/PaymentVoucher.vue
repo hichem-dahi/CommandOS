@@ -31,8 +31,8 @@
           class="col-3 w-25 d-flex flex-column justify-space-between align-end align-self-stretch"
         >
           <div></div>
-          <div class="individual-info">
-            <div v-for="(value, key) in individualInfo" :key="key">
+          <div class="client-info">
+            <div v-for="(value, key) in client" :key="key">
               <span v-if="value">{{ key }}: {{ value }}</span>
             </div>
           </div>
@@ -69,7 +69,6 @@
             <td>
               <div>{{ item.value }}</div>
             </td>
-            <!-- Replace with actual total -->
           </tr>
         </tfoot>
       </table>
@@ -112,13 +111,6 @@ const payment = computed(() => paymentQuery.rows.value?.[0])
 const orderQuery = useLiveQuery<OrderData>(
   `SELECT
     o.*,
-    -- Fetching individual data as a separate field
-    (
-        SELECT to_jsonb(i)
-        FROM public.individuals i
-        WHERE i.id = o.individual_id AND i._deleted = false
-        LIMIT 1
-    ) AS individual,
     -- Fetching client data as a separate field
     (
         SELECT to_jsonb(org)
@@ -196,15 +188,15 @@ const selfInfo = computed(() => {
   return pick(selfInfo, desiredOrder)
 })
 
-const individualInfo = computed(() => {
-  const individualInfoKeys = ['command', 'date', 'nom', 'N°tel']
-  let individual = {
+const client = computed(() => {
+  const clientInfoKeys = ['command', 'date', 'nom', 'N°tel']
+  let client = {
     date: format(payment.value?.date || '', 'dd-MM-yyyy p'),
-    nom: order.value?.individual?.name,
+    nom: order.value?.client?.name,
     command: `N°${order.value?.index}`,
-    'N°tel': order.value?.individual?.phone
+    'N°tel': order.value?.client?.phone
   }
-  return pick(individual, individualInfoKeys)
+  return pick(client, clientInfoKeys)
 })
 
 const items = computed(() =>

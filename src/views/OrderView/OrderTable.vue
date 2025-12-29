@@ -135,7 +135,7 @@ import { useI18n } from 'vue-i18n'
 import { format } from 'date-fns'
 import { useVuelidate } from '@vuelidate/core'
 import { cloneDeep, isEqual, isNumber, sum } from 'lodash'
-import { mdiDelete, mdiPlus, mdiPlusCircle } from '@mdi/js'
+import { mdiDelete, mdiPlus } from '@mdi/js'
 
 import { useUpsertOrderlinesDb } from '@/composables/db/orderlines/useUpsertOrderlinesDb'
 import { useUpsertOrdersDb } from '@/composables/db/orders/useUpsertOrdersDb'
@@ -236,7 +236,7 @@ const isValidOrderlines = computed(() =>
   proxyOrderlines.value?.every((o) => o.product !== null && o.qte <= (o.product.qty || 0))
 )
 
-const consumerName = computed(() => props.order.client?.name || props.order.individual?.name)
+const consumerName = computed(() => props.order.client?.name)
 
 const isConfirmed = computed(() => props.order.status === OrderStatus.Confirmed)
 const isCancelled = computed(() => props.order.status === OrderStatus.Cancelled)

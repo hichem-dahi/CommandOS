@@ -109,7 +109,7 @@ const docTitle = computed(() =>
     : null
 )
 
-const consumerName = computed(() => props.order.client?.name || props.order.individual?.name)
+const consumerName = computed(() => props.order.client?.name)
 
 const isConfirmed = computed(() => props.order?.status === OrderStatus.Confirmed)
 const isCancelled = computed(() => props.order?.status === OrderStatus.Cancelled)

@@ -78,7 +78,6 @@ const { q, params, isReady } = useOrdersQuery()
 
 watchEffect(() => {
   params.client_id = route.query.client_id as string
-  params.individual_id = route.query.individual_id as string
   isReady.value = true
 })
 
@@ -92,15 +91,7 @@ const clientQuery = useLiveQuery(
   [route.query.client_id as string]
 )
 
-const individualQuery = useLiveQuery(
-  `SELECT * FROM public.individuals
-    WHERE id = $1
-    AND _deleted = false
-    LIMIT 1;`,
-  [route.query.individual_id as string]
-)
-
-const client = computed(() => clientQuery.rows.value?.[0] || individualQuery.rows.value?.[0])
+const client = computed(() => clientQuery.rows.value?.[0])
 
 const historyItems = computed(() => {
   const clientOrders = orders.value

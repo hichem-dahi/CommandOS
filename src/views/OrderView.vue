@@ -168,7 +168,8 @@ function processOrder() {
 }
 
 function goDocPage() {
-  const routeName = getRouteNameByDocumentType(order.value!.document_type)
+  if (!order.value) return
+  const routeName = getRouteNameByDocumentType(order.value?.document_type)
   if (routeName) {
     router.push({
       name: routeName,
@@ -187,7 +188,7 @@ function getRouteNameByDocumentType(documentType: DocumentType) {
     case DocumentType.Voucher:
       return 'voucher'
     case DocumentType.DeliveryNote:
-      return order.value?.client_id ? 'invoice' : 'voucher'
+      return order.value?.client?.rc ? 'invoice' : 'voucher'
     default:
       return null
   }
