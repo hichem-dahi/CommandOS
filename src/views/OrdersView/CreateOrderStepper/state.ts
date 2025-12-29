@@ -3,7 +3,7 @@ import { computed, reactive, ref } from 'vue'
 import self from '@/composables/localStore/useSelf'
 
 import { ConsumerType, DocumentType, OrderStatus } from '@/models/models'
-import type { Tables, TablesInsert } from '@/types/database.types'
+import type { TablesInsert } from '@/types/database.types'
 
 export type RequiredFields<T> = {
   [K in keyof T as K extends '_deleted' | '_synced' | 'updated_at' | 'id' ? K : never]?: T[K] // Keep these optional

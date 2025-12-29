@@ -1,5 +1,5 @@
 <template>
-  <div class="pa-4">
+  <v-card class="pa-4">
     <v-text-field
       :label="$t('name')"
       :error="!v$.name.$pending && v$.name.$error"
@@ -63,9 +63,8 @@
         </v-row>
       </div>
     </v-expand-transition>
-  </div>
-
-  <slot name="actions" :v="v$"></slot>
+    <v-card-actions> <slot name="actions" :v="v$" :form="clientForm"></slot></v-card-actions>
+  </v-card>
 </template>
 
 <script setup lang="ts">

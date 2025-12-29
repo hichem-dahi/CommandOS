@@ -14,39 +14,44 @@
       <!-- MAIN CONTENT -->
       <v-col cols="8">
         <!-- Client -->
-        <v-row no-gutters class="mb-4 pa-2" align="end">
-          <v-col>
+        <v-row align="center">
+          <v-col cols="9">
             <v-select
               :placeholder="$t('add-client')"
               variant="outlined"
-              density="comfortable"
+              density="compact"
               :items="clients"
               :item-props="itemProps"
               item-value="id"
               hide-details
               :prepend-inner-icon="mdiAccountOutline"
               v-model="form.client_id"
+              clearable
             >
-              <template #append-inner>
-                <v-btn
-                  variant="text"
-                  size="small"
-                  color="primary"
-                  @click.stop="clientDialog = true"
-                >
-                  + {{ $t('new-client') }}
-                </v-btn>
-              </template>
             </v-select>
-
+          </v-col>
+          <v-col>
+            <v-btn size="small" variant="tonal" color="primary" @click.stop="clientDialog = true">
+              + {{ $t('new-client') }}
+            </v-btn>
             <!-- Dialog outside of v-select -->
             <v-dialog v-model="clientDialog" max-width="500">
-              <CreateOrderStepper @success="clientDialog = false" />
+              <SelectConsumer>
+                <template v-slot:actions="{ v, form }">
+                  <v-card-actions>
+                    <v-spacer></v-spacer>
+                    <v-btn @click="upsertOrganization(v, form)">{{ $t('confirm') }}</v-btn>
+                  </v-card-actions>
+                </template>
+              </SelectConsumer>
             </v-dialog>
           </v-col>
         </v-row>
-        <v-row no-gutters class="mb-4" align="end">
+        <v-row class="my-8" align="end">
           <CreateOrderlines class="mt-5" />
+        </v-row>
+        <v-row>
+          <v-col><ExtraInfo v-if="form.client_id" :consumer-type="consumerType" /></v-col>
         </v-row>
       </v-col>
 
@@ -79,11 +84,25 @@
             <span class="text-success font-weight-bold">{{ toPay }} </span>
           </div>
           <v-divider />
+
           <div class="mt-6">
-            <v-btn color="primary" rounded block class="mb-3" @click="submitSale">
+            <v-checkbox
+              hide-details
+              v-model="isPrint"
+              :label="`${$t('print')} ${getRouteNameByDocumentType(form.document_type)}`"
+            >
+            </v-checkbox>
+            <v-btn
+              color="primary"
+              rounded
+              block
+              class="mb-3"
+              @click="submitSale"
+              :loading="isLoading"
+            >
               {{ $t('confirm') }}
             </v-btn>
-            <v-btn variant="outlined" rounded block @click="resetOrderForm">
+            <v-btn variant="outlined" rounded block @click="handleReset">
               {{ $t('reset') }}
             </v-btn>
           </div>
@@ -148,11 +167,12 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
-import useVuelidate from '@vuelidate/core'
+import useVuelidate, { type Validation } from '@vuelidate/core'
 import { cloneDeep, isString, sum } from 'lodash'
 import { useLocalStorage } from '@vueuse/core'
 import { useLiveQuery } from '@electric-sql/pglite-vue'
 import { mdiAccountOutline, mdiClockOutline } from '@mdi/js'
+import { useRouter } from 'vue-router'
 
 import { useUpsertDataDb } from '@/composables/db/useUpsertDataDb'
 import { useUpdateProductsQtyDb } from '@/composables/db/products/useUpdateProductsQtyDb'
@@ -165,12 +185,14 @@ import { useOrdersFilters } from './OrdersView/composables/useOrdersFilters'
 import self from '@/composables/localStore/useSelf'
 
 import CreateOrderlines from './OrdersView/CreateOrderStepper/CreateOrderlines.vue'
-import CreateOrderStepper from './OrdersView/CreateOrderStepper.vue'
 import FilterBar from './OrdersView/FilterBar.vue'
 import OrdersTable from './OrdersView/OrdersTable.vue'
+import ExtraInfo from './OrdersView/CreateOrderStepper/ExtraInfo.vue'
+import SelectConsumer from './OrdersView/CreateOrderStepper/SelectConsumer.vue'
 
 import {
   clientForm,
+  deliveryForm,
   form,
   orderlinesForm,
   paymentForm,
@@ -178,15 +200,19 @@ import {
   type RequiredFields
 } from './OrdersView/CreateOrderStepper/state'
 
-import { OrderStatus } from '@/models/models'
+import { ConsumerType, DocumentType, OrderStatus } from '@/models/models'
 import type { Tables, TablesInsert } from '@/types/database.types'
 
 const $v = useVuelidate()
+const router = useRouter()
+
 const savedSales = useLocalStorage('savedSales', [] as any[])
 
 const upsertOrdersDb = useUpsertDataDb<Tables<'orders'>>('orders')
 const upsertOrderlinesDb = useUpsertDataDb<Tables<'order_lines'>>('order_lines')
 const upsertPaymentsDb = useUpsertDataDb<Tables<'payments'>>('payments')
+const upsertOrganizationDb = useUpsertDataDb<Tables<'organizations'>>('organizations')
+const upsertDeliveriesDb = useUpsertDataDb<Tables<'deliveries'>>('deliveries')
 const upsertStockMovementsDb = useUpsertDataDb<Tables<'stock_movements'>>('stock_movements')
 const updateProductsQtyDb = useUpdateProductsQtyDb()
 const upsertNotificationsDb = useUpsertDataDb<Tables<'notifications'>>('notifications')
@@ -206,6 +232,7 @@ watchEffect(() => {
 const lastBarcode = ref('')
 const clientDialog = ref(false)
 const buffer = ref('')
+const isPrint = ref(false)
 
 const organizationsQuery = useLiveQuery<Tables<'organizations'>>(
   'SELECT * FROM public.organizations WHERE _deleted = false AND org_id = $1;',
@@ -226,6 +253,11 @@ const ordersTotal = computed(() =>
   (orders.value || []).reduce((sum, o) => sum + Number(o.total_price || 0), 0)
 )
 const toPay = computed(() => Math.max(0, form.total_price - Number(paymentForm.amount || 0)))
+
+const client = computed(() => clients.value.find((c) => c.id === form.client_id))
+const consumerType = computed<ConsumerType>(() =>
+  client.value?.rc ? ConsumerType.Organization : ConsumerType.Individual
+)
 
 const itemProps = (item: Tables<'organizations'>) => {
   if (isString(item)) return item
@@ -301,7 +333,7 @@ function restoreSale(i: number) {
   }
 }
 
-function submitSale() {
+async function submitSale() {
   $v.value.$touch()
   if (!$v.value.$invalid) {
     if (form.type === 'sale') {
@@ -309,8 +341,38 @@ function submitSale() {
     } else if (form.type === 'order') {
       form.status = OrderStatus.Pending
     }
-
+    if (form.document_type === DocumentType.DeliveryNote) {
+      const state = await upsertDelivery(deliveryForm.value)
+      const deliveryId = state?.data?.rows[0].id
+      if (deliveryId) form.delivery_id = deliveryId
+    }
     upsertOrdersDb.execute([{ ...form, _synced: false }])
+  }
+}
+
+function goDocPage(order: OrderData) {
+  const routeName = getRouteNameByDocumentType(order.document_type)
+  if (routeName) {
+    router.push({
+      name: routeName,
+      params: { order_id: order.id },
+      query: { type: order.document_type }
+    })
+  }
+}
+
+function getRouteNameByDocumentType(documentType: DocumentType) {
+  switch (documentType) {
+    case DocumentType.Proforma:
+      return 'preforma'
+    case DocumentType.Invoice:
+      return 'invoice'
+    case DocumentType.Voucher:
+      return 'voucher'
+    case DocumentType.DeliveryNote:
+      return clientForm.value.rc ? 'invoice' : 'voucher'
+    default:
+      return null
   }
 }
 
@@ -319,9 +381,8 @@ function handleReset() {
   $v.value.$reset()
 }
 
-function resetClient() {
-  form.individual_id = null
-  form.client_id = null
+function upsertDelivery(form?: TablesInsert<'deliveries'>) {
+  if (form) return upsertDeliveriesDb.execute([form])
 }
 
 function insertPayment(payment: TablesInsert<'payments'>) {
@@ -349,6 +410,10 @@ function insertNotification(title: string, body: string) {
     }
   ])
 }
+function upsertOrganization(v: Validation, form?: TablesInsert<'organizations'>) {
+  v.$touch()
+  if (form && !v.$invalid) return upsertOrganizationDb.execute([form])
+}
 
 function handleKeyDown(event: KeyboardEvent) {
   if (event.key === 'Enter') {
@@ -372,6 +437,11 @@ onMounted(() => {
 
 onUnmounted(() => {
   document.removeEventListener('keydown', handleKeyDown)
+})
+
+upsertOrganizationDb.onSuccess((data) => {
+  form.client_id = data[0].id
+  clientDialog.value = false
 })
 
 upsertOrdersDb.onSuccess((data) => {
@@ -427,15 +497,14 @@ watch(
   }
 )
 
-watch(
-  () => upsertStockMovementsDb.isSuccess.value,
-  (isSuccess) => {
-    if (isSuccess) {
-      const ids = upsertStockMovementsDb.data.value.map((s) => s.id)
-      updateProductQuantities(ids)
-    }
-  }
-)
+upsertStockMovementsDb.onSuccess((data) => {
+  const ids = data.map((s) => s.id)
+  updateProductQuantities(ids)
+})
+
+upsertNotificationsDb.onSuccess(() => {
+  if (isPrint.value) goDocPage(upsertOrdersDb.data.value[0])
+})
 
 watch(
   () => form.total_price,

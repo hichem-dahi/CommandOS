@@ -8,7 +8,6 @@ import OrderView from '@/views/OrderView.vue'
 import ProductView from '@/views/ProductView.vue'
 import NewProfileView from '@/views/NewProfileView.vue'
 import OrdersHistoryView from '@/views/OrdersHistoryView.vue'
-import CreateOrder from '@/views/OrdersView/CreateOrder.vue'
 import ClientHistoryView from '@/views/ClientsView/ClientHistory.vue'
 import CreateClientView from '@/views/ClientsView/CreateClientView.vue'
 import ProformaView from '@/views/OrderView/DocumentTemplates/Organization/ProformaView.vue'
@@ -35,12 +34,6 @@ const router = createRouter({
           path: '/warehouse',
           name: 'warehouse',
           component: WarehouseView
-        },
-
-        {
-          path: '/create-order',
-          name: 'create-order',
-          component: CreateOrder
         },
         {
           path: '/order/:order_id',
