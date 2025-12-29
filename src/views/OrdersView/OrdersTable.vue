@@ -79,7 +79,7 @@ const items = computed(() =>
         date: o.date,
         details: productSummary(o.order_lines || []),
         type: t(o.type),
-        client: o.individual?.name || o.client?.name,
+        client: o.client?.name,
         total: o.total_price,
         reduction: o.reduction || 0,
         remaining: (o.total_price || 0) - (o.paid_price || 0),
