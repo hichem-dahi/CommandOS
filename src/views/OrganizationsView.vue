@@ -35,13 +35,19 @@
               block
               :loading="upsertOrganizationApi.isLoading.value"
               @click="submitOrganization"
-              >{{ $t('confirm') }}
+            >
+              {{ $t('confirm') }}
             </v-btn>
           </template>
         </v-card>
       </div>
       <div v-else>
-        <v-card class="pa-4" :title="$t('pick-organization')">
+        <v-card
+          class="pa-4"
+          :title="$t('pick-organization')"
+          :prepend-icon="mdiStore"
+          :loading="isLoading"
+        >
           <v-list
             :items="organizations"
             item-title="name"
@@ -83,7 +89,7 @@ import { computed, ref, toRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { injectPGlite, useLiveQuery } from '@electric-sql/pglite-vue'
 import useVuelidate from '@vuelidate/core'
-import { mdiChevronLeft, mdiDelete, mdiPlus } from '@mdi/js'
+import { mdiChevronLeft, mdiDelete, mdiPlus, mdiStore } from '@mdi/js'
 import { minLength, numeric, required } from '@vuelidate/validators'
 
 import { useGetProfileApi } from '@/composables/api/auth/useGetProfileApi'
@@ -92,11 +98,11 @@ import { useUpsertOrganizationsApi } from '@/composables/api/organizations/useUp
 import { upsertOrganizationDB } from '@/pglite/queries/organizations/upsertOrganizationDB'
 import { useSoftDeleteOrganizationsDB } from '@/composables/db/organizations/useSoftDeleteOrganizationsDb'
 
-import self, { Subscription } from '@/composables/localStore/useSelf'
+import self from '@/composables/localStore/useSelf'
 
 import DeleteItemModal from './OrderView/DeleteItemModal.vue'
 
-import type { Tables } from '@/types/database.types'
+import type { Tables, TablesInsert } from '@/types/database.types'
 
 const db = injectPGlite()
 const router = useRouter()
@@ -109,6 +115,7 @@ const getProfileApi = useGetProfileApi()
 const deleteDialog = ref(false)
 const selectedOrg = ref<string>()
 const fillOrganizationForm = ref(false)
+const isLoading = ref(false)
 
 const rules = {
   name: { required, minLength: minLength(3) },
@@ -154,17 +161,16 @@ const organizations = computed(() => {
 })
 
 async function setCurrentOrg(payload: unknown) {
+  isLoading.value = true
+
   const org = organizations.value?.find((o) => o.id === (payload as string[])[0])
-  if (org) {
-    upsertOrganizationApi.form.value = [{ ...org }]
-    await upsertOrganizationApi.execute()
-  }
-  const syncedOrg = upsertOrganizationApi.data.value?.[0]
-  if (db && syncedOrg) await upsertOrganizationDB(db, syncedOrg)
-  self.value.current_org = syncedOrg
+  if (!org) return
+  const syncedOrg = await syncOrganisation(org)
+  self.value.current_org = syncedOrg || org
   router.push({
     name: 'home'
   })
+  isLoading.value = false
 }
 
 function selectedOrgToDelete(id: string) {
@@ -182,13 +188,20 @@ async function submitOrganization() {
   $v.value.$touch()
   if (!$v.value.$invalid) {
     const form = { ...organizationForm.value, user_id: self.value.session?.user.id }
-    upsertOrganizationApi.form.value = [{ ...form }]
-    await upsertOrganizationApi.execute()
+    await syncOrganisation(form)
 
-    const syncedOrg = upsertOrganizationApi.data.value?.[0]
-    if (db && syncedOrg) await upsertOrganizationDB(db, syncedOrg)
     fillOrganizationForm.value = false
   }
+}
+
+async function syncOrganisation(org: TablesInsert<'organizations'>) {
+  if (!org?.user_id && org && self.value.session?.user.id) {
+    upsertOrganizationApi.form.value = [{ ...org, user_id: self.value.session?.user.id }]
+    await upsertOrganizationApi.execute()
+  }
+  const syncedOrg = upsertOrganizationApi.data.value?.[0]
+  if (db) await upsertOrganizationDB(db, syncedOrg || org)
+  return syncedOrg
 }
 
 const getErrorMessages = (field: string) => {
