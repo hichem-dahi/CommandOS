@@ -12,7 +12,7 @@
 
     <v-row>
       <!-- MAIN CONTENT -->
-      <v-col cols="8">
+      <v-col md="8">
         <!-- Client -->
         <v-row align="center">
           <v-col cols="9">
@@ -56,7 +56,7 @@
       </v-col>
 
       <!-- SUMMARY -->
-      <v-col cols="4">
+      <v-col md="4">
         <v-card class="pa-6 rounded-xl" elevation="1">
           <div class="text-uppercase mb-1">{{ $t('total') }}</div>
           <div class="text-h3 font-weight-bold mb-6">{{ form.total_price }}</div>
