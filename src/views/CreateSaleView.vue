@@ -89,7 +89,7 @@
             <v-checkbox
               hide-details
               v-model="isPrint"
-              :label="`${$t('print')} ${getRouteNameByDocumentType(form.document_type)}`"
+              :label="`${$t('print')} ${$t(getLabelNameByDocumentType(form.document_type) || '')}`"
             >
             </v-checkbox>
             <v-btn
@@ -371,6 +371,21 @@ function getRouteNameByDocumentType(documentType: DocumentType) {
       return 'voucher'
     case DocumentType.DeliveryNote:
       return clientForm.value.rc ? 'invoice' : 'voucher'
+    default:
+      return null
+  }
+}
+
+function getLabelNameByDocumentType(documentType: DocumentType) {
+  switch (documentType) {
+    case DocumentType.Proforma:
+      return 'preforma'
+    case DocumentType.Invoice:
+      return 'invoice'
+    case DocumentType.Voucher:
+      return 'voucher'
+    case DocumentType.DeliveryNote:
+      return 'delivery-note'
     default:
       return null
   }

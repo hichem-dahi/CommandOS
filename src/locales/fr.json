@@ -110,5 +110,6 @@
   "type": "Type",
   "new-client": "Nouveau client",
   "show-more-info": "Plus d’infos",
-  "show-less": "Moins"
+  "show-less": "Moins",
+  "print": "Imprimer"
 }
