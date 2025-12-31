@@ -33,6 +33,9 @@
                   <v-chip variant="outlined" rounded="xl" size="small" label>
                     {{ $t('quantity') }}: {{ product?.qty }}
                   </v-chip>
+                  <v-chip variant="outlined" rounded="xl" size="small" label>
+                    {{ $t('unit') }}: {{ product?.unit }}
+                  </v-chip>
                 </div>
               </v-card-subtitle>
             </div>

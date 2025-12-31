@@ -35,16 +35,7 @@
       @blur="$v.init_qty.$touch()"
       density="compact"
     />
-    <v-text-field
-      :label="$t('sell-price')"
-      v-model="model.price"
-      type="number"
-      :error-messages="
-        !$v.price.$pending && $v.price.$error ? $t('Price must be greater than zero') : ''
-      "
-      @blur="$v.price.$touch()"
-      density="compact"
-    />
+
     <v-text-field
       :label="$t('cost-price')"
       v-model="model.cost_price"
@@ -57,6 +48,18 @@
       @blur="$v.cost_price.$touch()"
       density="compact"
     />
+
+    <v-text-field
+      :label="$t('sell-price')"
+      v-model="model.price"
+      type="number"
+      :error-messages="
+        !$v.price.$pending && $v.price.$error ? $t('Price must be greater than zero') : ''
+      "
+      @blur="$v.price.$touch()"
+      density="compact"
+    />
+    <v-autocomplete :label="$t('unit')" v-model="model.unit" :items="units" density="compact" />
 
     <div class="d-flex align-start">
       <v-text-field
@@ -98,6 +101,7 @@ import BarcodeViewModal from './modals/BarcodeViewModal.vue'
 import BarcodeScannerModal from './modals/BarcodeScannerModal.vue'
 
 import type { TablesInsert } from '@/types/database.types'
+import { units } from './data'
 
 const showScanner = ref(false)
 const showBarcode = ref(false)
@@ -112,6 +116,7 @@ const model = defineModel('product', {
   default: {
     code: '',
     name: '',
+    unit: '' as string | null,
     org_id: '',
     category_id: '' as string | null,
     init_qty: 0,

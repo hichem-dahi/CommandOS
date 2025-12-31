@@ -204,7 +204,7 @@ const items = computed(() =>
     return {
       index: i,
       product_name: o.product?.name,
-      qte: o.qte,
+      qte: `${o.qte} ${o.product.unit || ''}`,
       unit_price: o.unit_price,
       total_price: o.total_price
     }

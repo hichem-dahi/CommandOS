@@ -27,6 +27,7 @@
         inset
         :disabled="!model.product_id"
         hide-details
+        :suffix="selectedProduct?.unit || undefined"
         control-variant="stacked"
         :error="!$v.qte.$pending && $v.qte.$error"
         :max="selectedProduct?.qty ?? undefined"

@@ -17,10 +17,10 @@ export type Database = {
     Functions: {
       graphql: {
         Args: {
-          operationName?: string
           query?: string
-          variables?: Json
           extensions?: Json
+          operationName?: string
+          variables?: Json
         }
         Returns: Json
       }
@@ -446,6 +446,7 @@ export type Database = {
           name: string
           org_id: string
           price: number
+          unit: string | null
           updated_at: string
         }
         Insert: {
@@ -460,6 +461,7 @@ export type Database = {
           name: string
           org_id: string
           price: number
+          unit?: string | null
           updated_at?: string
         }
         Update: {
@@ -474,6 +476,7 @@ export type Database = {
           name?: string
           org_id?: string
           price?: number
+          unit?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -594,6 +597,24 @@ export type Database = {
           full_name?: string | null
           id?: string
           phone?: string | null
+        }
+        Relationships: []
+      }
+      push_config: {
+        Row: {
+          id: number
+          supabase_url: string
+          updated_at: string | null
+        }
+        Insert: {
+          id?: number
+          supabase_url: string
+          updated_at?: string | null
+        }
+        Update: {
+          id?: number
+          supabase_url?: string
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -759,22 +780,22 @@ export type Database = {
       }
       http_header: {
         Args: {
-          field: string
           value: string
+          field: string
         }
         Returns: Database["public"]["CompositeTypes"]["http_header"]
       }
       http_list_curlopt: {
         Args: Record<PropertyKey, never>
         Returns: {
-          curlopt: string
           value: string
+          curlopt: string
         }[]
       }
       http_patch: {
         Args: {
-          uri: string
           content: string
+          uri: string
           content_type: string
         }
         Returns: unknown
@@ -782,24 +803,24 @@ export type Database = {
       http_post:
         | {
             Args: {
+              content_type: string
               uri: string
               content: string
-              content_type: string
             }
             Returns: unknown
           }
         | {
             Args: {
-              uri: string
               data: Json
+              uri: string
             }
             Returns: unknown
           }
       http_put: {
         Args: {
+          content_type: string
           uri: string
           content: string
-          content_type: string
         }
         Returns: unknown
       }
@@ -809,8 +830,8 @@ export type Database = {
       }
       http_set_curlopt: {
         Args: {
-          curlopt: string
           value: string
+          curlopt: string
         }
         Returns: boolean
       }

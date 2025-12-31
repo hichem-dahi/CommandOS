@@ -45,7 +45,7 @@
         variant="underlined"
         density="compact"
         :min="0"
-        :suffix="`/${item.product?.qty}`"
+        :suffix="`${item.product?.unit || ''}`"
         :error="proxyOrderlines[item.index].qte! > item.product?.qty"
         counter="50"
         v-model="proxyOrderlines[item.index].qte"

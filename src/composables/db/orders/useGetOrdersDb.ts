@@ -100,6 +100,7 @@ export function useOrdersQuery() {
                         'cost_price', p.cost_price,
                         'qty', COALESCE(pq.qty, 0),
                         'org_id', p.org_id,
+                        'unit', p.unit,
                         'bar_code', p.bar_code,
                         'updated_at', p.updated_at,
                         '_synced', p._synced,

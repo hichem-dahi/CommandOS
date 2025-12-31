@@ -85,6 +85,7 @@ const defaultProductForm = () => ({
   org_id: '',
   init_qty: 0,
   price: 0,
+  unit: null,
   cost_price: null as number | null,
   bar_code: null as string | null
 })

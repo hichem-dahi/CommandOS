@@ -139,7 +139,7 @@ function productSummary(orderlines: OrderlineData[]) {
     const product = orderlinesGrouped[productId][0]?.product
     const totalQte = sum(orderlines.map((o) => o?.qte))
 
-    productsSummaries.push(`${totalQte} ${product?.name}`)
+    productsSummaries.push(`${totalQte} ${product?.unit || ''} ${product?.name}`)
   }
 
   return `${productsSummaries.join(', ')}`

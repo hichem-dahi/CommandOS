@@ -23,6 +23,10 @@
         <span class="font-weight-bold">{{ $t('C.P') }}:</span>
         <span>&nbsp;{{ product?.cost_price }} DA</span>
       </div>
+      <div v-if="product?.unit">
+        <span class="font-weight-bold">{{ $t('unit') }}:</span>
+        <span>&nbsp;{{ product.unit }}</span>
+      </div>
     </v-card-text>
 
     <template v-slot:append>
