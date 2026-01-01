@@ -33,9 +33,7 @@ const getProfileApi = useGetProfileApi()
 
 onMounted(async () => {
   supabase.auth.onAuthStateChange((_, _session) => {
-    if (_session) {
-      self.value.session = _session
-    }
+    self.value.session = _session || undefined
     getProfileApi.userId.value = self.value.session?.user.id
     getProfileApi.execute()
   })
