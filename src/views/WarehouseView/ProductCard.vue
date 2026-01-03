@@ -41,10 +41,10 @@
           />
         </template>
         <v-list density="compact">
-          <v-list-item density="compact" @click="deleteDialog = true">
+          <v-list-item @click="deleteDialog = true">
             <v-list-item-title>{{ $t('delete') }}</v-list-item-title>
           </v-list-item>
-          <v-list-item density="compact" @click="editDialog = true">
+          <v-list-item @click="editDialog = true">
             <v-list-item-title>{{ $t('modify') }}</v-list-item-title>
           </v-list-item>
         </v-list>

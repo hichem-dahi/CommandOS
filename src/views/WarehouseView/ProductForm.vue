@@ -103,13 +103,15 @@ import BarcodeScannerModal from './modals/BarcodeScannerModal.vue'
 import type { TablesInsert } from '@/types/database.types'
 import { units } from './data'
 
+const defaultCategoryForm = () => ({ name: '', org_id: '' })
+
 const showScanner = ref(false)
 const showBarcode = ref(false)
 
 const { q: categoriesQuery } = useGetProductsCategoriesDb()
 
 const categories = computed(
-  () => (categoriesQuery.rows.value || []) as unknown as TablesInsert<'products_categories'>[]
+  () => (categoriesQuery.rows.value || []) as TablesInsert<'products_categories'>[]
 )
 
 const model = defineModel('product', {
@@ -126,7 +128,9 @@ const model = defineModel('product', {
   }
 })
 
-const category = defineModel<TablesInsert<'products_categories'>>('category')
+const category = defineModel<TablesInsert<'products_categories'>>('category', {
+  default: { name: '', org_id: '' }
+})
 
 watchEffect((stop) => {
   const existingCategory = categories.value.find((c) => c.id == model.value.category_id)
@@ -159,11 +163,11 @@ function handleCategoryChange(item: string | TablesInsert<'products_categories'>
   if (isString(item)) {
     category.value = { name: item, org_id: '' }
   } else {
-    category.value = item || undefined
+    category.value = item || defaultCategoryForm()
   }
 }
 
-const generateRandomNumber = (length: number) => {
+function generateRandomNumber(length: number) {
   let result = ''
   const characters = '0123456789'
   for (let i = 0; i < length; i++) {
