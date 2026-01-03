@@ -351,7 +351,7 @@ async function submitSale() {
 }
 
 function goDocPage(order: OrderData) {
-  const routeName = getRouteNameByDocumentType(order.document_type)
+  const routeName = getRouteNameByDocumentType(order)
   if (routeName) {
     router.push({
       name: routeName,
@@ -361,8 +361,9 @@ function goDocPage(order: OrderData) {
   }
 }
 
-function getRouteNameByDocumentType(documentType: DocumentType) {
-  switch (documentType) {
+function getRouteNameByDocumentType(order: Tables<'orders'>) {
+  const client = clients.value.find((c) => c.id === order.client_id)
+  switch (order.document_type) {
     case DocumentType.Proforma:
       return 'preforma'
     case DocumentType.Invoice:
@@ -370,7 +371,7 @@ function getRouteNameByDocumentType(documentType: DocumentType) {
     case DocumentType.Voucher:
       return 'voucher'
     case DocumentType.DeliveryNote:
-      return clientForm.value.rc ? 'invoice' : 'voucher'
+      return client?.rc ? 'invoice' : 'voucher'
     default:
       return null
   }
