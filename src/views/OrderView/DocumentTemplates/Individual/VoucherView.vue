@@ -10,8 +10,14 @@
   />
   <div class="voucher-wrapper" v-if="order">
     <div class="voucher">
-      <div class="d-flex justify-space-between align-center">
-        <div class="col-1 w-25">
+      <div class="row-1">
+        <h3 class="flex-grow-1 type">
+          {{ title }} N°: {{ padStart(order.doc_index?.toString(), 4, '0') }}/2024
+        </h3>
+      </div>
+
+      <div class="row-2 d-flex justify-space-between align-center">
+        <div class="col-1">
           <div v-for="(value, key) in selfInfo" :key="key">
             <div v-if="value">
               <div v-if="key == 'name'">
@@ -24,20 +30,8 @@
             </div>
           </div>
         </div>
-        <h3 class="col-2 flex-grow-1 type">
-          {{ title }} N°: {{ padStart(order.doc_index?.toString(), 4, '0') }}/2024
-        </h3>
-        <div
-          class="col-3 w-25 d-flex flex-column justify-space-between align-end align-self-stretch"
-        >
-          <div class="delivery-info" v-if="($route.query.type as any) == DocumentType.DeliveryNote">
-            <div v-for="(value, key) in deliveryInfo" :key="key">
-              <span>
-                <b>{{ key }}:</b> {{ value }}
-              </span>
-            </div>
-          </div>
-          <div></div>
+
+        <div class="col-3">
           <div class="individual-info">
             <div v-for="(value, key) in individualInfo" :key="key">
               <span v-if="value">{{ key }}: {{ value }}</span>
@@ -77,6 +71,13 @@
         </tfoot>
       </table>
       <div class="total-words">{{ totalWords }}</div>
+      <div class="delivery-info" v-if="($route.query.type as any) == DocumentType.DeliveryNote">
+        <div v-for="(value, key) in deliveryInfo" :key="key">
+          <span>
+            <b>{{ key }}:</b> {{ value }}
+          </span>
+        </div>
+      </div>
     </div>
     <div class="actions no-print">
       <v-btn class="mr-5" @click="print()">{{ $t('print') }}</v-btn>
@@ -222,7 +223,6 @@ function print() {
 
   .delivery-info {
     max-width: min-content;
-    font-size: 0.6rem;
     white-space: nowrap;
   }
 }

@@ -269,12 +269,6 @@ function print() {
     padding: 1rem;
     text-align: end;
   }
-
-  .delivery-info {
-    max-width: min-content;
-    font-size: 0.6rem;
-    white-space: nowrap;
-  }
 }
 
 @media print {

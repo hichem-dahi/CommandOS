@@ -34,6 +34,8 @@
             SPA LE: {{ format(order.date, 'dd-MM-yyyy') }}
           </div>
         </div>
+      </div>
+      <div class="row-2">
         <table cellpadding="10" cellspacing="0" width="100%">
           <thead>
             <tr>
@@ -277,7 +279,6 @@ function downloadInvoice() {
 
   .delivery-info {
     max-width: min-content;
-    font-size: 12px;
     white-space: nowrap;
     padding: 1rem;
     border: 1px solid slategrey;
