@@ -362,7 +362,6 @@ function goDocPage(order: OrderData) {
 }
 
 function getRouteNameByDocumentType(order: Tables<'orders'>) {
-  const client = clients.value.find((c) => c.id === order.client_id)
   switch (order.document_type) {
     case DocumentType.Proforma:
       return 'preforma'
@@ -371,7 +370,7 @@ function getRouteNameByDocumentType(order: Tables<'orders'>) {
     case DocumentType.Voucher:
       return 'voucher'
     case DocumentType.DeliveryNote:
-      return client?.rc ? 'invoice' : 'voucher'
+      return consumerType.value === ConsumerType.Organization ? 'invoice' : 'voucher'
     default:
       return null
   }
@@ -428,7 +427,7 @@ function insertNotification(title: string, body: string) {
 }
 function upsertOrganization(v: Validation, form?: TablesInsert<'organizations'>) {
   v.$touch()
-  if (form && !v.$invalid) return upsertOrganizationDb.execute([form])
+  if (form && !v.$invalid) return upsertOrganizationDb.execute([{ ...form, _synced: false }])
 }
 
 function handleKeyDown(event: KeyboardEvent) {
