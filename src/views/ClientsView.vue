@@ -7,9 +7,9 @@
     :to="{ name: 'create-client' }"
     >{{ $t('add-client') }}
   </v-btn>
-  <v-row v-for="(_, i) in clients" :key="i">
+  <v-row v-for="client in clients" :key="client.id">
     <v-col sm="12" md="6">
-      <ClientCard v-model="clients[i]" />
+      <ClientCard :client="client" />
     </v-col>
   </v-row>
 </template>
