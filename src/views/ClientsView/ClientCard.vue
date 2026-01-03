@@ -7,20 +7,9 @@
       </div>
     </v-card-subtitle>
 
-    <v-card-actions class="ma-0 pa-0">
+    <v-card-actions>
       <v-spacer></v-spacer>
-      <v-btn
-        class="my-5"
-        size="small"
-        variant="plain"
-        :append-icon="mdiPlus"
-        :to="{
-          name: 'create-order',
-          query: { client_id: client.id }
-        }"
-      >
-        {{ $t('add-order') }}
-      </v-btn>
+
       <v-btn
         v-if="client.id"
         size="small"
