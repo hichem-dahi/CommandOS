@@ -61,12 +61,12 @@ const model = defineModel({
   default: {
     name: '',
     phone: '',
-    rc: '',
+    rc: null as string | null,
     nif: null as number | null,
     nis: null as number | null,
     art: null as number | null,
-    address: '',
-    activity: ''
+    address: null as string | null,
+    activity: null as string | null
   }
 })
 
